@@ -305,30 +305,30 @@
   /* Diode: one I-V curve.  Transistor: one curve per control voltage (slide 1, reader 4 intro). */
   F.s3a_why = function () {
     function panel(title, many, step) {
-      var s = K.text(170, 22, title, { a: 'middle', c: 'tb' });
-      if (!many) s += K.rect(110, 40, 50, 30, 'f-p') + K.rect(160, 40, 50, 30, 'f-n') + K.text(135, 60, 'p', { a: 'middle' }) + K.text(185, 60, 'n', { a: 'middle' }) +
-        K.line(90, 55, 110, 55, 'k') + K.line(210, 55, 230, 55, 'k') + K.text(84, 60, '1', { a: 'end', c: 'sm' }) + K.text(236, 60, '2', { c: 'sm' });
-      else s += K.rect(90, 46, 45, 26, 'f-n') + K.rect(135, 46, 70, 26, 'f-p') + K.rect(205, 46, 45, 26, 'f-n') + K.rect(140, 34, 60, 10, 'f-metal') + K.line(170, 34, 170, 28, 'k') +
-        K.text(112, 64, 'n', { a: 'middle' }) + K.text(170, 64, 'p', { a: 'middle' }) + K.text(227, 64, 'n', { a: 'middle' }) + K.text(178, 33, '3: control', { c: 'nt sm' });
-      var P = K.plot({ x: 70, y: 100, w: 210, h: 150, xr: [0, 1], yr: [0, 1], xl: 'V', yl: 'I', zero: false });
-      if (!many) P.curve(function (v) { return Math.min(1.1, 0.004 * (Math.exp(v * 6) - 1)); }, 0, 1, 'kk');
-      else [0.35, 0.6, 0.9].forEach(function (a, i) { P.curve(function (v) { return a * (1 - Math.exp(-v * 7)); }, 0, 1, 'kk'); P.text(1.02, a - 0.02, 'V_{G' + (i + 1) + '}', { c: 'sm' }); });
-      return K.g(step, K.svg(340, 300, s + P.out(), { label: title }));
+      var s = K.text(170, 20, title, { a: 'middle', c: 'tb' });
+      if (!many) s += K.rect(110, 50, 50, 28, 'f-p') + K.rect(160, 50, 50, 28, 'f-n') + K.text(135, 69, 'p', { a: 'middle' }) + K.text(185, 69, 'n', { a: 'middle' }) +
+        K.line(90, 64, 110, 64, 'k') + K.line(210, 64, 230, 64, 'k');
+      else s += K.rect(90, 54, 45, 26, 'f-n') + K.rect(135, 54, 70, 26, 'f-p') + K.rect(205, 54, 45, 26, 'f-n') + K.rect(140, 40, 60, 12, 'f-metal') +
+        K.text(112, 72, 'n', { a: 'middle' }) + K.text(170, 72, 'p', { a: 'middle' }) + K.text(227, 72, 'n', { a: 'middle' }) + K.note(208, 44, 'gate: 3rd contact');
+      var P = K.plot({ x: 70, y: 120, w: 210, h: 140, xr: [0, 1], yr: [0, 1], xl: 'V', yl: 'I', zero: false });
+      if (!many) P.curve(function (v) { return 0.004 * (Math.exp(v * 6) - 1); }, 0, 0.92, 'kk');
+      else [0.35, 0.6, 0.9].forEach(function (a, i) { P.curve(function (v) { return a * (1 - Math.exp(-v * 7)); }, 0, 1, 'kk'); P.text(1.02, a - 0.03, 'V_{G' + (i + 1) + '}', { c: 'sm' }); });
+      return K.g(step, K.svg(340, 320, s + P.out(), { label: title }));
     }
-    return K.pair(panel('Diode: 2 contacts', false, 1), panel('Transistor: 3 contacts', true, 2));
+    return K.pair(panel('Diode: 2 contacts, 1 curve', false, 1), panel('Transistor: 3 contacts', true, 2));
   };
 
   /* Cross-section of an n-channel MOSFET.  o: {s:{body,wells,gate,dims}, extra(svg geometry) } */
   function xsecBase(S, o) {
     o = o || {};
     var s = '';
-    s += K.g(S.body, K.rect(80, 130, 480, 160, 'f-p') + K.text(320, 262, 'p-type body (substrate)', { a: 'middle', c: 'tb' }) + K.rect(80, 290, 480, 10, 'f-metal') +
-      K.line(320, 300, 320, 318, 'k') + K.text(330, 318, 'B (bulk)', { c: 'tb' }));
+    s += K.g(S.body, K.rect(80, 130, 480, 160, 'f-p') + K.text(o.bodyX || 320, 262, 'p-type body (substrate)', { a: 'middle', c: 'tb' }) + K.rect(80, 290, 480, 10, 'f-metal') +
+      K.line(320, 300, 320, 318, 'k') + (o.noB ? '' : K.text(330, 318, 'B (bulk)', { c: 'tb' })));
     s += K.g(S.wells, K.rect(100, 130, 110, 56, 'f-n') + K.rect(430, 130, 110, 56, 'f-n') + K.text(155, 168, 'n^+', { a: 'middle', c: 'tb' }) + K.text(485, 168, 'n^+', { a: 'middle', c: 'tb' }) +
       K.rect(120, 120, 70, 10, 'f-metal') + K.rect(450, 120, 70, 10, 'f-metal') + K.line(155, 120, 155, 66, 'k') + K.line(485, 120, 485, 66, 'k') +
       K.text(155, 60, 'S (source)', { a: 'middle', c: 'tb' }) + K.text(485, 60, 'D (drain)', { a: 'middle', c: 'tb' }));
     s += K.g(S.gate, K.rect(200, 121, 240, 9, 'f-ox') + K.rect(210, 94, 220, 27, 'f-metal') + K.line(320, 94, 320, 40, 'k') + K.text(320, 34, 'G (gate)', { a: 'middle', c: 'tb' }) +
-      (o.quiet ? '' : K.note(600, 112, 'SiO_2 gate oxide\n(thin insulator)', { a: 'end', to: [436, 126], from: [530, 104] })));
+      (o.quiet ? '' : K.note(335, 80, 'SiO_2 gate oxide', { to: [438, 126], from: [440, 84] })));
     if (S.dims != null) s += K.g(S.dims, K.darrow(210, 206, 430, 206, 'pu') + K.text(320, 226, 'gate length L', { a: 'middle', c: 'tpu' }) + K.line(210, 186, 210, 212, 'gd') + K.line(430, 186, 430, 212, 'gd') +
       K.note(70, 34, 'width W: into the page', { a: 'start' }) + K.note(320, 152, 'channel forms here', { a: 'middle' }));
     return s;
@@ -339,22 +339,19 @@
   function gnd(x, y) { return K.line(x - 12, y, x + 12, y, 'k') + K.line(x - 7, y + 5, x + 7, y + 5, 'k') + K.line(x - 2, y + 10, x + 2, y + 10, 'k'); }
   function batt(x, y, lab) { return K.line(x - 12, y - 4, x + 12, y - 4, 'k') + K.line(x - 6, y + 4, x + 6, y + 4, 'kk') + K.text(x + 16, y - 6, '+', { c: 'sm' }) + K.text(x + 16, y + 14, '−', { c: 'sm' }) + K.text(x - 16, y + 5, lab, { a: 'end', c: 'tpu' }); }
   F.s3a_volts = function () {
-    var s = xsecBase({ body: 0, wells: 0, gate: 0 }, { quiet: true });
-    s += K.g(1, K.note(600, 160, 'four terminals:\nS, G, D, B', { a: 'end' }));
-    // S and B tied, grounded
-    s += K.g(2, K.path('M155 80 L40 80 L40 330 L320 330 L320 318', 'k') + gnd(40, 338) + K.note(48, 300, 'S and B tied\nand grounded'));
-    // V_GS from source rail to gate, V_DS from source rail to drain
-    s += K.g(2, K.path('M320 40 L320 20 L250 20', 'k') + K.path('M250 20 L80 20 L80 60', 'k') + batt(80, 70, 'V_{GS}') + K.line(80, 78, 80, 80, 'k'));
-    s += K.g(3, K.path('M485 66 L485 20 L610 20 L610 70', 'k') + batt(610, 80, '') + K.text(604, 112, 'V_{DS}', { a: 'end', c: 'tpu' }) + K.path('M610 88 L610 330 L320 330', 'k') +
-      K.note(600, 160, 'n-channel: V_{DS} > 0', { a: 'end' }));
-    return K.svg(660, 356, s, { label: 'MOSFET terminals and the voltages, all relative to the source' });
+    var s = xsecBase({ body: 0, wells: 0, gate: 0 }, { quiet: true, noB: true });
+    s += K.g(1, K.note(20, 214, 'four terminals:\nS, G, D, B'));
+    s += K.g(2, gnd(320, 320) + K.text(340, 334, 'B', { c: 'tb' }) + K.note(400, 324, 'S and B tied together at 0 V'));
+    s += K.g(3, K.text(360, 34, 'V_{GS}: gate relative to source', { c: 'tpu' }) + K.text(532, 90, 'V_{DS}: drain', { c: 'tpu' }) + K.text(532, 108, 'relative to source', { c: 'tpu' }) +
+      K.note(690, 214, 'n-channel:\nV_{DS} > 0', { a: 'end' }));
+    return K.svg(700, 345, s, { label: 'MOSFET terminals and the voltages, all relative to the source' });
   };
 
   /* The two cuts (slide 7): gate to bulk and source to drain. */
   F.s3a_cuts = function () {
-    var s = xsecBase({ body: 0, wells: 0, gate: 0 }, { quiet: true });
-    s += K.g(1, K.line(320, 86, 320, 304, 'rdd') + K.note(340, 236, 'G → B: the MOS capacitor\n(lesson 3.2)', { to: [322, 240], from: [338, 240] }));
-    s += K.g(2, K.line(84, 136, 556, 136, 'rdd') + K.note(560, 200, 'S → D along the surface:\nn+ p n+ (lesson 3.4)', { a: 'end', to: [520, 138], from: [530, 184] }));
+    var s = xsecBase({ body: 0, wells: 0, gate: 0 }, { quiet: true, bodyX: 450 });
+    s += K.g(1, K.line(320, 86, 320, 304, 'rdd') + K.note(300, 214, 'G → B: the MOS capacitor\n(lesson 3.2)', { a: 'end', to: [318, 218], from: [304, 218] }));
+    s += K.g(2, K.line(84, 136, 556, 136, 'rdd') + K.note(560, 222, 'S → D along the surface:\nn+ p n+ (lesson 3.4)', { a: 'end', to: [535, 138], from: [540, 206] }));
     return K.svg(640, 330, s, { label: 'The two cuts through a MOSFET' });
   };
 
@@ -362,14 +359,14 @@
   F.s3a_fab = function () {
     var s = '';
     s += K.g(1, K.rect(80, 130, 480, 160, 'f-p') + K.text(320, 262, '1: p-type substrate', { a: 'middle', c: 'tb' }));
-    s += K.g(2, K.rect(80, 118, 480, 12, 'f-ox') + K.note(600, 100, '2: thermal oxidation\n(~1000 °C, pure O_2)', { a: 'end', to: [540, 122], from: [560, 108] }));
+    s += K.g(2, K.rect(80, 118, 480, 12, 'f-ox') + K.note(690, 120, '2: thermal\noxidation', { a: 'end', to: [556, 124], from: [612, 120] }));
     s += K.g(3, K.rect(210, 88, 220, 30, 'f-metal') + K.text(320, 108, 'poly-Si', { a: 'middle', c: 'sm' }) + K.note(320, 70, '3: poly-Si deposition (gate)', { a: 'middle' }));
-    s += K.g(4, K.rect(110, 118, 90, 12, 'f-p') + K.rect(440, 118, 90, 12, 'f-p') + K.note(40, 70, '4: lithography,\nopen contact windows'));
+    s += K.g(4, K.rect(110, 118, 90, 12, 'f-p') + K.rect(440, 118, 90, 12, 'f-p') + K.note(30, 60, '4: lithography:\nopen contact windows', { to: [150, 120], from: [100, 82] }));
     s += K.g(5, K.rect(100, 130, 110, 56, 'f-n') + K.rect(430, 130, 110, 56, 'f-n') + K.text(155, 168, 'n^+', { a: 'middle', c: 'tb' }) + K.text(485, 168, 'n^+', { a: 'middle', c: 'tb' }) +
-      K.arrow(130, 94, 130, 114, 'og') + K.arrow(170, 94, 170, 114, 'og') + K.arrow(470, 94, 470, 114, 'og') + K.arrow(510, 94, 510, 114, 'og') + K.note(40, 228, '5: donor implant\n+ anneal'));
-    s += K.g(6, K.rect(120, 108, 70, 10, 'f-metalfill') + K.rect(450, 108, 70, 10, 'f-metalfill') + K.text(155, 104, 'S', { a: 'middle', c: 'tb' }) + K.text(485, 104, 'D', { a: 'middle', c: 'tb' }) + K.note(600, 228, '6: lithography +\nmetal deposition', { a: 'end' }));
+      K.arrow(130, 94, 130, 114, 'og') + K.arrow(170, 94, 170, 114, 'og') + K.arrow(470, 94, 470, 114, 'og') + K.arrow(510, 94, 510, 114, 'og') + K.note(100, 212, '5: donor implant + anneal'));
+    s += K.g(6, K.rect(120, 108, 70, 10, 'f-metalfill') + K.rect(450, 108, 70, 10, 'f-metalfill') + K.note(690, 200, '6: lithography +\nmetal deposition', { a: 'end', to: [522, 113], from: [620, 186] }));
     s += K.g(7, K.rect(80, 290, 480, 10, 'f-metal') + K.text(320, 318, '7: back contact B', { a: 'middle', c: 'tb' }));
-    return K.svg(640, 330, s, { label: 'MOSFET fabrication steps' });
+    return K.svg(700, 330, s, { label: 'MOSFET fabrication steps' });
   };
 
   /* Diode symbol, horizontal: anode at (xa,y), pointing to the cathode side (dir +1 right, -1 left). */
@@ -380,9 +377,100 @@
   }
   F.s3a_b2b = function () {
     var s = xsecBase({ body: 0, wells: 0, gate: 0 }, { quiet: true });
-    s += K.g(1, K.circ(210, 176, 22, 'rd') + diode(226, 214, -1) + K.note(40, 240, 'source junction:\nunbiased'));
-    s += K.g(2, K.circ(430, 176, 22, 'rd') + diode(414, 214, 1) + K.note(600, 240, 'drain junction:\nreverse biased by V_{DS}', { a: 'end' }));
-    s += K.g(3, K.text(320, 214, 'NO CURRENT', { a: 'middle', c: 'tb trd' }));
+    s += K.g(1, K.circ(210, 180, 22, 'rd') + diode(226, 214, -1) + K.note(20, 220, 'source junction:\nunbiased'));
+    s += K.g(2, K.circ(430, 180, 22, 'rd') + diode(414, 214, 1) + K.note(620, 220, 'drain junction:\nreverse biased', { a: 'end' }));
+    s += K.g(3, K.text(320, 232, 'NO CURRENT', { a: 'middle', c: 'tb trd' }));
     return K.svg(640, 330, s, { label: 'Two back-to-back diodes between source and drain' });
+  };
+
+  /* ================= Lesson 3.3: C-V curve ================= */
+
+  /* Capacitance per area of the MOS at gate voltage V (course model: flat at C_min after threshold). */
+  function capAt(V, NAx, tox) {
+    var m = K.mosSolve({ VG: V, NA: NAx, tox: tox }), es = K.epsSi * K.eps0;
+    if (m.mode === 'accumulation' || m.mode === 'flat band') return m.Cox;
+    var d = m.mode === 'inversion' ? m.dmax : m.d;
+    return 1 / (1 / m.Cox + d / es);
+  }
+  F.s3a_capAt = capAt;
+  // drawn curve: a short running average so the corners are rounded, as in the reader's figure
+  function capSmooth(V, NAx, tox) { var t = 0, k; for (k = -20; k <= 20; k++) t += capAt(V + k * 0.015, NAx, tox); return t / 41; }
+
+  /* Plates picture: accumulation, depletion, threshold (slides 9 to 11, reader p. 61). */
+  F.s3a_plates = function () {
+    function strip(y, d, step, title, cap) {
+      var x0 = 40, xm1 = 120, xo1 = 160, x1 = 420, h = 46, s = '', k;
+      s += K.text(x0, y - 10, title, { c: 'tb' });
+      s += K.rect(x0, y, xm1 - x0, h, 'f-metal') + K.rect(xm1, y, xo1 - xm1, h, 'f-ox') + K.rect(xo1, y, x1 - xo1, h, 'f-p');
+      if (d) s += K.rect(xo1, y, d, h, 'f-dep');
+      for (k = 0; k < 2; k++) s += K.text(xm1 - 10, y + 18 + k * 20, d ? '+' : '−', { a: 'middle', c: 'tb ' + (d ? 'trd' : 'tbl') });
+      if (!d) for (k = 0; k < 4; k++) s += K.ho(xo1 + 8 + (k % 2) * 11, y + 12 + Math.floor(k / 2) * 22);
+      else {
+        var inv = d > 100, x0i = inv ? 32 : 14, cols = Math.floor((d - x0i + 4) / 18);
+        for (k = 0; k < cols * 2; k++) s += K.ion(xo1 + x0i + (k % cols) * 18, y + 13 + Math.floor(k / cols) * 20, '-');
+        if (inv) for (k = 0; k < 4; k++) s += K.el(xo1 + 7 + (k % 2) * 10, y + 12 + Math.floor(k / 2) * 22);
+      }
+      s += K.darrow(xm1, y + h + 10, xo1, y + h + 10, 'pu') + K.text((xm1 + xo1) / 2, y + h + 28, 't_{ox}', { a: 'middle', c: 'tpu' });
+      if (d) s += K.darrow(xo1, y + h + 10, xo1 + d, y + h + 10, 'pu') + K.text(xo1 + d / 2, y + h + 28, d > 100 ? 'd_{max}' : 'd', { a: 'middle', c: 'tpu' });
+      s += K.text(440, y + 30, cap, { c: 'tb' });
+      return K.g(step, s);
+    }
+    var s = strip(40, 0, 1, 'Accumulation', 'C = C_{ox}: largest') + strip(150, 70, 2, 'Depletion', 'C_{ox} and C_{depl} in series: smaller') + strip(260, 130, 3, 'Threshold and inversion', 'd stuck at d_{max}: C_{min}');
+    return K.svg(680, 350, s, { label: 'MOS capacitor plates in accumulation, depletion and inversion' });
+  };
+
+  /* C-V plot.  o: {NA, tox, two:[NA1, NA2], s:{acc,dep,inv}, labels} */
+  F.s3a_cv = function (o) {
+    o = o || {};
+    var tox = o.tox || 10e-7, list = o.two || [o.NA || 1e17], Cox = K.epsOx * K.eps0 / tox;
+    var P = K.plot({ x: 90, y: 40, w: 470, h: 210, xr: [-1.5, 3], yr: [0, 1.15], xl: 'V_{GS} (V)', yl: 'C', yt: [[1, 'C_{ox}']], xt: [[0, '0']], zero: false });
+    var S = o.s || {}, out = '';
+    list.forEach(function (N, i) {
+      var Vth = K.mosSolve({ VG: 0, NA: N, tox: tox }).Vth, cmin = capAt(Vth + 0.5, N, tox) / Cox, cls = i ? 'kk rdd' : 'kk';
+      var cv = function (v) { return capSmooth(v, N, tox) / Cox; };
+      if (o.two) { P.curve(cv, -1.5, 3, i ? 'rd' : 'kk'); P.text(3.02, cmin, N === 1e16 ? 'N_A = 10^{16}' : 'N_A = 10^{17}', { c: i ? 'trd sm' : 'tb sm' }); P.add(K.line(P.X(Vth), P.Y(0), P.X(Vth), P.Y(cmin), i ? 'rdd' : 'gd')); P.text(Vth + (i ? 0.12 : -0.12), -0.1, i ? 'V_{th2}' : 'V_{th1}', { a: i ? 'start' : 'end', c: i ? 'trd sm' : 'sm' }); }
+      else {
+        P.add(K.g(S.acc || 1, K.path('M' + P.X(-1.5) + ' ' + P.Y(1) + 'L' + P.X(-0.3) + ' ' + P.Y(1), 'kk')));
+        var d = '', v; for (v = -0.3; v <= Vth + 0.001; v += 0.02) d += (d ? 'L' : 'M') + P.X(v).toFixed(1) + ' ' + P.Y(cv(v)).toFixed(1);
+        P.add(K.g(S.dep || 2, K.path(d, 'kk')));
+        P.add(K.g(S.inv || 3, K.path('M' + P.X(Vth) + ' ' + P.Y(cmin) + 'L' + P.X(3) + ' ' + P.Y(cmin), 'kk') + K.line(P.X(Vth), P.Y(0), P.X(Vth), P.Y(cmin), 'rdd') +
+          K.text(P.X(Vth) + 14, P.Y(0) + 20, 'V_{th}', { a: 'middle', c: 'trd' }) + K.line(P.X(-1.5), P.Y(cmin), P.X(Vth), P.Y(cmin), 'gd') + K.text(P.X(-1.5) - 8, P.Y(cmin) + 4, 'C_{min}', { a: 'end', c: 'sm' }) + K.line(P.X(-1.5) - 4, P.Y(cmin), P.X(-1.5) + 4, P.Y(cmin), 'k')));
+        P.add(K.g(S.acc || 1, K.text(P.X(-0.75), P.Y(1) - 10, 'accumulation', { a: 'middle', c: 'nt' })));
+        P.add(K.g(S.dep || 2, K.text(P.X(Vth / 2) + 14, P.Y(cv(Vth / 2)) - 8, 'depletion', { c: 'nt' })));
+        P.add(K.g(S.inv || 3, K.text(P.X(2.2), P.Y(cmin) - 10, 'inversion', { a: 'middle', c: 'nt' }) + K.note(P.X(Vth) + 40, P.Y(0.6), 'maximum depletion\nwidth reached', { to: [P.X(Vth) + 2, P.Y(cmin) - 3], from: [P.X(Vth) + 44, P.Y(0.6) + 20] })));
+      }
+    });
+    if (o.two) P.add(K.note(P.X(0.3), P.Y(0.75), 'same C_{ox}: same oxide', { to: [P.X(-0.8), P.Y(1) + 3], from: [P.X(0.2), P.Y(0.75) - 14] }));
+    return K.svg(680, 300, P.out(), { label: 'Capacitance against gate voltage for a MOS on p-type silicon' });
+  };
+
+  /* Widget: doping and oxide thickness on the C-V curve. */
+  Wd.s3a_cv = function (host) {
+    K.widget(host, {
+      controls: [{ id: 'n', type: 'range', label: 'Doping $N_A$', min: 15, max: 18, step: 0.5, value: 16, fmt: function (v) { return '$10^{' + v + '}$ cm$^{-3}$'; } },
+        { id: 't', type: 'range', label: 'Oxide $t_{ox}$', min: 5, max: 50, step: 5, value: 10, fmt: function (v) { return v + ' nm'; } }],
+      draw: function (st) {
+        var N = Math.pow(10, st.n), tox = st.t * 1e-7, top = 7.5;
+        var P = K.plot({ x: 90, y: 50, w: 470, h: 210, xr: [-2, 4], yr: [0, top], xl: 'V_{GS} (V)', yl: 'C (10^{-7} F/cm^2)', yt: [[2, '2'], [4, '4'], [6, '6']], xt: [[-2, '−2'], [0, '0'], [2, '2'], [4, '4']], zero: false });
+        var Vth = K.mosSolve({ VG: 0, NA: N, tox: tox }).Vth;
+        P.curve(function (v) { return capSmooth(v, N, tox) * 1e7; }, -2, 4, 'kk', 240);
+        if (Vth < 4) { P.add(K.line(P.X(Vth), P.Y(0), P.X(Vth), P.Y(capAt(Vth + 0.1, N, tox) * 1e7), 'rdd')); P.text(Vth, capAt(Vth + 0.1, N, tox) * 1e7 + 0.6, 'V_{th}', { a: 'middle', c: 'trd sm' }); }
+        return K.svg(640, 320, P.out(), { label: 'C-V curve' });
+      },
+      readout: function (st) {
+        var N = Math.pow(10, st.n), tox = st.t * 1e-7, m = K.mosSolve({ VG: 0, NA: N, tox: tox }), cmin = capAt(m.Vth + 0.1, N, tox);
+        return '$C_{ox} = ' + K.sci(m.Cox, 3) + '$ F/cm². $d_{max} = ' + Math.round(m.dmax * 1e7) + '$ nm. $C_{min} = ' + K.sci(cmin, 3) + '$ F/cm² (' + Math.round(cmin / m.Cox * 100) + '% of $C_{ox}$). $V_{th} = ' + m.Vth.toFixed(2) + '$ V.';
+      }
+    });
+  };
+
+  /* C-V of a MOS on n-type Si: the p-type curve mirrored (Tutorial 3 Q7). */
+  F.s3a_cvN = function () {
+    var tox = 10e-7, N = 1e17, Cox = K.epsOx * K.eps0 / tox, Vth = K.mosSolve({ VG: 0, NA: N, tox: tox }).Vth, cmin = capAt(Vth + 0.5, N, tox) / Cox;
+    var P = K.plot({ x: 90, y: 40, w: 470, h: 210, xr: [-3, 1.5], yr: [0, 1.15], xl: 'V_{GS} (V)', yl: 'C', yt: [[1, 'C_{ox}'], [cmin, 'C_{min}']], xt: [[0, '0']], zero: false });
+    P.curve(function (v) { return capSmooth(-v, N, tox) / Cox; }, -3, 1.5, 'kk');
+    P.add(K.line(P.X(-Vth), P.Y(0), P.X(-Vth), P.Y(cmin), 'rdd')); P.text(-Vth - 0.1, -0.1, 'V_{th} < 0', { a: 'end', c: 'trd sm' });
+    P.text(0.75, 1.06, 'accumulation of electrons', { a: 'middle', c: 'nt' }); P.text(-2.2, cmin + 0.08, 'inversion: holes', { a: 'middle', c: 'nt' });
+    return K.svg(680, 300, P.out(), { label: 'C-V curve of a MOS on n-type silicon' });
   };
 })();

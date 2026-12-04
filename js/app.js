@@ -250,7 +250,6 @@
     var wrap = h('section', 'card t-' + c.t), head = h('div', 'chead');
     head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + (KICK[c.t] || '') : '') : (KICK[c.t] || '')));
     (c.rules || []).forEach(function (n) { head.appendChild(ruleChip(n)); });
-    var sp = h('button', 'spk', 'Listen'); sp.title = 'Read this card aloud'; sp.onclick = function () { speak(wrap); }; head.appendChild(sp);
     wrap.appendChild(head);
     var title = c.title || (c.t === 'goals' ? L.title : '');
     if (title) wrap.appendChild(h('h2', '', inl(title)));
@@ -259,14 +258,6 @@
     if (c.src) wrap.appendChild(h('p', 'srcl', esc(c.src)));
     r.wrap = wrap; return r;
   }
-  function speak(el) {
-    if (!window.speechSynthesis) return;
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-    var clone = el.cloneNode(true);
-    Array.prototype.forEach.call(clone.querySelectorAll('.katex-html,.hid,svg,button,.kick,.srcl'), function (n) { n.remove(); });
-    var u = new SpeechSynthesisUtterance(clone.textContent.replace(/\s+/g, ' ')); u.rate = 0.92; speechSynthesis.speak(u);
-  }
-
   /* ---------- views ---------- */
   var main, navEl, cur = null;
   function setTitle(t) { document.title = (t ? t + ' · ' : '') + 'SSD Lock-In'; }
@@ -421,7 +412,6 @@
     navEl.innerHTML = html;
   }
   function route() {
-    if (window.speechSynthesis) speechSynthesis.cancel();
     var p = location.hash.replace(/^#\/?/, '').split('/');
     document.querySelector('.app').classList.remove('navopen');
     if (p[0] === 'l') viewLesson(p[1], p[2] != null ? +p[2] : null);

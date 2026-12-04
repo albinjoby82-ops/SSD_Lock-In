@@ -357,4 +357,217 @@
     ]
   });
 
+  /* ================= 3.8 ================= */
+  SSD.lesson({
+    id: '3.8', title: 'The small-signal model', time: 30,
+    src: 'Slides 3: 53 to 58 · Reader 4.6', tut: 'Tutorial 3: Q6, Q8',
+    goals: [
+      'Explain $g_m$ as the slope of the transfer curve at the bias point',
+      'Derive $g_m$ in the triode and saturation regions',
+      'Read $V_{th}$ and $t_{ox}$ off a $g_m$ graph',
+      'Give $r_{ds}$ and the gate capacitance fractions, and draw the equivalent circuit'
+    ],
+    need: 'Lessons 3.5 and 3.6', rules: [],
+    cards: [
+      { t: 'see', title: 'Small wiggles around a bias point', fig: 's3b_gmSlope', src: 'Slides 3: 53, 56 · Reader 4.6',
+        steps: [
+          'The transfer curve in saturation: $I_{DS}$ against $V_{GS}$.',
+          'Fix a **bias point**: a steady $V_{GS}$ and the steady $I_{DS}$ it gives. (Same idea as the diode small-signal model in Stage 2.)',
+          'Add a small signal $v_{gs}$ on top. Close to the point the curve looks like its **tangent**. So the small current change $i_{ds}$ is the slope times $v_{gs}$.',
+          'That slope is the **transconductance** $g_m$. It says how well the gate controls the current.'
+        ] },
+
+      { t: 'eq', title: 'Small-signal drain current', given: false, src: 'Slide 3: 53',
+        tex: '\\begin{aligned} i_{ds} &= g_m\\,v_{gs} + g_o\\,v_{ds} \\\\[6pt] g_m &= \\dfrac{\\partial I_{DS}}{\\partial V_{GS}}\\bigg|_{V_{DS}} \\qquad g_o = \\dfrac{1}{r_{ds}} = \\dfrac{\\partial I_{DS}}{\\partial V_{DS}}\\bigg|_{V_{GS}} \\end{aligned}',
+        terms: [['i_{ds},\\ v_{gs},\\ v_{ds}', 'small changes around the bias point (lower case)'], ['g_m', 'transconductance: slope of the **transfer** curve, in S (A/V)'], ['g_o = 1/r_{ds}', 'output conductance: slope of the **output** curve']],
+        use: 'small ac signals ride on a dc bias. Low frequency: no capacitors needed.' },
+
+      { t: 'play', title: 'Slide the bias point', widget: 's3b_gm',
+        intro: 'Here $V_{th} = 1$ V and $\\mu C_{ox}W/L = 1$ mA/V².',
+        predict: { q: 'In saturation you raise the bias $V_{GS}$. What does $g_m$ do?',
+          options: ['It stays the same', 'It grows in a straight line', 'It falls'], correct: 1,
+          why: 'The transfer curve is a parabola, so its slope grows in a straight line: $g_m \\propto (V_{GS} - V_{th})$.' },
+        look: ['Saturation: $g_m$ against $V_{GS}$ is a straight line that starts at $V_{th}$. Remember this for Q8.', 'Switch to triode: the transfer curve becomes a straight line, so $g_m$ is **constant**. Its value is set by $V_{DS}$.'] },
+
+      { t: 'tut', ref: 'Tutorial 3 · Q6', q: 'Derive an expression for the transconductance of a MOSFET in the triode region.',
+        steps: [
+          { h: 'Start from the triode current', b: '$$I_{DS} = \\mu C_{ox}\\dfrac{W}{L}\\left[(V_{GS} - V_{th})V_{DS} - \\dfrac{V_{DS}^{2}}{2}\\right]$$' },
+          { h: 'Differentiate with $V_{DS}$ held fixed', b: 'Only the first term has $V_{GS}$ in it. The $V_{DS}^2/2$ term is a constant here.\n\n$$g_m = \\dfrac{\\partial I_{DS}}{\\partial V_{GS}} = \\mu C_{ox}\\dfrac{W}{L}\\,V_{DS}$$' },
+          { h: 'Say what it means', b: 'The same for n and p channel devices. In the triode region $g_m$ depends on $V_{DS}$, the output voltage. The gain is changed by the load: the "variable-loading effect". This is one reason amplifiers are biased in **saturation**.' }
+        ],
+        ans: '$g_m = \\mu C_{ox}\\dfrac{W}{L}V_{DS}$ (triode).' },
+
+      { t: 'eq', title: 'Transconductance in the two regions', given: false,
+        tex: '\\begin{aligned} &\\text{triode:} && g_m = \\dfrac{\\mu C_{ox}W}{L}\\,V_{DS} \\\\[6pt] &\\text{saturation:} && g_{m,sat} = \\dfrac{\\mu C_{ox}W}{L}\\,(V_{GS} - V_{th}) \\end{aligned}',
+        terms: [['g_m', 'slope of the transfer curve, S'], ['\\mu C_{ox}W/L', 'the device factor from the triode equation']],
+        use: 'you need $g_m$ at a bias point. Saturation: differentiate $I_{DS,sat}$ with respect to $V_{GS}$.',
+        note: '**Pattern:** a graph of $g_{m,sat}$ against $V_{GS}$ is a straight line. It crosses zero at $V_{th}$. Its slope is $\\mu C_{ox}W/L$.' },
+
+      { t: 'tut', ref: 'Tutorial 3 · Q8', fig: { f: 's3b_q8', o: {} },
+        q: 'Measurements of a MOSFET give the saturation transconductance $g_{m,sat}$ as a function of the gate voltage $V_{GS}$ (Figure 3). The carrier mobility is $10^{3}$ cm²/Vs, the gate width 0.0141 cm and the gate length 1 µm. (i) Derive an expression for the transconductance in saturation in terms of mobility $\\mu$, gate width $W$ and gate length $L$. (ii) Derive the threshold voltage from Figure 3. (iii) Derive the thickness of the oxide from Figure 3.',
+        steps: [
+          { h: '(i) Differentiate the saturation current', b: '$$I_{DS,sat} = \\dfrac{1}{2}\\mu C_{ox}\\dfrac{W}{L}(V_{GS} - V_{th})^{2}$$\n\n$$g_{m,sat} = \\dfrac{\\partial I_{DS,sat}}{\\partial V_{GS}} = \\mu C_{ox}\\dfrac{W}{L}(V_{GS} - V_{th})$$\n\nA straight line in $V_{GS}$, and it does not depend on $V_{DS}$.' },
+          { h: '(ii) Where the line meets the axis', b: '$g_{m,sat} = 0$ when $V_{GS} = V_{th}$. The line meets the $V_{GS}$ axis at 1 V.\n\n$$V_{th} = 1\\ \\text{V}$$' },
+          { h: '(iii) Slope of the line', b: 'Write it as $g_{m,sat} = \\mu C_{ox}\\frac{W}{L}V_{GS} - \\mu C_{ox}\\frac{W}{L}V_{th}$. The slope is $\\mu C_{ox}W/L$.\n\n$$\\text{slope} = \\dfrac{1 - 0\\ \\text{S}}{3 - 1\\ \\text{V}} = 0.5\\ \\text{S/V}$$' },
+          { h: 'Find $C_{ox}$', b: 'Use the question\'s values, in cm: $L = 1\\ \\mu\\text{m} = 10^{-4}$ cm.\n\n$$C_{ox} = \\dfrac{0.5 \\times L}{\\mu W} = \\dfrac{0.5 \\times 10^{-4}}{10^{3} \\times 0.0141} = 3.55\\times10^{-6}\\ \\text{F/cm}^2$$' },
+          { h: 'Find $t_{ox}$', b: 'With $\\varepsilon_0 = 8.85\\times10^{-14}$ F/cm and $\\varepsilon_{ox} = 4$ (the formula sheet value):\n\n$$t_{ox} = \\dfrac{\\varepsilon_0\\varepsilon_{ox}}{C_{ox}} = \\dfrac{8.85\\times10^{-14}\\times 4}{3.55\\times10^{-6}} = 9.98\\times10^{-8}\\ \\text{cm}$$\n\nThat is about 1.0 nm. (With $\\varepsilon_{ox} = 3.9$ you get 0.97 nm.)' }
+        ],
+        ans: '$g_{m,sat} = \\mu C_{ox}\\frac{W}{L}(V_{GS} - V_{th})$; $V_{th} = 1$ V; $C_{ox} = 3.55\\times10^{-6}$ F/cm²; $t_{ox} \\approx 1.0$ nm ($9.98\\times10^{-8}$ cm).' },
+
+      { t: 'eq', title: 'Output resistance', given: false, fig: 's3b_rds', src: 'Slide 3: 56 · Reader 4.6',
+        tex: 'r_{ds} = \\dfrac{1}{g_{ds}} = \\left(\\dfrac{dI_{DS}}{dV_{DS}}\\right)^{-1} \\quad (V_{GS}\\ \\text{fixed})',
+        terms: [['r_{ds}', 'output resistance: how flat the output curve is in saturation'], ['g_{ds}', 'its inverse, the output conductance (the slide calls it $g_o$)']],
+        use: 'you need the resistor beside the current source in the equivalent circuit. An ideal device is flat: $r_{ds}$ infinite. Channel length modulation makes it finite.' },
+
+      { t: 'see', title: 'Gate capacitance: who shares the charge', fig: 's3b_cgs', src: 'Slide 3: 57 · Reader 4.6',
+        steps: [
+          'Small $V_{DS}$: the channel touches both source and drain. The gate charge is shared equally: $C_{gs} = C_{gd} \\approx \\tfrac12 C_{ox}WL$.',
+          'Saturation: the channel is pinched off at the drain. The drain no longer feels the gate: $C_{gd} = 0$, and $C_{gs} \\approx \\tfrac23 C_{ox}WL$.'
+        ],
+        note: 'The whole gate is $C_{ox}WL$ (no drain voltage). $C_{gs}$ sets how fast a digital gate can switch.' },
+
+      { t: 'eq', title: 'Gate capacitances', given: false,
+        tex: '\\begin{aligned} &\\text{triode:} && C_{gs} = C_{gd} \\approx \\tfrac12\\,C_{ox}WL \\\\[6pt] &\\text{saturation:} && C_{gd} = 0, \\quad C_{gs} \\approx \\tfrac23\\,C_{ox}WL \\end{aligned}',
+        terms: [['C_{gs}', 'gate to source capacitance'], ['C_{gd}', 'gate to drain capacitance'], ['C_{ox}WL', 'oxide capacitance per area times gate area']],
+        use: 'high frequencies, or switching speed. At low frequency leave them out.' },
+
+      { t: 'see', title: 'The equivalent circuit', fig: { f: 's3b_ssc', o: {} }, src: 'Slides 3: 55, 58 · Reader fig. 19',
+        steps: [
+          'Gate on the left, source at the bottom. Between them: $C_{gs}$. The small gate voltage across it is $v_{gs}$.',
+          'From drain to source: a **current source** $g_m v_{gs}$. The gate voltage controls the drain current.',
+          'In parallel with it: $r_{ds}$ (or $g_o$), from the slope of the output curve.',
+          'Triode or high frequency: add $C_{gd}$ from gate to drain. In saturation it is zero, so drop it.'
+        ],
+        note: 'Low frequency: the capacitors are open circuits. What is left is $g_m v_{gs}$ in parallel with $r_{ds}$: a **voltage-controlled current source**.' },
+
+      { t: 'draw', prompt: 'Draw the small-signal equivalent circuit of a MOSFET in saturation. Then say what is left at low frequency.',
+        fig: { f: 's3b_ssc', o: { st: false } },
+        marks: ['Terminals G, D and S', '$C_{gs}$ between gate and source, with $v_{gs}$ across it', 'Current source $g_m v_{gs}$ from drain to source', '$r_{ds}$ (or $g_o$) in parallel with the current source', 'No $C_{gd}$ in saturation; at low frequency only $g_m v_{gs}$ and $r_{ds}$ remain'],
+        trap: 'Joining the gate to the drain or source with a wire. The gate only connects through capacitors: no dc gate current.' },
+
+      { t: 'draw', prompt: 'Sketch a MOSFET transfer curve in saturation. Mark a bias point and show what $g_m$ is on the sketch.',
+        fig: 's3b_gmSlope',
+        marks: ['Parabola starting at $V_{th}$', 'Bias point marked, with its $V_{GS}$ and $I_{DS}$', 'Tangent drawn at the bias point', 'Small triangle: $\\Delta i_{ds}$ over $\\Delta v_{gs}$ = $g_m$'],
+        trap: 'Using the slope of the output curve. $g_m$ comes from the **transfer** curve ($I_{DS}$ against $V_{GS}$).' },
+
+      { t: 'say', prompt: 'What does the transconductance tell you, and why is the saturation region preferred for amplifiers?',
+        chain: ['$g_m = dI_{DS}/dV_{GS}$ at fixed $V_{DS}$: the slope of the transfer curve.', 'It measures how well the gate controls the channel current.', 'Higher $g_m$ means better control and a higher cut-off frequency.', 'In triode $g_m = \\mu C_{ox}(W/L)V_{DS}$, so the gain changes with the output voltage.', 'In saturation $g_m = \\mu C_{ox}(W/L)(V_{GS} - V_{th})$ does not depend on $V_{DS}$, so it is a clean voltage-to-current amplifier.'],
+        model: 'The transconductance $g_m = dI_{DS}/dV_{GS}$ at constant $V_{DS}$ is the slope of the transfer characteristic. It shows how well the gate controls the carriers in the channel: the higher $g_m$, the better the control and the higher the cut-off frequency. In the triode region $g_m = \\mu C_{ox}(W/L)V_{DS}$ depends on the drain voltage, so the gain is modulated by the output. In saturation $g_m = \\mu C_{ox}(W/L)(V_{GS} - V_{th})$ is independent of $V_{DS}$, so the MOSFET acts as a voltage-controlled current source, which is why saturation is used for analogue amplifiers.',
+        keywords: ['slope of the transfer characteristic', 'gate control', 'cut-off frequency', 'depends on drain voltage', 'independent of drain voltage', 'voltage-controlled current source'] },
+
+      { t: 'check', q: 'At low frequency, what happens to $C_{gs}$ and $C_{gd}$ in the equivalent circuit?',
+        options: ['They become short circuits', 'They become open circuits and are left out', 'They double'], correct: 1,
+        why: 'A capacitor passes almost nothing at low frequency. Only $g_m v_{gs}$ and $r_{ds}$ remain (slide 58).' },
+
+      { t: 'recap', points: [
+        '$g_m$ = slope of the **transfer** curve at the bias point. $r_{ds}$ = inverse slope of the **output** curve.',
+        'Triode: $g_m = \\mu C_{ox}(W/L)V_{DS}$. Saturation: $g_m = \\mu C_{ox}(W/L)(V_{GS} - V_{th})$.',
+        'A $g_{m,sat}$ graph: crosses zero at $V_{th}$, slope $\\mu C_{ox}W/L$, then $t_{ox} = \\varepsilon_0\\varepsilon_{ox}/C_{ox}$.',
+        'Gate capacitance: triode $\\tfrac12 + \\tfrac12$, saturation $C_{gs} \\approx \\tfrac23 C_{ox}WL$, $C_{gd} = 0$.',
+        'Equivalent circuit: $C_{gs}$ at the input, $g_m v_{gs}$ parallel $r_{ds}$ at the output.'
+      ], next: 'Stage 3 checkpoint: mixed questions from the whole MOSFET chapter.' }
+    ]
+  });
+
+  /* ================= 3.9 ================= */
+  SSD.lesson({
+    id: '3.9', title: 'Stage 3 checkpoint', time: 30,
+    src: 'Slides 3: 1 to 59 · Reader 4', tut: 'Mixed: two exam-style calculations',
+    goals: [
+      'Mix every idea of Stage 3 without notes',
+      'Draw the two MOSFET band diagrams: gate to body, and source to drain',
+      'Do a full drain current calculation: region, current, $g_m$'
+    ],
+    need: 'Lessons 3.1 to 3.8', rules: [2, 4, 5, 6, 7],
+    cards: [
+      { t: 'check', src: 'Lesson 3.1', q: 'In an nMOS, what does the gate control?',
+        options: ['The doping of the body', 'Whether a channel of electrons joins source and drain', 'The voltage between source and body'], correct: 1,
+        why: 'The gate is a capacitor plate. Its voltage bends the bands at the surface and makes (or removes) the inversion layer: the **channel**.' },
+
+      { t: 'check', src: 'Lesson 3.2', q: 'MOS capacitor on p-type Si. Which gate voltage gives **accumulation**?',
+        options: ['Negative: holes are pulled to the surface', 'Small positive: holes pushed away', 'Large positive: electrons pulled to the surface'], correct: 0,
+        why: 'Accumulation: more majority carriers (holes) at the surface, so the gate is negative. Small positive gives depletion, above $V_{th}$ gives inversion.' },
+
+      { t: 'draw', src: 'Lesson 3.2', prompt: 'Draw the band diagram from gate to body of a MOS capacitor on p-type Si in strong inversion. Show the field direction.',
+        fig: { f: 's3b_mos', o: {} },
+        marks: ['Metal, oxide, p-type Si in a row', '$E_F$ flat in the silicon (no current through the oxide)', 'Metal $E_{Fm}$ moved **down** by $eV_G$ (positive gate)', 'Bands bend **down** at the surface; $E_i$ crosses below $E_F$ there', 'Electrons drawn at the surface, holes in the bulk', 'Field arrow from metal towards the silicon'],
+        trap: 'Moving the metal Fermi level up for a positive voltage. Rule 5: the + side moves **down**.', rules: [2, 5] },
+
+      { t: 'say', src: 'Reader 4.2', prompt: 'Give, in words, the definition of threshold voltage.',
+        chain: ['Raise the gate voltage on a p-type MOS capacitor.', 'First the surface is depleted of holes.', 'Then the bands bend so far that electrons gather at the surface.', 'At threshold the electron density at the surface equals the hole density in the bulk (surface potential $2\\phi_F$).', 'That gate voltage is $V_{th}$: strong inversion starts and the channel turns on.'],
+        model: 'The threshold voltage is the gate voltage at which strong inversion starts: the density of inversion charge (electrons) at the surface becomes equal to the doping (hole) density in the substrate. Above $V_{th}$ a conducting channel exists between source and drain and the MOSFET is on.',
+        keywords: ['strong inversion', 'surface electron density equals bulk doping', 'surface potential 2φF', 'channel forms', 'turns on'] },
+
+      { t: 'check', src: 'Lesson 3.3', fig: 's3b_cv', q: 'On this high-frequency C-V curve, why is the capacitance smallest in inversion?',
+        options: ['The oxide gets thicker', 'The depletion capacitance is in series with $C_{ox}$, and the depletion width is at its maximum', 'The gate charge disappears'], correct: 1,
+        why: '$1/C = 1/C_{ox} + 1/C_{depl}$, with $C_{depl} = \\varepsilon_0\\varepsilon_{Si}/d$. The depletion width stops growing at $d_{max}$ (threshold), so $C$ stays at $C_{min}$.' },
+
+      { t: 'draw', src: 'Lesson 3.4', prompt: 'Draw the band diagram from source to drain through the channel of an nMOS with $V_{DS} = 0$: (a) $V_{GS} < V_{th}$, (b) $V_{GS} > V_{th}$.',
+        fig: 's3b_sdPair',
+        marks: ['n+ / channel / n+ regions marked', '$E_F$ one flat line in both (no $V_{DS}$)', '(a) a **high barrier** in the p channel: no electrons cross', '(b) the barrier is **lowered**: channel turns n-type', 'Electrons drawn in the source and drain $E_C$'],
+        trap: 'Changing the source and drain bands. The gate only acts on the channel in the middle.', rules: [2, 6] },
+
+      { t: 'check', src: 'Lesson 3.5', q: 'The MOSFET channel current is:',
+        options: ['Diffusion of minority carriers, like a diode', 'Drift of majority carriers in the channel', 'Tunnelling through the oxide'], correct: 1,
+        why: 'Once inverted, the channel is the same type as source and drain. The current is **drift** of these **majority carriers**. The MOSFET is a majority carrier device.', rules: [7] },
+
+      { t: 'check', src: 'Lesson 3.5', q: 'Why is the channel thinner at the drain end when $V_{DS} > 0$?',
+        options: ['The drain is more heavily doped', 'The voltage across the oxide, $V_{GS} - V(x)$, is smaller there', 'Electrons are faster there'], correct: 1,
+        why: '$Q_n(x) = -C_{ox}(V_{GS} - V(x) - V_{th})$. $V(x)$ is largest at the drain, so the charge is smallest there.' },
+
+      { t: 'check', src: 'Lesson 3.6', q: '$V_{GS} = 2.5$ V, $V_{th} = 1$ V, $V_{DS} = 4$ V. Which region?',
+        options: ['Off', 'Triode', 'Saturation'], correct: 2,
+        why: 'On, since $2.5 > 1$. Pinch-off at $V_{DS} = 2.5 - 1 = 1.5$ V. $4 > 1.5$, so **saturation**: the flat part.' },
+
+      { t: 'say', src: 'Lesson 3.6', prompt: 'Explain pinch-off and why the current saturates.',
+        fig: { f: 's3b_pinchXs', o: {} },
+        chain: ['The oxide voltage at the drain end is $V_{GS} - V_{DS}$.', 'At $V_{DS} = V_{GS} - V_{th}$ it equals $V_{th}$, so the channel charge there is zero: pinch-off.', 'Further $V_{DS}$ drops across the pinched-off, depleted region near the drain.', 'The channel field and the source barrier stay the same.', 'So the electron supply, and the current, stay constant.'],
+        model: 'At $V_{DS} = V_{GS} - V_{th}$ the voltage across the oxide at the drain end is only $V_{th}$, so the inversion charge there falls to zero and the channel is pinched off. Electrons reaching the pinch point are swept to the drain by the strong field of the depleted region. Extra drain voltage is dropped across this region, so the field along the channel and the source-channel barrier do not change and the current stays constant: saturation.',
+        keywords: ['pinch-off', 'zero inversion charge', 'depleted region', 'swept', 'constant current'] },
+
+      { t: 'check', src: 'Lesson 3.7', q: 'What is the sign of $V_{th}$ for an n-channel **depletion** mode MOSFET?',
+        options: ['Positive', 'Negative', 'Zero'], correct: 1,
+        why: 'It has an n channel at $V_{GS} = 0$. A negative gate is needed to push the electrons away and switch it off.' },
+
+      { t: 'check', src: 'Lesson 3.8', q: '$g_m$ is the slope of which curve?',
+        options: ['$I_{DS}$ against $V_{DS}$ (output)', '$I_{DS}$ against $V_{GS}$ (transfer)', '$C$ against $V_{GS}$'], correct: 1,
+        why: '$g_m = dI_{DS}/dV_{GS}$ at fixed $V_{DS}$. The output slope gives $1/r_{ds}$.' },
+
+      { t: 'tut', ref: 'Exam-style 1 (not from the tutorial sheet)',
+        q: 'An n-channel enhancement MOSFET has $\\mu = 500$ cm²/Vs, $t_{ox} = 10$ nm, $\\varepsilon_{ox} = 3.9$, $W = 20\\ \\mu$m, $L = 1\\ \\mu$m and $V_{th} = 0.7$ V. $V_{GS} = 2.7$ V. (a) Find $I_{DS}$ at $V_{DS} = 0.5$ V. (b) Find $I_{DS}$ at $V_{DS} = 3$ V. (c) Find $g_m$ in (b).',
+        steps: [
+          { h: 'Oxide capacitance', b: 'Work in cm: $t_{ox} = 10^{-6}$ cm.\n\n$$C_{ox} = \\dfrac{\\varepsilon_0\\varepsilon_{ox}}{t_{ox}} = \\dfrac{8.85\\times10^{-14}\\times 3.9}{10^{-6}} = 3.45\\times10^{-7}\\ \\text{F/cm}^2$$' },
+          { h: 'Device factor', b: '$W/L = 20$.\n\n$$\\dfrac{\\mu C_{ox}W}{L} = 500 \\times 3.45\\times10^{-7} \\times 20 = 3.45\\times10^{-3}\\ \\text{A/V}^2$$' },
+          { h: 'Find the region', b: '$V_{GS} - V_{th} = 2.7 - 0.7 = 2$ V. So pinch-off is at $V_{DS} = 2$ V.\n\n(a) $0.5 < 2$: **triode**. (b) $3 > 2$: **saturation**.' },
+          { h: '(a) Triode equation', b: '$$I_{DS} = 3.45\\times10^{-3}\\left[2 \\times 0.5 - \\dfrac{0.5^{2}}{2}\\right] = 3.45\\times10^{-3} \\times 0.875 = 3.02\\ \\text{mA}$$' },
+          { h: '(b) Saturation current', b: '$$I_{DS,sat} = \\dfrac{3.45\\times10^{-3}}{2}\\times 2^{2} = 6.90\\ \\text{mA}$$' },
+          { h: '(c) Transconductance in saturation', b: '$$g_m = \\dfrac{\\mu C_{ox}W}{L}(V_{GS} - V_{th}) = 3.45\\times10^{-3}\\times 2 = 6.90\\ \\text{mS}$$' }
+        ],
+        ans: '(a) triode, 3.02 mA. (b) saturation, 6.90 mA. (c) $g_m$ = 6.90 mS.' },
+
+      { t: 'tut', ref: 'Exam-style 2 (not from the tutorial sheet)',
+        q: 'An nMOS in saturation carries 2 mA at $V_{GS} = 2$ V and 8 mA at $V_{GS} = 3$ V. Find $V_{th}$ and $\\mu C_{ox}W/L$.',
+        steps: [
+          { h: 'Write the saturation law twice', b: 'Let $\\beta = \\mu C_{ox}W/L$.\n\n$$2\\ \\text{mA} = \\tfrac{\\beta}{2}(2 - V_{th})^{2} \\qquad 8\\ \\text{mA} = \\tfrac{\\beta}{2}(3 - V_{th})^{2}$$' },
+          { h: 'Divide one by the other', b: '$\\beta$ cancels:\n\n$$\\dfrac{8}{2} = \\left(\\dfrac{3 - V_{th}}{2 - V_{th}}\\right)^{2} \\quad\\Rightarrow\\quad \\dfrac{3 - V_{th}}{2 - V_{th}} = 2$$' },
+          { h: 'Solve for $V_{th}$', b: '$$3 - V_{th} = 4 - 2V_{th} \\quad\\Rightarrow\\quad V_{th} = 1\\ \\text{V}$$' },
+          { h: 'Back into the first line', b: '$$2\\times10^{-3} = \\tfrac{\\beta}{2}(2 - 1)^{2} \\quad\\Rightarrow\\quad \\beta = 4\\times10^{-3}\\ \\text{A/V}^2$$\n\nCheck with the second: $\\tfrac{4}{2}\\times 2^2 = 8$ mA. Correct.' }
+        ],
+        ans: '$V_{th} = 1$ V, $\\mu C_{ox}W/L = 4$ mA/V².' },
+
+      { t: 'say', prompt: 'Explain in a few sentences how a MOSFET works, from gate voltage to drain current.',
+        chain: ['The gate, oxide and body form a capacitor.', 'Above $V_{th}$ the gate inverts the surface: a channel of the same type as source and drain.', 'This lowers the source-channel barrier, so carriers enter the channel.', '$V_{DS}$ tilts the bands along the channel and the carriers drift to the drain.', 'The gate sets the channel charge, so it controls the current: a voltage-controlled device.'],
+        model: 'The gate, oxide and semiconductor act as a capacitor. When $V_{GS}$ exceeds the threshold voltage the surface under the gate is inverted, forming a channel of the same type as the source and drain and lowering the source-channel potential barrier. A drain voltage creates a field along the channel and the majority carriers in the channel drift to the drain. The gate voltage sets the amount of channel charge and so controls the current: the MOSFET is a voltage-controlled, majority carrier device.',
+        keywords: ['capacitor', 'threshold voltage', 'inversion', 'channel', 'barrier lowered', 'drift', 'majority carrier', 'voltage controlled'] },
+
+      { t: 'recap', points: [
+        'A MOSFET is **voltage controlled**: the gate voltage sets the channel charge. No dc gate current.',
+        'It is a **majority carrier** device: the current is **drift** in the channel.',
+        'Its "**saturation**" is the **flat** region of the output curves, beyond $V_{DS} = V_{GS} - V_{th}$.',
+        'Two band diagrams to draw: gate to body (accumulation, depletion, inversion) and source to drain (barrier up = off, barrier down = on).',
+        'Equations: triode (given), $I_{DS,sat}$, $g_m$ in both regions, $C_{ox} = \\varepsilon_0\\varepsilon_{ox}/t_{ox}$.'
+      ], next: 'Stage 4: the BJT. Two diodes back to back, and its current is **diffusion of minority carriers**: the opposite of the MOSFET.' }
+    ]
+  });
+
 })();

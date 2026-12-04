@@ -65,7 +65,6 @@ p{margin:10px 0}ul,ol{margin:8px 0;padding-left:1.3em}li{margin:5px 0}
 .kick2{font-variant:small-caps;letter-spacing:.08em;color:var(--pu);font-weight:700;font-size:16px}
 .t-draw .kick,.t-say .kick{color:var(--og)}.kick.ref{color:var(--ink);border:1px solid var(--ink);padding:0 8px}
 .chipr{border:1px solid var(--pu);color:var(--pu);font-size:14px;padding:0 8px;line-height:1.5}.chipr:hover{background:var(--pu);color:#fff}
-.spk{margin-left:auto;font-size:14px;color:var(--mute);border:1px solid var(--hair);padding:0 9px}.spk:hover{background:var(--tint)}
 .srcl{color:var(--mute);font-size:15px;font-style:italic}
 .lead{font-weight:700}.goals li{margin:8px 0}.need{font-size:18px}.how{color:var(--mute);font-size:17px;margin-top:18px}
 .intro p:first-child{margin-top:4px}

@@ -163,7 +163,7 @@
       con += K.rect(c[0] - 22, ys - 12, 44, 12, 'f-metal') + K.rect(c[0] - 22, ys - 12, 44, 12, 'th') + K.line(c[0], ys - 12, c[0], ys - 44, 'k') + K.circ(c[0], ys - 48, 4, 'f-w') + K.text(c[0], ys - 60, c[1], { a: 'middle', c: 'tb lg' });
     });
     s += K.g(4, con + K.note(6, 62, 'all 3 metal contacts\nare on the top', { to: [314, ys - 7], from: [150, 70] }));
-    s += K.g(5, K.rect(298, ys + 6, 80, 168, 'og') + K.note(6, 228, 'the transistor is\nthis column, top\nto bottom: n^+, p, n', { to: [296, 250], from: [146, 240] }) +
+    s += K.g(5, K.rect(270, ys + 6, 36, 168, 'og') + K.note(6, 228, 'the transistor is\nthis column, top\nto bottom: n^+, p, n', { to: [268, 250], from: [146, 240] }) +
       K.darrow(396, 187, 396, 221, 'pu') + K.text(404, 210, 'W', { c: 'tpu tb' }) + K.note(W - 8, 326, 'the base is thin under the emitter: width W', { a: 'end', to: [399, 216], from: [420, 312] }));
     return K.svg(W, H, s, { label: 'Cross-section of a planar npn transistor' });
   };
@@ -180,10 +180,10 @@
       g1 += K.line(c[0], c[2], c[0], 62, 'k') + K.text(c[0], 54, c[1], { a: 'middle', c: 'tb lg' });
     });
     s += K.g(1, g1);
-    var g2 = K.note(322, 86, 'oxide: an\ninsulator', { a: 'end', to: [226, y - 7], from: [262, 104] });
+    var g2 = K.note(278, 98, 'oxide', { to: [226, y - 7], from: [282, 102] });
     [128, 165, 202].forEach(function (x) { g2 += K.arrow(x, y - 12, x, y + 9, 'gn', 5); });
     [118, 138, 158, 178, 198, 214].forEach(function (x) { g2 += K.el(x, y + 16, 3.6); });
-    g2 += K.arrow(120, y + 30, 212, y + 30, 'bl', 6) + K.text(165, y + 48, 'drift', { a: 'middle', c: 'tbl' });
+    g2 += K.arrow(120, y + 30, 212, y + 30, 'bl', 6);
     g2 += K.text(16, 240, 'Control:', { c: 'tb' }) + K.text(92, 240, 'gate voltage, through a field') +
       K.text(16, 264, 'Gate:', { c: 'tb' }) + K.text(92, 264, 'insulated, no current goes in') +
       K.text(16, 288, 'Carriers:', { c: 'tb' }) + K.text(92, 288, 'majority carriers') +
@@ -200,10 +200,10 @@
       g1 += K.rect(c[0] - 18, y - 12, 36, 12, 'f-metal') + K.rect(c[0] - 18, y - 12, 36, 12, 'th') + K.line(c[0], y - 12, c[0], 62, 'k') + K.text(c[0], 54, c[1], { a: 'middle', c: 'tb lg' });
     });
     s += K.g(1, g1);
-    var g3 = K.note(322, 86, 'metal touches\nthe base', { a: 'end', to: [185, y - 7], from: [236, 104] });
+    var g3 = K.note(258, 82, 'ohmic\ncontact', { to: [185, y - 7], from: [262, 104] });
     g3 += K.arrow(165, 70, 165, 108, 'k', 7) + K.text(156, 94, 'I_B', { a: 'end', c: 'tb' });
     [[142, 14], [150, 26], [160, 16], [172, 24], [184, 18]].forEach(function (p) { g3 += K.el(p[0], y + p[1], 3.6); });
-    g3 += K.arrow(138, y + 40, 194, y + 40, 'bl', 6) + K.text(165, y + 58, 'diffusion', { a: 'middle', c: 'tbl' });
+    g3 += K.arrow(138, y + 40, 194, y + 40, 'bl', 6);
     g3 += K.text(16, 240, 'Control:', { c: 'tb' }) + K.text(92, 240, 'base current') +
       K.text(16, 264, 'Base:', { c: 'tb' }) + K.text(92, 264, 'ohmic contact, current goes in') +
       K.text(16, 288, 'Carriers:', { c: 'tb' }) + K.text(92, 288, 'minority carriers in the base') +
@@ -211,7 +211,8 @@
     s += K.g(3, g3);
     return K.svg(W, H, s, { label: 'BJT drawn the same way: ohmic base contact, diffusion of minority carriers' });
   }
-  F.s4a_vsMos = function () { return K.pair(mosPanel(), bjtPanel()); };
+  // one SVG with two translated halves, so the see-card steps work across both
+  F.s4a_vsMos = function () { return K.svg(676, 330, at(0, 0, mosPanel()) + at(346, 0, bjtPanel()) + K.line(338, 10, 338, 320, 'gd'), { label: 'MOSFET and BJT side by side' }); };
 
   // reader exercise: the two layer structures, with nothing given away
   F.s4a_layerCompare = function (o) {
@@ -289,7 +290,7 @@
         var y1 = B.y + 50, y2 = B.y + 78, main = npn ? 'bl' : 'rd', back = npn ? 'rd' : 'bl', xa = B.xs[0] + 18, xb = B.xs[3] - 18;
         var mk = npn ? K.el : K.ho, bk = npn ? K.ho : K.el, mt = npn ? 'tbl' : 'trd', btx = npn ? 'trd' : 'tbl', mn = npn ? 'electrons' : 'holes', bn = npn ? 'holes' : 'electrons';
         if (st.view === 'move') {
-          [xa + 8, B.mid[1] - 10, B.xs[2] + 26].forEach(function (x) { s += mk(x, y1); });
+          [xa + 8, B.mid[1] - 10, B.xs[2] + 26].forEach(function (x) { s += mk(x, y1 - 13); });
           s += K.arrow(xa + 18, y1, xb, y1, main, 8);
           s += bk(B.mid[1] + 8, y2) + K.arrow(B.mid[1] - 2, y2, B.xs[1] - 34, y2, back, 6);
           s += K.text(W / 2, 284, mn + ' move from emitter to collector. A few ' + bn + ' move from base to emitter.', { a: 'middle', c: 'sm' });
@@ -350,7 +351,7 @@
       if (showSh) {
         var g = '';
         g += K.line(G.x0, B.Y(0), G.x1, B.Y(0), 'gd');
-        var lE = npn ? 'eV_{BE}' : 'eV_{EB}', lC = npn ? 'eV_{BC}' : 'eV_{CB}';
+        var lE = npn ? 'eV_{BE}' : 'eV_{EB}', lC = 'eV_{BC}';
         if (Math.abs(rg[0]._ef) > 0.03) g += B.gap(mini ? xEB - j1.wl - 10 : G.x0 + 52, 0, rg[0]._ef, mini ? '' : lE, { side: 'l' });
         if (Math.abs(rg[2]._ef) > 0.03) g += B.gap(mini ? xBC + j2.wr + 10 : G.x1 - 52, 0, rg[2]._ef, mini ? '' : lC, { side: 'r' });
         s += R ? K.g(R.shift || 2, g) : g;
@@ -384,15 +385,12 @@
       // trace one carrier through the transistor in 5 steps
       if (Tr) {
         var mk = npn ? K.el : K.ho, t = '';
-        var pts = [[xs[0] + 50, yE], [xEB + 2, (yE + yB) / 2], [(xs[1] + xs[2]) / 2, yB], [xBC + 4, (yB + yC) / 2], [xs[3] - 50, yC]];
-        var msg = npn ? ['1: a free electron\nin the n^+ emitter', '2: hops over the\nlowered barrier', '3: diffuses across\nthe thin base', '4: rolls down the\ncollector side', '5: collected:\nI_C flows'] :
-          ['1: a hole in the\np^+ emitter', '2: crosses the\nlowered barrier', '3: diffuses across\nthe thin base', '4: floats up the\ncollector side', '5: collected:\nI_C flows'];
-        pts.forEach(function (p, k) {
-          var nx = pts[k + 1];
-          var piece = mk(p[0], p[1], 6) + (nx ? K.arrow(p[0] + 9, p[1], nx[0] - 9, nx[1], mc + 'd', 6) : '');
-          var ty = npn ? p[1] - 26 : p[1] + 34;
-          if (k === 3) ty = npn ? p[1] + 30 : p[1] - 30;
-          piece += K.text(p[0] + (k === 4 ? -6 : 0), ty, msg[k], { a: k === 4 ? 'end' : k === 0 ? 'start' : 'middle', c: 'nt' });
+        var px = [xs[0] + 60, xEB + 6, xBC - j2.wl - 4, xBC + j2.wr * 0.45, xs[3] - 50];
+        px.forEach(function (x, k) {
+          var y = B.Y(band(x)) + off, piece = '';
+          if (k) piece += follow(px[k - 1] + 8, x - 6, mc + 'd');
+          piece += mk(x, y, 6) + K.circ(x + (k === 3 ? 20 : 0), y + (npn ? -22 : 22) + (k === 3 ? 10 : 0), 10, 'f-w') +
+            K.text(x + (k === 3 ? 20 : 0), y + (npn ? -17 : 27) + (k === 3 ? 10 : 0), String(k + 1), { a: 'middle', c: 'nt tb' });
           t += K.g(k + 1, piece);
         });
         s += t;
@@ -431,13 +429,237 @@
         { id: 'fE', type: 'range', label: 'Emitter-base junction', min: -1, max: 0.7, step: 0.05, value: 0.6, fmt: fm },
         { id: 'fC', type: 'range', label: 'Base-collector junction', min: -1.5, max: 0.5, step: 0.05, value: -1, fmt: fm }
       ],
-      draw: function (st) { return bjtBand({ type: st.type, fE: st.fE, fC: st.fC, h: 400 }); },
+      draw: function (st) { return bjtBand({ type: st.type, fE: st.fE, fC: st.fC, h: 400, ppe: 85 }); },
       readout: function (st) {
         var e = st.fE > 0.15, c = st.fC > 0.15, npn = st.type === 'npn', m = npn ? 'electrons' : 'holes';
         if (e && !c) return '**Forward active.** The EB barrier is low, so the emitter injects ' + m + ' into the base. They diffuse across and the high BC step sweeps them into the collector. A big $I_C$.';
         if (!e && !c) return '**Cut-off.** Both barriers are high. Nothing is injected. Only a tiny leakage flows: the transistor is **off**.';
         if (e && c) return '**Saturation.** Both barriers are low. ' + (npn ? 'Electrons' : 'Holes') + ' are injected into the base from **both** sides. The base is flooded: the transistor is fully on.';
         return '**Reverse active.** The collector injects and the emitter collects. It works, but badly: the collector is lightly doped, so the gain is small.';
+      }
+    });
+  };
+
+
+  /* ================= 4.4 Minority carrier profiles ================= */
+
+  /* Minority carrier profile of an n+pn transistor (common base).  Heights are schematic:
+     h = log10(1 + c/70), so equilibrium levels stay visible next to injected ones.
+     o: {fE, fC (forward bias of each junction, V), NDE, NAB, NDC, steps:true, cur:true (slope notes), w, h, title} */
+  function minor(o) {
+    o = o || {};
+    var fE = o.fE || 0, fC = o.fC || 0, NDE = o.NDE || 1e18, NAB = o.NAB || 1e16, NDC = o.NDC || 1e16;
+    var W = o.w || 640, H = o.h || 360, x0 = o.mini ? 60 : 84, x1 = W - 70, yb = H - 52, top = 58, hmax = yb - top - 26, s = '';
+    var pE0 = ni * ni / NDE, nB0 = ni * ni / NAB, pC0 = ni * ni / NDC;
+    var pE = pE0 * Math.exp(fE / kT), nB1 = nB0 * Math.exp(fE / kT), nB2 = nB0 * Math.exp(fC / kT), pC = pC0 * Math.exp(fC / kT);
+    function hY(c) { return yb - hmax * Math.log(1 + c / 70) / Math.log(1 + 1.04e16 / 70); }
+    var tot = x1 - x0, wE = tot * 0.33, wD1 = 16, wB = tot * 0.22, wD2 = 24, xa = x0, xb = xa + wE, xc = xb + wD1, xd = xc + wB, xe = xd + wD2, xf = x1;
+    function S(k, str) { return o.steps ? K.g(k, str) : str; }
+    // regions, axes, equilibrium levels
+    var g1 = '';
+    g1 += K.rect(xa, 26, xb - xa, 22, 'f-n') + K.rect(xb, 26, xc - xb, 22, 'f-dep') + K.rect(xc, 26, xd - xc, 22, 'f-p') + K.rect(xd, 26, xe - xd, 22, 'f-dep') + K.rect(xe, 26, xf - xe, 22, 'f-n');
+    var mini = !!o.mini;
+    g1 += K.text((xa + xb) / 2, 42, mini ? 'n^+' : 'n^+ emitter', { a: 'middle', c: 'tb' }) + K.text((xc + xd) / 2, 42, mini ? 'p' : 'p base', { a: 'middle', c: 'tb' }) + K.text((xe + xf) / 2, 42, mini ? 'n' : 'n collector', { a: 'middle', c: 'tb' });
+    g1 += K.rect(xb, 52, xc - xb, yb - 52, 'f-dep') + K.rect(xd, 52, xe - xd, yb - 52, 'f-dep');
+    [xa, xb, xc, xd, xe, xf].forEach(function (x) { g1 += K.line(x, 52, x, yb, 'gd'); });
+    g1 += K.arrow(xa - 14, yb, xf + 22, yb, 'k') + K.text(xf + 22, yb + 20, 'x', { a: 'end', c: 'tb' });
+    g1 += K.arrow(xa - 14, yb + 4, xa - 14, 50, 'k');
+    g1 += K.text(xa - 8, yb + 20, '−x_E', { a: 'middle', c: 'sm' }) + K.text(xc, yb + 20, '0', { a: 'middle', c: 'sm' }) + K.text(xd, yb + 20, 'W_B', { a: 'middle', c: 'sm' }) + K.text(xf, yb + 20, 'x_C', { a: 'middle', c: 'sm' });
+    if (!mini) g1 += K.text(xa, yb + 40, 'contact', { a: 'middle', c: 'sm tm' }) + K.text(xf, yb + 40, 'contact', { a: 'middle', c: 'sm tm' });
+    g1 += mini ? K.text(16, 18, o.title, { c: 'tb' }) : K.text(16, 18, 'minority carrier concentration (heights not to scale)', { c: 'sm tm' });
+    if (o.head) g1 += K.text(W - 8, 18, o.head, { a: 'end', c: 'tb' });
+    g1 += K.line(xa, hY(pE0), xb, hY(pE0), 'gd') + K.line(xc, hY(nB0), xd, hY(nB0), 'gd') + K.line(xe, hY(pC0), xf, hY(pC0), 'gd');
+    g1 += K.text(xa - 20, hY(pE0) + 5, 'p_{E0}', { a: 'end', c: 'trd' }) + K.text(xc + 5, hY(nB0) - 6, 'n_{B0}', { c: 'tbl' }) + K.text(xf + 6, hY(pC0) + 5, 'p_{C0}', { c: 'trd' });
+    s += S(1, g1);
+    // edge values set by the junction voltages (Rule 6)
+    function edgeLab(x, c, name, anchor) { if (mini && name.indexOf("''") > 0) return ''; var y = hY(c), cl = mini ? 'tb sm' : 'tb';
+      if (y > yb - 10) return K.text(x + (anchor === 'end' ? -10 : 4), yb + 20, name, { a: anchor, c: cl });
+      return K.text(x, y - 8, name, { a: anchor, c: cl }); }
+    var pr = fE > 0.03 ? "'" : fE < -0.03 ? "''" : '', qr = fC > 0.03 ? "'" : fC < -0.03 ? "''" : '';
+    var g2 = K.circ(xb, hY(pE), 4, 'h-rd') + K.circ(xc, hY(nB1), 4, 'h-bl') + (pr ? edgeLab(xb - 4, pE, 'p' + pr + '_E', 'end') + edgeLab(xc + 6, nB1, 'n' + pr + '_B', 'start') : '');
+    var g3 = K.circ(xd, hY(nB2), 4, 'h-bl') + K.circ(xe, hY(pC), 4, 'h-rd') + (qr ? edgeLab(xd - 4, nB2, 'n' + qr + '_B', 'end') + edgeLab(xe + 6, pC, 'p' + qr + '_C', 'start') : '');
+    s += S(2, g2) + S(3, g3);
+    // contacts hold equilibrium, short regions give straight lines (Rule 7)
+    var g4 = K.circ(xa, hY(pE0), 4, 'h-rd') + K.circ(xf, hY(pC0), 4, 'h-rd');
+    var g5 = K.line(xa, hY(pE0), xb, hY(pE), 'rd') + K.line(xc, hY(nB1), xd, hY(nB2), 'bl') + K.line(xe, hY(pC), xf, hY(pC0), 'rd');
+    s += S(4, g4) + S(5, g5);
+    if (o.cur) {
+      var g6 = '';
+      if (fE > 0.1 && fC < 0.1) {
+        g6 += K.note((xc + xd) / 2 + 26, top + 8, 'steep: big electron\ndiffusion current = I_C', { a: 'start', to: [(xc + xd) / 2 + 4, (hY(nB1) + hY(nB2)) / 2 - 2], from: [(xc + xd) / 2 + 30, top + 30] });
+        g6 += K.note(xa + 8, top + 30, 'gentle: hole current\ninto the emitter = I_B', { to: [(xa + xb) / 2, (hY(pE0) + hY(pE)) / 2 - 4], from: [xa + 60, top + 52] });
+        g6 += K.note(xf - 4, yb - 74, 'almost flat:\ntiny leakage', { a: 'end', to: [(xe + xf) / 2, (hY(pC) + hY(pC0)) / 2 - 3], from: [xf - 40, yb - 52] });
+      }
+      s += S(6, g6);
+    }
+    return K.svg(W, H, s, { label: o.title || 'Minority carrier concentration through an n+pn transistor' });
+  }
+  F.s4a_minor = function (o) { return minor(o || {}); };
+
+  // the four modes as profiles, small, 2 by 2 (same layout as the band table)
+  F.s4a_minorModes = function () {
+    var A = [[0.6, -1, 'Forward active'], [-0.6, -1, 'Cut-off'], [0.6, 0.45, 'Saturation'], [-0.6, 0.6, 'Reverse active']];
+    return K.pair.apply(null, A.map(function (a) {
+      return minor({ fE: a[0], fC: a[1], w: 360, h: 260, mini: true, title: a[2] });
+    }));
+  };
+
+  Wd.s4a_minor = function (host) {
+    function fm(v) { return (v > 0 ? '+' : '') + v.toFixed(2) + ' V'; }
+    K.widget(host, {
+      controls: [
+        { id: 'fE', type: 'range', label: '$V_{BE}$ (EB junction)', min: -0.6, max: 0.7, step: 0.05, value: 0.6, fmt: fm },
+        { id: 'fC', type: 'range', label: '$V_{BC}$ (BC junction)', min: -1, max: 0.6, step: 0.05, value: -1, fmt: fm }
+      ],
+      draw: function (st) { return minor({ fE: st.fE, fC: st.fC, h: 340 }); },
+      readout: function (st) {
+        var nB0 = ni * ni / 1e16, a = nB0 * Math.exp(st.fE / kT), b = nB0 * Math.exp(st.fC / kT);
+        var e = st.fE > 0.15, c = st.fC > 0.15, mode = e && !c ? 'Forward active' : !e && !c ? 'Cut-off' : e && c ? 'Saturation' : 'Reverse active';
+        function v(c) { return c < 1 ? '\\approx 0' : '= ' + K.sci(c); }
+        return '**' + mode + '.** Base edges: $n_B(0) ' + v(a) + '$ and $n_B(W_B) ' + v(b) + '\\ \\text{cm}^{-3}$ (equilibrium $n_{B0} = ' + K.sci(nB0) + '$). ' +
+          (e && !c ? 'Steep base line: a big electron current to the collector.' : !e && !c ? 'Base line almost flat at zero: almost no current.' : e && c ? 'Both edges high: the base line flattens, so the slope (and $I_C$) drops.' : 'The base line slopes the other way: the current runs backwards.');
+      }
+    });
+  };
+
+
+  // Tutorial 4 Q5 answer: active mode and cut-off, one above the other
+  F.s4a_q5 = function () {
+    return minor({ fE: 0.6, fC: -1, h: 330, head: 'Active mode' }) + minor({ fE: -0.6, fC: -1, h: 300, head: 'Cut-off' });
+  };
+
+  // common-emitter output curves with the modes marked (slide 16)
+  F.s4a_curves = function () {
+    var P = K.plot({ x: 90, y: 40, w: 440, h: 220, xr: [0, 10], yr: [0, 5.4], xl: 'V_{CE}', yl: 'I_C', zero: false });
+    [1, 2, 3, 4].forEach(function (k) {
+      P.curve(function (v) { return k * (1 - Math.exp(-v / 0.35)) * (1 + v / 60); }, 0, 10, 'kk');
+      P.text(10.2, k * (1 + 10 / 60) - 0.1, 'I_B = ' + k + '0 µA', { c: 'sm' });
+    });
+    P.curve(function (v) { return 0.06; }, 0, 10, 'k');
+    P.area(function (v) { return v < 0.9 ? 5.2 : 0; }, 0, 0.9, 'f-dep');
+    P.add(K.note(P.X(1.2), P.Y(5.1), 'saturation: BC forward too', { a: 'start', to: [P.X(0.45), P.Y(4.7)], from: [P.X(1.15), P.Y(5.05)] }));
+    P.add(K.note(P.X(5), P.Y(2.55), 'forward active: flat, I_C set by I_B', { a: 'middle' }));
+    P.add(K.note(P.X(6.4), P.Y(0) + 40, 'cut-off: I_B = 0, only leakage', { a: 'start', to: [P.X(7), P.Y(0.1)], from: [P.X(7), P.Y(0) + 26] }));
+    return K.svg(640, 320, P.out(), { label: 'Common emitter output curves of an npn transistor with saturation, forward active and cut-off marked' });
+  };
+
+
+  /* ================= 4.2 Why two junctions make a transistor ================= */
+
+  // a reverse biased np diode (the base-collector diode of slides 4 to 6) with its I-V curve.
+  // o: {light: show light and extra minority carriers, steps}
+  F.s4a_rev = function (o) {
+    o = o || {};
+    var W = 640, H = 300, s = '', L = !!o.light;
+    function S(k, str) { return o.steps ? K.g(k, str) : str; }
+    var B = bar({ x: 40, y: 140, w: 290, h: 70, t: ['n', 'p'], nm: ['n', 'p'], fr: [1, 1], dep: [[22, 22]], nmY: 24 });
+    var g1 = B.s + K.path('M40 175H20V80H' + (185 - 4), 'k') + K.path('M' + (185 + 4) + ' 80H350V175H330', 'k') + batt(185, 80, true, 'V (reverse)');
+    g1 += K.text(20, 64, '+ on n: reverse bias', { c: 'sm tm' });
+    s += S(1, g1);
+    // minority carriers next to the depletion region, swept across by the field
+    var xj = B.xs[1], g2 = '';
+    g2 += K.ho(xj - 40, 178) + K.arrow(xj - 30, 178, xj + 30, 178, 'rd', 6) + K.el(xj + 40, 196) + K.arrow(xj + 30, 196, xj - 30, 196, 'bl', 6);
+    g2 += K.note(40, 246, 'few minority carriers near the edges:\nthe field sweeps them across', { to: [xj - 42, 200], from: [110, 236] });
+    s += S(2, g2);
+    // I-V plot
+    var P = K.plot({ x: 420, y: 46, w: 190, h: 200, xr: [-1, 0.5], yr: [-1, 1], yl: 'I' });
+    P.add(K.text(P.X(0.5) + 20, P.Y(0) + 20, 'V', { a: 'end', c: 'tb' }));
+    P.curve(function (v) { return Math.min(1.1, 0.02 * (Math.exp(v / 0.09) - 1)); }, -1, 0.5, 'kk');
+    var g3 = K.note(P.X(-1) - 10, P.Y(0.62), 'reverse: small, flat:\nI_0 does not grow\nwith V', { to: [P.X(-0.6), P.Y(0) - 4], from: [P.X(-0.65), P.Y(0.28)] });
+    if (L) {
+      var g4 = '', levels = [0.25, 0.5, 0.75];
+      levels.forEach(function (lv) { P.curve(function (v) { return Math.min(1.1, 0.02 * (Math.exp(v / 0.09) - 1)) - lv; }, -1, 0.5, 'bl'); });
+      g4 += K.note(P.X(-1) - 10, P.Y(-1) + 22, 'more light: |I_0| bigger', { to: [P.X(-0.7), P.Y(-0.75) + 4], from: [P.X(-0.72), P.Y(-1) + 10] });
+      // light rays and generated pairs
+      [xj - 60, xj - 8, xj + 44].forEach(function (x) { g4 += K.path('M' + (x - 12) + ' 100L' + (x - 4) + ' 110L' + (x - 12) + ' 120L' + (x - 4) + ' 130', 'og') + K.arrow(x - 4, 130, x, 138, 'og', 5); });
+      g4 += K.text(xj - 70, 104, 'light', { a: 'end', c: 'nt' });
+      [[xj - 52, 158], [xj - 64, 200], [xj - 34, 202]].forEach(function (q) { g4 += K.ho(q[0], q[1]); });
+      [[xj + 56, 160], [xj + 50, 178], [xj + 66, 202]].forEach(function (q) { g4 += K.el(q[0], q[1]); });
+      s += S(1, P.out()) + S(2, g3) + S(3, g4);
+    } else s += S(3, P.out() + g3);
+    return K.svg(W, H, s, { label: 'A reverse biased np diode and its I-V curve' + (L ? ', with light adding minority carriers' : '') });
+  };
+
+  // forward biased p+n junction: a hole injector (slide 7)
+  F.s4a_injector = function (o) {
+    o = o || {};
+    var W = 640, H = 290, s = '';
+    function S(k, str) { return o.steps ? K.g(k, str) : str; }
+    var B = bar({ x: 80, y: 110, w: 360, h: 100, t: ['p', 'n'], nm: ['p^+', 'n'], fr: [1, 1], dep: [[10, 26]], nmY: 24 });
+    var g1 = B.s + K.path('M80 160H56V64H' + (260 - 4), 'k') + K.path('M' + (260 + 4) + ' 64H464V160H440', 'k') + batt(260, 64, true, 'V (forward)');
+    g1 += K.text(B.mid[0], 232, 'heavily doped', { a: 'middle', c: 'tpu' }) + K.text(B.mid[1], 232, 'lightly doped', { a: 'middle', c: 'tpu' });
+    s += S(1, g1);
+    var xj = B.xs[1], g2 = '';
+    [146, 160, 174, 188].forEach(function (y, k) { g2 += K.ho(xj - 60 - (k % 2) * 16, y) + K.arrow(xj - 48 - (k % 2) * 16, y, xj + 70, y, 'rd', 6); });
+    g2 += K.note(478, 138, 'many holes\ninjected into\nthe n side', { to: [xj + 76, 160], from: [474, 150] });
+    s += S(2, g2);
+    var g3 = K.el(xj + 64, 202) + K.arrow(xj + 54, 202, xj - 30, 202, 'bl', 5) + K.note(478, 204, 'a few electrons\ngo back', { to: [xj + 72, 202], from: [474, 206] });
+    s += S(3, g3);
+    s += S(4, K.text(260, 262, 'I_p ≫ I_n, so the diode current is almost all holes', { a: 'middle', c: 'tb' }) +
+      K.text(260, 284, 'A forward biased p^+n junction is a HOLE INJECTOR', { a: 'middle', c: 'nt' }));
+    return K.svg(W, H, s, { label: 'A forward biased p+n junction injects mostly holes' });
+  };
+
+  /* the step-through of slide 8: a reverse biased np collector diode, then a p+n injector beside it */
+  F.s4a_combine = function (o) {
+    o = o || {};
+    var W = 640, H = 340, s = '';
+    function S(k, str) { return o.steps ? K.g(k, str) : str; }
+    var C = cb({ type: 'pnp', x: 110, y: 150, w: 330, h: 80, rail: 80, fr: [1, 0.55, 1.1], dep: [[6, 12], [12, 22]], nmY: 22 }), B = C.B;
+    // step 1: the collector diode alone
+    s += S(1, C.bar + C.wireB + C.wireC + C.batC + K.text(C.x2, 122, 'reverse', { a: 'middle', c: 'nt' }));
+    s += S(1, K.text(B.mid[0], 254, 'E', { a: 'middle', c: 'tb' }) + K.text(B.mid[1], 254, 'B', { a: 'middle', c: 'tb' }) + K.text(B.mid[2], 254, 'C', { a: 'middle', c: 'tb' }));
+    // meter of I_C
+    var mx = 586, my0 = 300, mh = 200, g1m = K.text(mx, my0 + 20, 'I_C', { a: 'middle', c: 'tb' }) + K.rect(mx - 14, my0 - mh, 28, mh, 'th') + K.rect(mx - 14, my0 - 6, 28, 6, 'f-rd') + K.note(mx - 22, my0 - 14, 'I_0: tiny', { a: 'end' });
+    s += S(1, g1m);
+    // step 2: add the emitter and forward bias it
+    s += S(2, C.wireE + C.batE + K.text(C.x1, 122, 'forward', { a: 'middle', c: 'nt' }));
+    var y1 = B.y + 30, g2 = '';
+    [0, 1, 2].forEach(function (k) { g2 += K.ho(B.xs[0] + 30 + 22 * k, y1 + (k % 2) * 16); });
+    g2 += K.arrow(B.xs[1] - 46, y1 + 8, B.xs[1] + 22, y1 + 8, 'rd', 7) + K.note(8, 296, 'injected holes become\nminority carriers in the base', { to: [B.xs[1] + 10, y1 + 20], from: [150, 286] });
+    s += S(2, g2);
+    // step 3: they diffuse across the thin base and are collected
+    var g3 = K.ho(B.mid[1], y1 + 8) + K.arrow(B.mid[1] + 10, y1 + 8, B.xs[3] - 30, y1 + 8, 'rd', 7);
+    g3 += K.rect(mx - 14, my0 - mh + 30, 28, mh - 30, 'f-rd') + K.note(mx - 22, my0 - mh + 44, 'I_C jumps', { a: 'end' });
+    s += S(3, g3);
+    // step 4: thin base, and the small base current
+    var g4 = K.darrow(B.ed[1][0], B.yb + 8, B.ed[1][1], B.yb + 8, 'pu') + K.text(B.mid[1], B.yb + 44, 'W < L_p', { a: 'middle', c: 'tpu tb' });
+    g4 += K.el(B.mid[1] + 6, B.y + 62) + K.arrow(B.mid[1] - 4, B.y + 62, B.xs[1] - 40, B.y + 62, 'bl', 5);
+    g4 += K.note(548, 306, 'a few electrons leave the base:\nthe base current I_B resupplies them', { a: 'end', to: [B.mid[1] - 14, B.y + 68], from: [420, 296] });
+    s += S(4, g4);
+    return K.svg(W, H, s, { label: 'A p+n injector next to a reverse biased np collector: transistor action' });
+  };
+
+  // widget: injection voltage and base width
+  Wd.s4a_inject = function (host) {
+    K.widget(host, {
+      controls: [
+        { id: 'V', type: 'range', label: '$V_{EB}$ (forward)', min: 0, max: 0.7, step: 0.05, value: 0.6, fmt: function (v) { return v.toFixed(2) + ' V'; } },
+        { id: 'w', type: 'range', label: 'Base width $W / L_p$', min: 0.1, max: 3, step: 0.1, value: 0.2, fmt: function (v) { return v.toFixed(1); } }
+      ],
+      draw: function (st) {
+        var W = 640, H = 300, s = '', wb = 26 + 70 * st.w, wE = 150, wC = 170, x0 = 40, tot = wE + wb + wC;
+        var C = cb({ type: 'pnp', x: x0, y: 132, w: tot, h: 96, rail: 64, fr: [wE, wb, wC], dep: [[4, 8], [8, 14]], nmY: 20 }), B = C.B;
+        s += C.bar + C.wireB + C.wireE + C.wireC + C.batE + C.batC;
+        var inj = st.V < 0.15 ? 0 : Math.round(1 + 6 * (st.V - 0.15) / 0.55), frac = 1 / Math.cosh(st.w), reach = Math.round(inj * frac);
+        var xb0 = B.ed[1][0], xb1 = B.ed[1][1];
+        for (var k = 0; k < inj; k++) {
+          var y = B.y + 34 + k * 9;
+          if (k < reach) s += K.ho(B.xs[0] + 24, y, 3.6) + K.arrow(B.xs[0] + 32, y, B.xs[3] - 18, y, 'rd', 5);
+          else { var xr = xb0 + (xb1 - xb0) * (0.35 + 0.5 * ((k * 37) % 10) / 10); s += K.ho(B.xs[0] + 24, y, 3.6) + K.arrow(B.xs[0] + 32, y, xr - 6, y, 'rd', 5) + K.el(xr + 2, y, 3.6) + K.text(xr + 12, y + 4, 'lost', { c: 'tm sm' }); }
+        }
+        s += K.darrow(xb0, B.yb + 10, xb1, B.yb + 10, 'pu') + K.text((xb0 + xb1) / 2, B.yb + 30, 'W', { a: 'middle', c: 'tpu tb' });
+        s += K.text(B.mid[0], B.yb + 30, 'emitter', { a: 'middle', c: 'sm tm' }) + K.text(B.mid[2], B.yb + 30, 'collector', { a: 'middle', c: 'sm tm' });
+        // log meter of I_C
+        var IE = 1e-15 * (Math.exp(st.V / kT) - 1), IC = IE * frac + 1e-15, mx = 610, my = 260, mh = 200;
+        var hgt = mh * Math.max(0, Math.min(1, (Math.log(IC) / Math.LN10 + 16) / 13));
+        s += K.rect(mx - 12, my - mh, 24, mh, 'th') + K.rect(mx - 12, my - hgt, 24, hgt, 'f-rd') + K.text(mx, my + 20, 'I_C', { a: 'middle', c: 'tb' }) + K.text(mx - 18, my - mh + 6, 'log', { a: 'end', c: 'sm tm' });
+        return K.svg(W, H, s, { label: 'pnp transistor: holes injected by the emitter, some lost in the base, the rest collected' });
+      },
+      readout: function (st) {
+        var IE = 1e-15 * (Math.exp(st.V / kT) - 1), frac = 1 / Math.cosh(st.w), IC = IE * frac + 1e-15;
+        return '$I_E = ' + K.sci(IE + 1e-15) + '\\ \\text{A}$, $I_C = ' + K.sci(IC) + '\\ \\text{A}$. **' + Math.round(frac * 100) + '%** of the injected holes reach the collector. ' +
+          (st.V < 0.15 ? 'Almost no injection: only the leakage $I_0$ flows.' : st.w <= 0.5 ? 'Thin base: nearly every hole gets across.' : st.w >= 1.5 ? 'Thick base: most holes **recombine** on the way. No transistor.' : 'Some holes are lost in the base.');
       }
     });
   };

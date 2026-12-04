@@ -242,4 +242,212 @@
     ]
   });
 
+
+  /* ================= 3.1 The MOSFET: what it is ================= */
+  SSD.lesson({
+    id: '3.1', title: 'The MOSFET: what it is', time: 25,
+    src: 'Slides 3: 1 to 8 · Reader 4, 4.1', tut: 'none (used by every Tutorial 3 question)',
+    goals: [
+      'Say why a transistor needs a third contact',
+      'Draw and label the cross-section of an n-channel MOSFET (S, G, D, B, L, W)',
+      'Quote the voltages relative to the source',
+      'Name the two cuts: gate to bulk and source to drain',
+      'Explain why no current flows with no gate voltage'
+    ],
+    need: 'Lesson 2.3 (the pn junction)', rules: [6],
+    cards: [
+      { t: 'see', title: 'Why a third contact?', fig: 's3a_why', src: 'Slide 3: 1 · Reader 4',
+        steps: [
+          'A diode has **2 contacts**. Its I-V curve is fixed when it is made: **one curve**.',
+          'A transistor adds a **third contact** that controls the current between the other two. One I-V curve for each control voltage.'
+        ],
+        note: 'Two uses: a **switch** (on/off, digital) and an **amplifier** (a small signal on the control gives a bigger signal out, analogue). In a MOSFET the control works through an **electric field across a capacitor**.' },
+
+      { t: 'see', title: 'Build an n-channel MOSFET', fig: 's3a_xsec', src: 'Slides 3: 3, 4, 7 · Reader fig. 2',
+        steps: [
+          'Start with a **p-type body** (substrate), with the bulk contact **B** underneath.',
+          'Two heavily doped **n+** regions: the **source S** (supplies carriers) and the **drain D** (drains them). Each has an ohmic metal contact.',
+          'Between them: a thin **SiO$_2$ gate oxide** with the **gate G** (metal or poly-Si) on top. Gate + oxide + silicon is a MOS capacitor.',
+          'The **gate length** $L$ runs from source to drain. The **width** $W$ goes into the page. The **channel** forms just under the oxide.'
+        ],
+        note: 'n+ source and drain in a p body make an **n-channel** MOSFET. Swap every doping for a p-channel one.' },
+
+      { t: 'see', title: 'Terminals and voltages', fig: 's3a_volts', src: 'Slide 3: 5, 13 · Reader 4.3 voltage conventions',
+        steps: [
+          'Four terminals: **S**ource, **G**ate, **D**rain, **B**ulk (body).',
+          'Source and bulk are tied together and grounded (0 V).',
+          'Every voltage is quoted **relative to the source**: $V_{GS}$ and $V_{DS}$. In an n-channel MOSFET $V_{DS}$ is positive.'
+        ] },
+
+      { t: 'check', src: 'Reader 4.3', q: 'Why is the body normally connected to the source?',
+        options: ['So current can flow from body to drain', 'It keeps the drain-body pn junction reverse biased, so the drain is isolated from the source', 'It makes the gate oxide thinner'], correct: 1,
+        why: 'With B at the source voltage and $V_{DS} > 0$, the p body to n+ drain junction is **reverse biased**. No current leaks from the drain until the gate makes a channel.' },
+
+      { t: 'see', title: 'Two cuts, two band diagrams', fig: 's3a_cuts', src: 'Slides 3: 7, 14, 17',
+        steps: [
+          'Cut 1, **gate to bulk** (down through the gate): metal, oxide, p-Si. That is the **MOS capacitor** (lesson 3.2).',
+          'Cut 2, **source to drain** along the surface: n+ p n+ (lesson 3.4).'
+        ],
+        note: 'Every MOSFET band diagram in the exam is one of these two cuts. **Say which one** you are drawing.' },
+
+      { t: 'see', title: 'How a MOSFET is made', fig: 's3a_fab', src: 'Slide 3: 5 · Reader 4.1',
+        steps: [
+          'p-type substrate.',
+          'Thermal oxidation: grow SiO$_2$ at about 1000 °C in pure O$_2$.',
+          'Poly-Si deposition: the gate.',
+          'Lithography and contact window opening: remove the oxide where S and D go.',
+          'Donor implantation and thermal anneal: the **n+** source and drain.',
+          'Lithography and metal deposition: the S and D contacts.',
+          'Back contact: B.'
+        ],
+        note: 'The reader lists the basic process steps, repeated in a clean room: **lithography, implantation, etching, oxidation, deposition**.' },
+
+      { t: 'check', src: 'Slide 3: 5', q: 'Which fabrication step makes the n+ source and drain?',
+        options: ['Thermal oxidation', 'Donor implantation and thermal anneal', 'Metal deposition'], correct: 1,
+        why: 'Donor atoms (for example P) are **implanted** through the contact windows, then annealed. That turns the p substrate into n+ there.' },
+
+      { t: 'see', title: 'No gate voltage: two diodes back to back', fig: 's3a_b2b', rules: [6], src: 'Slides 3: 6, 7',
+        steps: [
+          'Apply only $V_{DS}$. Source to body is an n+ p junction: **unbiased**.',
+          'Body to drain is a p n+ junction: **reverse biased** by $V_{DS}$.',
+          'One junction always blocks: **no current**.'
+        ],
+        note: 'This is **enhancement mode**: normally off. The gate voltage must **create** a conducting path between source and drain, and then **controls** the size of the current (slide 6).' },
+
+      { t: 'draw', prompt: 'Draw a labelled cross-section of an n-channel enhancement mode MOSFET.',
+        hint: 'Bottom up: p body, two n+ wells, thin oxide between them, gate on top. Then the four contacts.', fig: 's3a_xsec',
+        marks: ['p-type body (substrate) with bulk contact B', 'Two **n+** regions: source S and drain D, each with a metal contact', 'Thin SiO$_2$ gate oxide between them, gate G on top', 'Gate length $L$ marked from source to drain; $W$ into the page', 'Channel region marked just under the oxide'],
+        trap: 'Doping the source and drain the same type as the body. For an n-channel MOSFET they are **n+** in a **p** body.' },
+
+      { t: 'draw', prompt: 'On your cross-section, draw the two cuts used for band diagrams. Name what each cut gives.', fig: 's3a_cuts',
+        marks: ['A vertical cut from the gate down to the bulk', 'Labelled: metal, oxide, p-Si = the MOS capacitor', 'A horizontal cut from source to drain just under the oxide', 'Labelled: n+ p n+ (with no gate voltage)'],
+        trap: 'Drawing the source-to-drain cut deep in the body. It runs **along the surface**, where the channel forms.' },
+
+      { t: 'say', prompt: 'Explain what the gate does in a MOSFET.', fig: 's3a_b2b',
+        chain: ['The gate is a MOS capacitor: metal, oxide, silicon.', 'No current flows through the oxide; the gate only sets an electric field in the silicon.', 'With no gate voltage, source to drain is n+ p n+: back-to-back diodes, no current.', 'A gate voltage can create a conducting path between source and drain.', 'Its size controls how much current flows.'],
+        model: 'The gate is the third, control contact. It is a MOS capacitor, so no current flows through it; it acts through the electric field across the oxide. With no gate voltage the source and drain form back-to-back pn junctions and no current flows. The voltage on the gate creates a conduction path between source and drain and controls the amplitude of the current.',
+        keywords: ['control', 'MOS capacitor', 'electric field', 'back-to-back', 'conduction path', 'amplitude of the current'] },
+
+      { t: 'say', prompt: 'What does "enhancement mode" mean, and why is the body tied to the source?',
+        chain: ['Enhancement mode means normally off.', 'At $V_{GS} = 0$ there is no channel, so it does not conduct.', 'The gate must be driven past $V_{th}$ to make a channel.', 'The body is tied to the source.', 'Then the drain-body junction is always reverse biased, isolating drain from source.'],
+        model: 'An enhancement mode MOSFET is normally off: at $V_{GS} = 0$ there is no channel and it does not conduct. A gate voltage beyond the threshold voltage is needed to create the channel. The body is connected to the source so that the drain-body pn junction is always reverse biased, which isolates the drain from the source when there is no channel.',
+        keywords: ['normally off', 'no channel', 'threshold', 'body tied to source', 'reverse biased', 'isolated'] },
+
+      { t: 'recap', points: [
+        'A transistor has a **third contact** that controls the current: a family of I-V curves.',
+        'n-channel MOSFET: **n+ source and drain** in a **p body**, thin oxide, gate on top. $L$ from S to D, $W$ into the page.',
+        'Voltages are **relative to the source**. S and B are grounded; $V_{DS} > 0$.',
+        'Two cuts: **gate to bulk** (MOS capacitor) and **source to drain** (n+ p n+).',
+        'No gate voltage: back-to-back diodes, **no current**. Enhancement mode = normally off.'
+      ], next: 'Lesson 3.2 draws the gate-to-bulk cut: how the gate voltage bends the bands.' }
+    ]
+  });
+
+
+  /* ================= 3.3 C-V curve ================= */
+  SSD.lesson({
+    id: '3.3', title: 'The C-V curve', time: 40,
+    src: 'Slides 3: 9 to 12 · Reader 4.2 pp. 61, 62', tut: 'Tutorial 3: Q2, Q7',
+    goals: [
+      'Explain why the MOS capacitance falls from $C_{ox}$ to $C_{min}$',
+      'Calculate $C_{ox}$, $d_{max}$, $C_{depl}$ and $C_{min}$',
+      'Draw and label the C-V curve of a MOS on p-type Si',
+      'Draw two dopings on one graph and explain the difference',
+      'Read a C-V curve backwards: type, $t_{ox}$ and $d_{max}$'
+    ],
+    need: 'Lesson 3.2', rules: [],
+    cards: [
+      { t: 'see', title: 'Where are the plates?', fig: 's3a_plates', src: 'Slides 3: 9 to 11 · Reader p. 61',
+        steps: [
+          '**Accumulation**: − on the metal, + holes right at the silicon surface. The plates are $t_{ox}$ apart: $C = C_{ox}$, the **largest** value.',
+          '**Depletion**: the holes are pushed back by $d$. The depleted layer has no mobile carriers, so it is an insulator too. Two capacitors **in series**: $C$ drops.',
+          '**Threshold**: $d$ stops at $d_{max}$. The inversion layer forms on top of it and screens the rest. $C$ stays at its minimum, $C_{min}$.'
+        ],
+        note: 'A thicker insulator means a smaller capacitance. Depletion adds insulator, so $C$ falls as $V_G$ rises.' },
+
+      { t: 'eq', title: 'Oxide capacitance', given: false, src: 'Slide 3: 9 · Reader 4.2 eq. 3',
+        tex: 'C_{ox} = \\dfrac{\\varepsilon_0\\,\\varepsilon_{ox}}{t_{ox}}',
+        terms: [['C_{ox}', 'capacitance per area of the oxide, F/cm²'], ['\\varepsilon_0', '$8.85\\times10^{-14}$ F/cm'], ['\\varepsilon_{ox}', 'dielectric constant of SiO$_2$ (3.9 in the tutorial, 4 on the sheet)'], ['t_{ox}', 'oxide thickness, cm']],
+        use: 'accumulation, or the maximum of a C-V curve: $C_{max} = C_{ox}$. Multiply by the gate area $WL$ for farads.',
+        note: 'Units trap: with $\\varepsilon_0$ in F/cm, put $t_{ox}$ in cm. 10 nm = $10^{-6}$ cm.' },
+
+      { t: 'eq', title: 'Two capacitors in series', given: false, src: 'Slides 3: 10, 11 · Reader 4.2 eq. 5',
+        tex: '\\dfrac{1}{C} = \\dfrac{1}{C_{ox}} + \\dfrac{1}{C_{depl}}, \\qquad C_{depl} = \\dfrac{\\varepsilon_0\\,\\varepsilon_{Si}}{d}',
+        terms: [['C_{depl}', 'capacitance per area of the depletion layer'], ['\\varepsilon_{Si}', 'dielectric constant of Si (11.8)'], ['d', 'depletion width. At threshold $d = d_{max}$, which gives $C_{min}$']],
+        use: 'depletion and inversion. With $d = d_{max}$ it gives $C_{min}$.',
+        note: 'Two different dielectrics: $\\varepsilon_{ox}$ for the oxide, $\\varepsilon_{Si}$ for the silicon. The official answer warns about this.' },
+
+      { t: 'eq', title: 'Maximum depletion width', given: true, src: 'Reader 4.2 eq. 4 · exam sheet',
+        tex: 'd_{max} = 2\\left[\\dfrac{\\varepsilon_0\\,\\varepsilon_{Si}\\,kT\\ln\\!\\left(N_A/n_i\\right)}{e^{2}N_A}\\right]^{1/2}',
+        terms: [['d_{max}', 'depletion width at threshold (the sheet calls it $W_{depl}^{max}$), cm'], ['kT\\ln(N_A/n_i)', 'equals $e\\phi_F$. In numbers: $e\\times0.026\\ln(N_A/n_i)$, so one $e$ cancels and you divide by $eN_A$'], ['N_A', 'substrate doping, cm⁻³']],
+        use: 'you need $C_{min}$, or the depletion width at threshold.',
+        note: 'It is the one-sided depletion width with $\\phi_s = 2\\phi_F$: $d_{max} = \\sqrt{2\\varepsilon_0\\varepsilon_{Si}\\,2\\phi_F/(eN_A)}$. Same number.' },
+
+      { t: 'see', title: 'The C-V curve', fig: { f: 's3a_cv', o: {} }, src: 'Reader fig. 6',
+        steps: [
+          'Negative $V_{GS}$: **accumulation**. Flat at $C_{ox}$.',
+          'Positive $V_{GS}$: **depletion**. $d$ grows, so $C$ falls.',
+          'At $V_{th}$: $d = d_{max}$. In **inversion** $C$ stays flat at $C_{min}$.'
+        ],
+        note: 'This is the course figure (reader fig. 6), measured at low frequency. Draw it this way in the exam.' },
+
+      { t: 'play', title: 'Change the doping and the oxide', widget: 's3a_cv',
+        predict: { q: 'You raise the substrate doping $N_A$. What happens to $C_{min}$?',
+          options: ['It goes down', 'It goes up', 'No change'], correct: 1,
+          why: 'More fixed ions per cm³ means the charge is held in a thinner layer: $d_{max}$ is **smaller**. A thinner insulator gives a **bigger** $C_{depl}$, so $C_{min}$ goes up.' },
+        look: ['Doping changes $C_{min}$ and $V_{th}$, not $C_{ox}$.', 'The oxide thickness changes $C_{ox}$: thinner oxide, bigger $C_{ox}$.', 'Higher doping needs a larger $V_{th}$: more ions to deplete before inversion.'] },
+
+      { t: 'tut', ref: 'Tutorial 3 · Q2', q: 'A depletion region with width $d$ is formed when a positive voltage is applied to a Si MOS capacitor with p-type substrate, $N_A = 10^{16}\\ \\text{cm}^{-3}$. The intrinsic carrier concentration is $n_i \\approx 1.5\\times10^{10}\\ \\text{cm}^{-3}$. The maximum depletion width $d_{max}$ occurs at threshold, $V_{GS} = V_{th}$, and is given by $d_{max} = 2\\left[\\varepsilon_s\\varepsilon_0 k_BT\\ln(N_A/n_i)/(e^2N_A)\\right]^{1/2}$ with $\\varepsilon_s = 11.8$, $\\varepsilon_{ox} = 3.9$, $T = 300$ K, $k_BT/e = 0.026$ V. Calculate the maximum capacitance and the minimum capacitance (per area) when the thickness of the oxide is $t_{ox} = 10$ nm.',
+        steps: [
+          { h: 'Maximum C: accumulation, oxide only', b: '$t_{ox} = 10\\ \\text{nm} = 10^{-6}$ cm.\n\n$$C_{max} = C_{ox} = \\dfrac{\\varepsilon_0\\varepsilon_{ox}}{t_{ox}} = \\dfrac{8.85\\times10^{-14}\\times3.9}{10^{-6}} = 3.45\\times10^{-7}\\ \\text{F/cm}^2$$' },
+          { h: 'Fermi potential', b: '$$\\phi_F = 0.026\\,\\ln\\!\\left(\\dfrac{10^{16}}{1.5\\times10^{10}}\\right) = 0.026\\times13.41 = 0.349\\ \\text{V}$$' },
+          { h: 'Maximum depletion width', b: '$$d_{max} = 2\\sqrt{\\dfrac{8.85\\times10^{-14}\\times11.8\\times0.349}{1.6\\times10^{-19}\\times10^{16}}} = 3.02\\times10^{-5}\\ \\text{cm} = 302\\ \\text{nm}$$' },
+          { h: 'Depletion capacitance: use $\\varepsilon_{Si}$', b: '$$C_{depl} = \\dfrac{\\varepsilon_0\\varepsilon_{Si}}{d_{max}} = \\dfrac{8.85\\times10^{-14}\\times11.8}{3.02\\times10^{-5}} = 3.46\\times10^{-8}\\ \\text{F/cm}^2$$' },
+          { h: 'Minimum C: series', b: '$$C_{min} = \\dfrac{C_{ox}C_{depl}}{C_{ox}+C_{depl}} = \\dfrac{3.45\\times10^{-7}\\times3.46\\times10^{-8}}{3.45\\times10^{-7}+3.46\\times10^{-8}} = 3.15\\times10^{-8}\\ \\text{F/cm}^2$$\n\nThe official sheet rounds this to $3.14\\times10^{-8}$ F/cm² (314 µF/m²).' }
+        ],
+        ans: '$C_{max} = C_{ox} = 3.45\\times10^{-7}\\ \\text{F/cm}^2$; $d_{max} = 302$ nm; $C_{min} \\approx 3.15\\times10^{-8}\\ \\text{F/cm}^2$ (about 9% of $C_{ox}$).' },
+
+      { t: 'draw', ref: 'Reader 4.2 question', prompt: 'Draw the C-V characteristics of two MOS capacitors on the same graph. Same area, same oxide thickness, both on p-type substrate, but different doping. Point out what is different.',
+        hint: 'Same oxide: same top. Then think about $d_{max}$.', fig: { f: 's3a_cv', o: { two: [1e16, 1e17] } },
+        marks: ['Both curves start at the **same** $C_{ox}$ in accumulation', 'Higher doping: **higher** $C_{min}$', 'Higher doping: **larger** $V_{th}$', 'Both flat after their own $V_{th}$', 'Curves labelled with their doping'],
+        trap: 'Moving $C_{ox}$. $C_{ox}$ depends only on the oxide, and the oxide is the same.' },
+
+      { t: 'say', prompt: 'Explain why the two C-V curves differ.', fig: { f: 's3a_cv', o: { two: [1e16, 1e17] } },
+        chain: ['Same oxide, so the same $C_{ox}$ in accumulation.', 'Higher doping holds the depletion charge in a thinner layer: $d_{max}$ is smaller.', 'A thinner depletion layer gives a bigger $C_{depl}$.', 'So $C_{min}$ (series of $C_{ox}$ and $C_{depl}$) is higher.', 'More ions must be uncovered before inversion, so $V_{th}$ is larger.'],
+        model: 'Both MOS capacitors have the same oxide, so the maximum capacitance $C_{ox}$ in accumulation is the same. The more heavily doped substrate has a smaller maximum depletion width, because $d_{max}$ falls as $N_A$ rises. Its depletion capacitance is therefore larger and its minimum capacitance is higher. It also needs a larger gate voltage to reach inversion, so its threshold voltage is larger.',
+        keywords: ['same $C_{ox}$', 'smaller $d_{max}$', 'larger $C_{depl}$', 'higher $C_{min}$', 'larger $V_{th}$'] },
+
+      { t: 'check', fig: 's3a_cvN', q: 'A MOS on **n-type** Si. In which direction of $V_{GS}$ does the capacitance stay at $C_{ox}$?',
+        options: ['Negative $V_{GS}$', 'Positive $V_{GS}$'], correct: 1,
+        why: 'Everything flips. A **positive** gate pulls the majority electrons to the surface: accumulation, $C = C_{ox}$. A negative gate depletes, then inverts to holes, so $V_{th}$ is negative. An n-type substrate means a **p-channel** MOSFET.' },
+
+      { t: 'tut', ref: 'Tutorial 3 · Q7', q: 'The capacitance-voltage characteristic of a MOSFET is given in figure 2: $C$ is $3.45\\times10^{-7}$ F/cm² at $V_{GS} \\ge 0$ and falls to $7.93\\times10^{-8}$ F/cm² for negative $V_{GS}$. Give the type of the MOSFET (n or p-channel) and determine the thickness of the oxide and the maximum width of the depletion layer in the substrate (bulk). $\\varepsilon_0 = 8.85\\times10^{-14}$ F/cm, $\\varepsilon_{Si} = 11.8$, $\\varepsilon_{SiO_2} = 3.9$.',
+        steps: [
+          { h: 'Type', b: '$C$ is at its maximum with no gate voltage and falls for **negative** $V_{GS}$. So negative $V_{GS}$ depletes: the substrate is **n-type**, $V_{th}$ is negative.\n\nn-type substrate: a **p-channel** MOSFET.' },
+          { h: 'Oxide thickness from $C_{max}$', b: '$$t_{ox} = \\dfrac{\\varepsilon_0\\varepsilon_{ox}}{C_{max}} = \\dfrac{8.85\\times10^{-14}\\times3.9}{3.45\\times10^{-7}} = 1.0\\times10^{-6}\\ \\text{cm} = 10\\ \\text{nm}$$' },
+          { h: 'Depletion capacitance from $C_{min}$', b: 'Rearrange the series formula:\n\n$$C_{depl} = \\dfrac{C_{min}C_{ox}}{C_{ox}-C_{min}} = \\dfrac{7.93\\times10^{-8}\\times3.45\\times10^{-7}}{3.45\\times10^{-7}-7.93\\times10^{-8}} = 1.03\\times10^{-7}\\ \\text{F/cm}^2$$' },
+          { h: 'Maximum depletion width', b: '$$d_{max} = \\dfrac{\\varepsilon_0\\varepsilon_{Si}}{C_{depl}} = \\dfrac{8.85\\times10^{-14}\\times11.8}{1.03\\times10^{-7}} = 1.01\\times10^{-5}\\ \\text{cm} = 101\\ \\text{nm}$$' }
+        ],
+        ans: 'p-channel MOSFET (n-type substrate); $t_{ox} = 10$ nm; $d_{max} = 1.01\\times10^{-5}$ cm $\\approx 101$ nm.' },
+
+      { t: 'draw', prompt: 'Draw the C-V characteristic of a MOS on p-type silicon. Label the three regions, $C_{ox}$, $C_{min}$ and $V_{th}$.',
+        hint: 'High on the left, falls, flat on the right.', fig: { f: 's3a_cv', o: {} },
+        marks: ['Axes: $C$ up, $V_{GS}$ across', 'Flat at $C_{ox}$ for negative $V_{GS}$: **accumulation**', 'Falling part for positive $V_{GS}$: **depletion**', '$V_{th}$ marked where it stops falling: maximum depletion width reached', 'Flat at $C_{min}$ after $V_{th}$: **inversion**'],
+        trap: 'Drawing it falling for negative voltage. For p-type Si, negative gate = accumulation = maximum $C$.' },
+
+      { t: 'say', prompt: 'Explain the shape of the C-V curve of a MOS on p-type silicon.', fig: { f: 's3a_cv', o: {} },
+        chain: ['Negative gate: holes accumulate at the surface, so only the oxide separates the charges: $C = C_{ox}$.', 'Positive gate: holes are repelled and a depletion region forms.', 'It adds a second insulator in series, so $C$ falls as $d$ grows.', 'At $V_{th}$ the depletion width reaches $d_{max}$ and an inversion layer forms.', 'Beyond that $d$ stays at $d_{max}$, so $C$ stays at $C_{min}$.'],
+        model: 'Under negative bias, holes accumulate at the oxide interface and the capacitance is set by the oxide thickness only: $C = C_{ox}$. With a positive voltage the region under the oxide is depleted of mobile carriers and becomes an insulator, so the total insulator thickness increases and the capacitance falls. At the threshold voltage the depletion width is maximum and an inversion layer forms, giving a series connection of the oxide and depletion capacitances: $C_{min}$.',
+        keywords: ['accumulation', '$C_{ox}$', 'depletion', 'series', '$d_{max}$', '$C_{min}$'] },
+
+      { t: 'recap', points: [
+        'Accumulation: $C = C_{ox} = \\varepsilon_0\\varepsilon_{ox}/t_{ox}$, the largest value.',
+        'Depletion: oxide and depletion layer in series. $1/C = 1/C_{ox} + 1/C_{depl}$, $C_{depl} = \\varepsilon_0\\varepsilon_{Si}/d$.',
+        'At $V_{th}$: $d = d_{max}$ (on the sheet), $C = C_{min}$, flat after that.',
+        'Higher doping: same $C_{ox}$, smaller $d_{max}$, higher $C_{min}$, larger $V_{th}$.',
+        'Read it backwards: $C_{max}$ gives $t_{ox}$, $C_{min}$ gives $d_{max}$, the side it falls on gives the type.'
+      ], next: 'Lesson 3.4 turns to the other cut: from source to drain.' }
+    ]
+  });
+
 })();

@@ -574,7 +574,7 @@
     });
     s += P.out();
     s += K.text(P.X(5) + 4, P.Y(0) + 24, 'V_{GS}', { c: 'tb' });
-    s += K.g(o.st ? 5 : 0, K.note(632, 70, 'at V_{GS} = 0:\nenhancement: no current\ndepletion: current flows', { a: 'end' }));
+    s += K.g(o.st ? 5 : 0, K.note(76, 96, 'at V_{GS} = 0:\nenhancement: no current\ndepletion: current flows', { a: 'start' }));
     s += K.text(632, 256, 'solid: enhancement', { a: 'end', c: 'sm' }) + K.text(632, 274, 'dashed: depletion', { a: 'end', c: 'sm' }) + (only ? '' : K.text(632, 298, 'blue: n-channel', { a: 'end', c: 'tbl sm' }) + K.text(632, 316, 'red: p-channel', { a: 'end', c: 'trd sm' }));
     s += K.g(o.st ? 1 : 0, (only ? '' : K.text(P.X(-4.8), P.Y(5.6), 'nMOS: I_{DS} > 0', { c: 'sm tm' })) + K.text(P.X(0.3), P.Y(-5.6), 'pMOS: I_{DS} < 0', { c: 'sm tm' }));
     return K.svg(640, 380, s, { label: 'Transfer characteristics of the four MOSFET types' });
@@ -589,15 +589,15 @@
       ],
       draw: function (st) {
         var T = TYPES[st.ty], ov = ovOf(T, st.vgs), X = xs({ x: 30, y: 0, w: 320, hb: 80, type: T.t, ov: ov, vd: 0, aMax: 26, ovMax: 5, volts: ['0 V', fx(st.vgs) + ' V', '0 V'], bodyName: T.t === 'n' ? 'p body' : 'n body' }), G = X.G;
-        var a = X.s + K.text(190, G.bot + 26, ov > 0 ? 'channel: ' + (T.t === 'n' ? 'electrons' : 'holes') : 'no channel', { a: 'middle', c: ov > 0 ? (T.t === 'n' ? 'tbl tb' : 'trd tb') : 'tb' });
-        var A = K.svg(380, G.bot + 40, a, { label: 'Cross-section' });
-        var P = K.plot({ x: 40, y: 30, w: 290, h: 230, xr: [-5, 5], yr: [-6.4, 6.4], xl: 'V_{GS}', yl: 'I_{DS}', xt: [[-4, '−4'], [4, '4']] }), d = '', i, v;
+        var a = X.s + K.text(190, G.bot + 44, ov > 0 ? 'channel: ' + (T.t === 'n' ? 'electrons' : 'holes') : 'no channel', { a: 'middle', c: ov > 0 ? (T.t === 'n' ? 'tbl tb' : 'trd tb') : 'tb' });
+        var A = K.svg(380, G.bot + 56, a, { label: 'Cross-section' });
+        var P = K.plot({ x: 40, y: 30, w: 290, h: 230, xr: [-5, 5], yr: [-6.4, 6.4], xl: null, yl: 'I_{DS}', xt: [[-4, '−4'], [4, '4']] }), d = '', i, v;
         var a1 = T.t === 'n' ? T.vth : -5, b1 = T.t === 'n' ? 5 : T.vth;
         for (i = 0; i <= 50; i++) { v = a1 + (b1 - a1) * i / 50; var I = isat(T, v); if (Math.abs(I) <= 6.3) d += (d ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(I)); }
         P.add(K.path(d, T.t === 'n' ? 'bl' : 'rd') + K.line(P.X(T.vth), P.Y(0) - 5, P.X(T.vth), P.Y(0) + 5, 'pu') + K.text(P.X(T.vth), P.Y(0) + (T.t === 'n' ? 20 : -10), 'V_{th}', { a: 'middle', c: 'tpu sm' }));
         var Iv = Math.max(-6.3, Math.min(6.3, isat(T, st.vgs)));
         P.add(K.circ(P.X(st.vgs), P.Y(Iv), 6, 'pt'));
-        return K.pair(A, K.svg(380, 300, P.out(), { label: 'Transfer characteristic' }));
+        return K.pair(A, K.svg(380, 280, P.out() + K.text(P.X(5) + 2, P.Y(0) + 24, 'V_{GS}', { c: 'tb' }), { label: 'Transfer characteristic' }));
       },
       readout: function (st) {
         var T = TYPES[st.ty], ov = ovOf(T, st.vgs), sgn = T.vth > 0 ? '+' : '−';
@@ -659,4 +659,140 @@
     });
   };
   /* ==== end L37 ==== */
+
+  /* ==== L38 ==== */
+  /* ---------- lesson 3.8: the small-signal model ---------- */
+  // transfer curve in saturation with the slope at one bias point = g_m
+  F.s3b_gmSlope = function () {
+    var s = '', P = K.plot({ x: 90, y: 40, w: 360, h: 230, xr: [0, 5], yr: [0, 6], xl: 'V_{GS}', yl: 'I_{DS}', xt: [[1, 'V_{th}'], [3, 'V_{GS}']] });
+    P.add(K.g(1, K.path((function () { var d = '', i, v; for (i = 0; i <= 60; i++) { v = 1 + 3.4 * i / 60; d += (i ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(0.5 * (v - 1) * (v - 1))); } return d; })(), 'kk')));
+    P.add(K.g(2, K.line(P.X(3), P.Y(0), P.X(3), P.Y(2), 'gd') + K.line(P.X(0), P.Y(2), P.X(3), P.Y(2), 'gd') + K.circ(P.X(3), P.Y(2), 5.5, 'pt') + K.text(P.X(0) - 8, P.Y(2) + 5, 'I_{DS}', { a: 'end', c: 'sm' })));
+    P.add(K.g(3, K.line(P.X(2.1), P.Y(2 - 1.8), P.X(4.2), P.Y(2 + 2.4), 'og') + K.line(P.X(3), P.Y(2), P.X(3.8), P.Y(2), 'pu') + K.line(P.X(3.8), P.Y(2), P.X(3.8), P.Y(3.6), 'pu')));
+    s += P.out();
+    s += K.g(2, K.note(P.X(3) - 14, P.Y(2) - 34, 'bias point', { a: 'end', to: [P.X(3) - 6, P.Y(2) - 4], from: [P.X(3) - 30, P.Y(2) - 30] }));
+    s += K.g(3, K.text(P.X(3.4), P.Y(2) + 20, 'Δv_{gs}', { a: 'middle', c: 'tpu' }) + K.text(P.X(3.8) + 8, P.Y(2.8) + 5, 'Δi_{ds}', { c: 'tpu' }) +
+      K.note(632, 80, 'the tangent:\nits slope is g_m', { a: 'end', to: [P.X(4.1) + 2, P.Y(4.25)], from: [560, 98] }));
+    s += K.g(4, K.text(320, 346, 'g_m = dI_{DS} / dV_{GS}   (V_{DS} fixed)', { a: 'middle', c: 'tb lg' }) + K.note(632, 200, 'higher V_{GS}:\nsteeper, bigger g_m', { a: 'end' }));
+    return K.svg(640, 358, s, { label: 'g_m is the slope of the transfer curve at the bias point' });
+  };
+
+  // widget: move the bias point along the transfer curve, see g_m, and g_m against V_GS
+  Wd.s3b_gm = function (host) {
+    var vdsT = 0.75;
+    function cur(reg, v) { var ov = v - 1; if (ov <= 0) return 0; if (reg === 'sat' || ov < vdsT) return 0.5 * ov * ov; return ov * vdsT - vdsT * vdsT / 2; }
+    function gm(reg, v) { var ov = v - 1; if (ov <= 0) return 0; if (reg === 'sat' || ov < vdsT) return ov; return vdsT; }
+    K.widget(host, {
+      controls: [
+        { id: 'reg', type: 'choice', label: 'Bias', options: [['sat', 'saturation'], ['tri', 'triode, $V_{DS} = 0.75$ V']], value: 'sat' },
+        { id: 'vgs', type: 'range', label: '$V_{GS}$', min: 0.5, max: 4.5, step: 0.25, value: 2.5, fmt: function (v) { return v + ' V'; } }
+      ],
+      draw: function (st) {
+        var P = K.plot({ x: 50, y: 30, w: 280, h: 200, xr: [0, 5], yr: [0, 6.2], xl: 'V_{GS}', yl: 'I_{DS} (mA)', xt: [[1, '1'], [3, '3'], [5, '5 V']] }), d = '', i, v;
+        for (i = 0; i <= 80; i++) { v = 5 * i / 80; if (cur(st.reg, v) <= 6.2) d += (d ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(cur(st.reg, v))); }
+        P.add(K.path(d, 'kk'));
+        var I = cur(st.reg, st.vgs), g = gm(st.reg, st.vgs), a = st.vgs - 0.9, b = st.vgs + 0.9;
+        P.add(K.line(P.X(a), P.Y(Math.max(0, I + g * (a - st.vgs))), P.X(b), P.Y(Math.min(6.2, I + g * (b - st.vgs))), 'og') + K.circ(P.X(st.vgs), P.Y(I), 6, 'pt'));
+        var A = K.svg(370, 290, P.out(), { label: 'Transfer curve with the tangent' });
+        var Q = K.plot({ x: 50, y: 30, w: 280, h: 200, xr: [0, 5], yr: [0, 4.2], xl: 'V_{GS}', yl: 'g_m (mS)', xt: [[1, '1'], [3, '3'], [5, '5 V']] }), d2 = '';
+        for (i = 0; i <= 80; i++) { v = 5 * i / 80; d2 += (i ? 'L' : 'M') + r(Q.X(v)) + ' ' + r(Q.Y(Math.min(4.2, gm(st.reg, v)))); }
+        Q.add(K.path(d2, 'bl') + K.circ(Q.X(st.vgs), Q.Y(g), 6, 'pt'));
+        var B2 = K.svg(370, 290, Q.out(), { label: 'g_m against V_GS' });
+        return K.pair(A, B2);
+      },
+      readout: function (st) {
+        var g = gm(st.reg, st.vgs), ov = st.vgs - 1;
+        if (ov <= 0) return 'Below $V_{th} = 1$ V: no channel, $g_m = 0$.';
+        if (st.reg === 'sat') return '$g_m = \\dfrac{\\mu C_{ox}W}{L}(V_{GS} - V_{th}) = ' + fx(g) + '$ mS. In saturation $g_m$ grows in a **straight line** with $V_{GS}$, starting at $V_{th}$.';
+        if (ov < vdsT) return 'Here $V_{GS} - V_{th} < V_{DS}$, so the device is still in saturation: $g_m = ' + fx(g) + '$ mS.';
+        return 'Triode: $g_m = \\dfrac{\\mu C_{ox}W}{L}V_{DS} = ' + fx(g) + '$ mS. It does **not** change with $V_{GS}$, but it does change with $V_{DS}$.';
+      }
+    });
+  };
+
+  // output resistance: the inverse slope of the output curve in saturation
+  F.s3b_rds = function () {
+    var s = '', lam = 0.12, P = K.plot({ x: 90, y: 30, w: 360, h: 190, xr: [0, 6], yr: [0, 3.8], xl: 'V_{DS}', yl: 'I_{DS}' }), d = '', d0 = '', i, v;
+    for (i = 0; i <= 80; i++) { v = 6 * i / 80; d += (i ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(ids(3, v, 1, 1, lam))); d0 += (i ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(ids(3, v, 1, 1, 0))); }
+    P.add(K.path(d0, 'gd') + K.path(d, 'kk') + K.circ(P.X(4), P.Y(ids(3, 4, 1, 1, lam)), 5.5, 'pt'));
+    var y4 = ids(3, 4, 1, 1, lam), y55 = ids(3, 5.5, 1, 1, lam);
+    P.add(K.line(P.X(4), P.Y(y4), P.X(5.5), P.Y(y4), 'pu') + K.line(P.X(5.5), P.Y(y4), P.X(5.5), P.Y(y55), 'pu'));
+    s += P.out();
+    s += K.text(P.X(4.75), P.Y(y4) + 20, 'Δv_{ds}', { a: 'middle', c: 'tpu' }) + K.text(P.X(5.5) + 8, P.Y((y4 + y55) / 2) + 5, 'Δi_{ds}', { c: 'tpu' });
+    s += K.note(632, 60, 'r_{ds} = Δv_{ds} / Δi_{ds}\nflatter line: bigger r_{ds}', { a: 'end' }) + K.note(632, 200, 'ideal flat line:\nr_{ds} infinite', { a: 'end', to: [P.X(5.6), P.Y(2) + 3], from: [570, 190] });
+    return K.svg(640, 270, s, { label: 'Output resistance r_ds from the slope of the output curve in saturation' });
+  };
+
+  // gate capacitance shared between source and drain
+  F.s3b_cgs = function () {
+    var s = '', A = xs({ x: 20, y: 22, w: 280, hb: 60, ov: 2, vd: 0.6, aMax: 20, ovMax: 2, back: false, bodyName: 'p' }), Bx = xs({ x: 340, y: 22, w: 280, hb: 60, ov: 2, vd: 2.6, dL: 0.1, aMax: 20, ovMax: 2, back: false, bodyName: 'p' });
+    s += K.g(1, K.text(20, 14, 'small V_{DS} (triode)', { c: 'tb' }) + A.s + K.text(160, A.G.bot + 26, 'C_{gs} = C_{gd} ≈ ½ C_{ox} W L', { a: 'middle', c: 'tb' }) +
+      K.note(160, A.G.bot + 48, 'channel joins S and D:\ngate charge shared equally', { a: 'middle' }));
+    s += K.g(2, K.text(340, 14, 'saturation', { c: 'tb' }) + Bx.s + K.text(480, Bx.G.bot + 26, 'C_{gd} = 0,  C_{gs} ≈ ⅔ C_{ox} W L', { a: 'middle', c: 'tb' }) +
+      K.note(480, Bx.G.bot + 48, 'pinched off at D:\nthe drain no longer feels the gate', { a: 'middle' }));
+    return K.svg(640, A.G.bot + 92, s, { label: 'Gate capacitance split between source and drain in the triode and saturation regions' });
+  };
+
+  // small-signal equivalent circuit
+  F.s3b_ssc = function (o) {
+    o = o || {}; var s = '', st = o.st !== false, yT = 110, yB = 240;
+    s += K.g(st ? 1 : 0, term(70, yT) + K.text(58, yT + 5, 'G', { a: 'end', c: 'tb' }) + K.line(74.5, yT, 200, yT, 'k') + node(200, yT) + capV(200, yT, yB, 'C_{gs}', 'l') +
+      K.line(200, yB, 460, yB, 'k') + node(330, yB) + K.line(330, yB, 330, yB + 26, 'k') + term(330, yB + 30) + K.text(344, yB + 36, 'S', { c: 'tb' }) +
+      K.text(170, yT - 12, '+', { a: 'middle', c: 'tb' }) + K.text(170, yB - 6, '−', { a: 'middle', c: 'tb' }) + K.text(112, (yT + yB) / 2 + 5, 'v_{gs}', { a: 'middle', c: 'tpu tb' }));
+    s += K.g(st ? 2 : 0, K.line(380, yT, 380, yT, 'k') + srcV(380, yT, yB, 'g_m v_{gs}', 'l') + K.line(380, yT, 560, yT, 'k') + node(380, yT) + term(564.5, yT) + K.text(578, yT + 5, 'D', { c: 'tb' }) + node(380, yB));
+    s += K.g(st ? 3 : 0, resV(460, yT, yB, 'r_{ds}', 'r') + node(460, yT));
+    s += K.g(st ? 4 : 0, K.line(200, yT, 200, 50, 'k') + capH(200, 380, 50, 'C_{gd}') + K.line(380, 50, 380, yT, 'k') + K.note(632, 40, 'C_{gd} = 0 in\nsaturation', { a: 'end' }));
+    return K.svg(640, yB + 50, s, { label: 'Small-signal equivalent circuit of a MOSFET' });
+  };
+
+  // Tutorial 3 Q8: the measured g_m,sat against V_GS, redrawn, with the readings
+  F.s3b_q8 = function () {
+    var s = '', P = K.plot({ x: 90, y: 30, w: 440, h: 250, xr: [0, 4], yr: [0, 1.2], zero: false, xl: 'V_{GS} (V)', yl: 'g_{m,sat} (S)',
+      xt: [[0.5, '0.5'], [1, '1'], [1.5, '1.5'], [2, '2'], [2.5, '2.5'], [3, '3'], [3.5, '3.5'], [4, '4']], yt: [[0.2, '0.2'], [0.4, '0.4'], [0.6, '0.6'], [0.8, '0.8'], [1, '1']] }), g = '', i;
+    for (i = 1; i <= 8; i++) g += K.line(P.X(i * 0.5), P.Y(0), P.X(i * 0.5), P.Y(1.2), 'gd');
+    for (i = 1; i <= 6; i++) g += K.line(P.X(0), P.Y(i * 0.2), P.X(4), P.Y(i * 0.2), 'gd');
+    P.add(K.g(1, g + K.line(P.X(1), P.Y(0), P.X(3.4), P.Y(1.2), 'kk')));
+    P.add(K.g(2, K.circ(P.X(1), P.Y(0), 6, 'pt')));
+    P.add(K.g(3, K.line(P.X(1), P.Y(0) - 3, P.X(3), P.Y(0) - 3, 'pu') + K.line(P.X(3), P.Y(0), P.X(3), P.Y(1), 'pu') + K.circ(P.X(3), P.Y(1), 5, 'pt')));
+    s += P.out();
+    s += K.g(2, K.note(P.X(0.06), P.Y(0.62), 'g_m = 0 here:\nV_{th} = 1 V', { a: 'start', to: [P.X(1) - 4, P.Y(0) - 6], from: [P.X(0.5), P.Y(0.5)] }));
+    s += K.g(3, K.text(P.X(2), P.Y(0) - 12, 'Δ = 2 V', { a: 'middle', c: 'tpu tb' }) + K.text(P.X(3) + 8, P.Y(0.5), 'Δ = 1 S', { c: 'tpu tb' }) +
+      K.note(632, 120, 'slope = 1 S / 2 V\n= 0.5 S/V\n= μ C_{ox} W / L', { a: 'end' }));
+    return K.svg(640, 330, s, { label: 'Tutorial 3 Q8: saturation transconductance against gate voltage' });
+  };
+  /* ==== end L38 ==== */
+
+  /* ==== L39 ==== */
+  /* ---------- lesson 3.9: checkpoint figures ---------- */
+  // MOS capacitor on p-type Si, gate to bulk, at one gate voltage
+  F.s3b_mos = function (o) {
+    o = o || {}; var VG = o.VG || 1.6, phiF = 0.3, psi = 2 * phiF;   // drawn schematically: strong inversion, psi = 2 phi_F
+    return K.surface({ type: 'p', phiF: phiF, ox: true, psi: psi, VG: VG, vox: VG - psi, w: 640, h: 330, padL: 92, padR: 66, metalW: 100, oxW: 64, top: 62 }, function (B, G) {
+      var s = '', ym = (B.Y(G.ec(G.xs)) + B.Y(G.ev(G.xs))) / 2;
+      s += K.arrow(G.xo0 + 8, 50, G.xo1 - 6, 50, 'gn') + K.text((G.xo0 + G.xo1) / 2, 44, 'field', { a: 'middle', c: 'tgn sm' });
+      s += K.note(G.xs + G.d + 30, B.Y(G.ec(G.xs + G.d + 30)) - 40, 'bands bend DOWN\nat the surface', { to: [G.xs + 12, B.Y(G.ec(G.xs + 12)) - 2], from: [G.xs + G.d + 26, B.Y(G.ec(G.xs + G.d + 30)) - 34] });
+      s += K.note(G.xs + 20, B.Y(0) + 70, 'E_i below E_F at the surface:\nthe surface is n-type (inverted)', { to: [G.xs + 6, B.Y(G.ei(G.xs + 6)) + 3], from: [G.xs + 30, B.Y(0) + 56] });
+      s += B.gap(G.xm0 - 18, 0, G.efm, 'eV_G', { side: 'l' });
+      return s;
+    });
+  };
+
+  // high-frequency C-V curve of a MOS capacitor on p-type Si
+  F.s3b_cv = function () {
+    var s = '', P = K.plot({ x: 70, y: 40, w: 440, h: 200, xr: [-4, 4], yr: [0, 1.2], xl: 'V_{GS}', yl: 'C', xt: [[1, 'V_{th}']] });
+    P.add(K.path((function () { var d = '', i, v, c; for (i = 0; i <= 120; i++) { v = -4 + 8 * i / 120; c = v < -0.6 ? 1 : v > 1 ? 0.3 : 0.3 + 0.7 * (1 - (v + 0.6) / 1.6) * (1 - (v + 0.6) / 1.6) * 0 + 0.7 * Math.pow(Math.max(0, 1 - (v + 0.6) / 1.6), 1.6); d += (i ? 'L' : 'M') + r(P.X(v)) + ' ' + r(P.Y(c)); } return d; })(), 'kk'));
+    P.add(K.line(P.X(-4), P.Y(1), P.X(4), P.Y(1), 'gd') + K.line(P.X(-4), P.Y(0.3), P.X(4), P.Y(0.3), 'gd'));
+    s += P.out();
+    s += K.text(P.X(4) + 6, P.Y(1) + 5, 'C_{max} = C_{ox}', { c: 'sm tb' }) + K.text(P.X(4) + 6, P.Y(0.3) + 5, 'C_{min}', { c: 'sm tb' });
+    s += K.text(P.X(-2.6), P.Y(1) - 10, 'accumulation', { a: 'middle', c: 'tpu' }) + K.text(P.X(-0.8), P.Y(0.62), 'depletion', { a: 'end', c: 'tpu' }) + K.text(P.X(2.8), P.Y(0.3) - 10, 'inversion', { a: 'middle', c: 'tpu' });
+    s += K.note(P.X(1.6), P.Y(0.75), 'C_{ox} and C_{depl}\nin series', { to: [P.X(0.25), P.Y(0.45)], from: [P.X(1.55), P.Y(0.73)] });
+    return K.svg(640, 290, s, { label: 'High-frequency C-V curve of a MOS capacitor on p-type silicon' });
+  };
+
+  // source to drain through the channel: off and on side by side
+  F.s3b_sdPair = function () {
+    var a = chan({ w: 330, h: 290, padL: 46, padR: 46, on: false, names: ['n^+', 'p', 'n^+'], els: true }, function (B, G) { return K.note(G.x0, G.H - 10, 'V_{GS} < V_{th}: high barrier, off', { a: 'start', to: [(G.xa + G.xb) / 2, B.Y(G.ec((G.xa + G.xb) / 2)) + 4], from: [G.x0 + 120, G.H - 24] }); });
+    var b = chan({ w: 330, h: 290, padL: 46, padR: 46, on: true, names: ['n^+', 'n (inverted)', 'n^+'], els: true }, function (B, G) { return K.note(G.x0, G.H - 10, 'V_{GS} > V_{th}: barrier lowered, on', { a: 'start', to: [G.xa + 6, B.Y(G.ec(G.xa + 6)) - 4], from: [G.x0 + 100, G.H - 24] }); });
+    return K.pair(a, b);
+  };
+  /* ==== end L39 ==== */
 })();

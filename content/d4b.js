@@ -249,4 +249,453 @@
       }
     });
   };
+
+  /* =====================================================================================
+     LESSON 4.6  Gain and emitter efficiency
+     ===================================================================================== */
+
+  // beta is a ratio of two slopes.  o.type, o.steps false = no build-up
+  F.s4b_beta = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3];
+    var P = prof({ type: o.type, h: 300, yT: 58, b0off: 18, show: { ylab: false } }), g = P.g, Y = P.Y, L = P.L, N = P.N, s = '';
+    var fb = N.bCol === 'rd' ? 'f-rd' : 'f-bl', fe = N.eCol === 'rd' ? 'f-rd' : 'f-bl';
+    s += K.g(st[0], tri(g.b0, Y(L.bE), g.b1, Y(0), g.b0, Y(0), fb) +
+      K.note(g.c1 + 2, Y(0.95), 'big slope: I_C ∝ D × ' + N.b0 + ' / W_B', { a: 'end', to: [g.b0 + 70, Y(0.5)], from: [g.b1 + 10, Y(0.89)] }));
+    s += K.g(st[1], tri(g.e0, Y(L.e0), g.e1, Y(L.eJ), g.e1, Y(L.e0), fe) +
+      K.note(g.e0 + 6, Y(0.8), 'small slope:\nI_B ∝ D × ' + N.e0 + ' / x_E', { to: [g.e0 + 90, Y(0.15)], from: [g.e0 + 60, Y(0.62)] }));
+    s += K.g(st[2], K.text(g.W / 2, 318, 'β = I_C / I_B = base slope ÷ emitter slope', { a: 'middle', c: 'tpu tb' }));
+    return K.svg(g.W, 328, P.all + s, { label: 'Current gain as the ratio of the base slope to the emitter slope' });
+  };
+
+  // Forward active vs reverse active, one SVG with two translated halves (steps work across both).
+  F.s4b_reverse = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '';
+    function half(lv, s0, title) {
+      var P = prof({ type: 'npn', w: 330, h: 300, x0: 30, x1: 300, yT: 80, yB: 236, dep: [8, 18], lv: lv, s: { frame: s0, eq: s0, eb: s0, bc: s0, lines: s0 }, show: { ylab: false, eqlab: false, ticks: false, lab: false } });
+      return { P: P, svg: P.all + K.g(s0, K.text(165, 60, title, { a: 'middle', c: 'tb' })) };
+    }
+    var A = half({ eJ: 0.12, bE: 0.92, bC: 0, cJ: 0 }, st[0], 'forward active: works'), B = half({ eJ: 0, bE: 0, bC: 0.82, cJ: 0.92 }, st[1], 'reverse active: poor');
+    var a = A.P.g, b = B.P.g, YA = A.P.Y, YB = B.P.Y;
+    s += A.svg + '<g transform="translate(350,0)">' + B.svg;
+    s += K.g(st[2], tri(b.c0, YB(0.92), b.c1, YB(0.2), b.c0 + 0.01, YB(0.2), 'f-rd') +
+      K.note(165, 286, 'many holes go into the light collector:\nbig wasted slope, so γ and β small', { a: 'middle', to: [b.c0 + 30, YB(0.5)], from: [190, 258] }));
+    s += '</g>';
+    s += K.g(st[2], K.note(165, 286, 'heavy emitter: tiny\nwasted slope, β big', { a: 'middle', to: [a.e0 + 60, YA(0.1)], from: [120, 258] }));
+    return K.svg(680, 312, s, { label: 'Minority carrier profiles of an npn in forward active and reverse active mode' });
+  };
+
+  /* Widget: emitter doping, base doping, base width -> beta and gamma (npn, Dn = 2 Dp, x_E = 1 um, as in Tutorial 4 Q4) */
+  Wd.s4b_gain = function (host) {
+    function dop(v) { var e = Math.floor(v + 1e-9), m = Math.pow(10, v - e); return '$' + (m < 1.01 ? '' : m.toFixed(1) + '\\times') + '10^{' + e + '}$ cm$^{-3}$'; }
+    function calc(st) { var b = 2 * Math.pow(10, st.lE - st.lB) * (1 / st.Wb); return { b: b, g: b / (1 + b) }; }
+    K.widget(host, {
+      controls: [
+        { id: 'lE', type: 'range', label: 'Emitter doping $N_{DE}$', min: 17, max: 20, step: 0.5, value: 18, fmt: dop },
+        { id: 'lB', type: 'range', label: 'Base doping $N_{AB}$', min: 15, max: 18, step: 0.5, value: 16, fmt: dop },
+        { id: 'Wb', type: 'choice', label: 'Base width $W_B$', options: [[0.25, '0.25 µm'], [0.5, '0.5 µm'], [1, '1 µm'], [2, '2 µm']], value: 1 }
+      ],
+      draw: function (st) {
+        var W = 640, H = 300, yB = 246, yT = 76, x0 = 40, e1 = 168, b0 = 176, b1 = b0 + 128 * st.Wb, c0 = b1 + 12, c1 = c0 + 28, s = '';
+        function Y(v) { return yB - v * (yB - yT); }
+        var hE = Math.min(1, Math.pow(10, st.lB - st.lE)), R = calc(st);
+        s += K.rect(x0, 12, e1 + 4 - x0, 24, 'f-n') + K.text((x0 + e1) / 2, 29, 'E   n^+', { a: 'middle', c: 'tb' });
+        s += K.rect(e1 + 4, 12, b1 + 6 - e1 - 4, 24, 'f-p') + K.text((b0 + b1) / 2, 29, 'B   p', { a: 'middle', c: 'tb' });
+        s += K.rect(b1 + 6, 12, c1 - b1 - 6, 24, 'f-n') + K.text((b1 + 6 + c1) / 2, 29, 'C', { a: 'middle', c: 'tb' });
+        s += K.rect(e1, 38, b0 - e1, yB - 38, 'f-dep') + K.rect(b1, 38, c0 - b1, yB - 38, 'f-dep');
+        s += K.arrow(x0 - 4, yB, c1 + 12, yB, 'k') + K.arrow(x0, yB + 4, x0, yT - 18, 'k');
+        s += tri(b0, Y(1), b1, yB, b0, yB, 'f-bl') + K.line(b0, Y(1), b1, yB, 'bl') + K.el(b0, Y(1), 4);
+        s += tri(x0, yB, e1, Y(hE), e1, yB, 'f-rd') + K.line(x0, yB, e1, Math.min(yB - 1, Y(hE)), 'rd') + K.ho(e1, Math.min(yB - 1, Y(hE)), 4);
+        s += K.text(b0 + 9, Y(1) + 3, "n'_p", { c: 'tbl' }) + K.text(e1 - 8, Math.min(yB - 1, Y(hE)) - 9, "p'_n", { a: 'end', c: 'trd' });
+        s += dimH(x0, e1, yB + 16, 'x_E = 1 µm', { below: true }) + dimH(b0, b1, yB + 16, 'W_B', { below: true });
+        s += K.text(x0 + 6, 54, 'heights to scale: p\'_n / n\'_p = N_{AB} / N_{DE}', { c: 'sm tm' });
+        var px = 560;
+        s += K.text(px, 92, 'β', { a: 'middle', c: 'tpu lg' }) + K.text(px, 124, R.b >= 100 ? String(Math.round(R.b)) : R.b.toFixed(1), { a: 'middle', c: 'tb lg' });
+        s += K.text(px, 176, 'γ', { a: 'middle', c: 'tpu lg' }) + K.text(px, 208, R.g.toFixed(4), { a: 'middle', c: 'tb lg' });
+        if (st.lB <= 15) s += K.note(W - 4, H - 6, 'very light base: high base resistance', { a: 'end' });
+        return K.svg(W, H, s, { label: 'npn minority carrier lines with the current gain and emitter efficiency' });
+      },
+      readout: function (st) {
+        var R = calc(st);
+        return '$\\beta = \\dfrac{D_n N_{DE} x_E}{D_p N_{AB} W_B}$ = **' + (R.b >= 100 ? Math.round(R.b) : R.b.toFixed(1)) + '**, and $\\gamma = \\dfrac{1}{1 + 1/\\beta}$ = **' + R.g.toFixed(4) + '**.' +
+          (R.g < 0.99 ? ' Gain is poor: too many carriers are wasted in the emitter.' : '');
+      }
+    });
+  };
+
+  /* =====================================================================================
+     LESSON 4.7  Characteristic curves and real devices
+     ===================================================================================== */
+
+  // circuit symbol (copied style from the stage 4 kit).  (x,y) = middle of the base bar.  npn: arrow out of the emitter.
+  function sym(x, y, type) {
+    var npn = type !== 'pnp', s = '';
+    s += K.line(x - 36, y, x, y, 'k') + K.line(x, y - 21, x, y + 21, 'kk');
+    s += K.path('M' + x + ' ' + (y - 9) + 'L' + (x + 28) + ' ' + (y - 29) + 'V' + (y - 54), 'k');
+    s += K.line(x + 28, y + 29, x + 28, y + 54, 'k');
+    s += npn ? K.arrow(x, y + 9, x + 28, y + 29, 'k', 8) : K.arrow(x + 28, y + 29, x + 1.5, y + 10, 'k', 8);
+    s += K.text(x - 40, y - 8, 'B', { a: 'end', c: 'tb' }) + K.text(x + 36, y - 40, 'C', { c: 'tb' }) + K.text(x + 36, y + 48, 'E', { c: 'tb' });
+    return s;
+  }
+  // vertical battery in a vertical wire from y1 down to y2 at x.  Long thin plate = +.
+  function vbat(x, y1, y2, plusTop, label, left) {
+    var m = (y1 + y2) / 2, L = plusTop ? m - 4 : m + 4, S = plusTop ? m + 4 : m - 4, s = '';
+    s += K.line(x, y1, x, m - 4, 'k') + K.line(x, m + 4, x, y2, 'k');
+    s += K.line(x - 14, L, x + 14, L, 'k') + K.line(x - 8, S, x + 8, S, 'kk');
+    s += K.text(x + (left ? 20 : -20), (plusTop ? L : S) - 2, plusTop ? '+' : '−', { a: 'middle', c: 'tb sm' });
+    if (label) s += K.text(x + (left ? -20 : 20), m + 5, label, { a: left ? 'end' : 'start', c: 'tpu tb' });
+    return s;
+  }
+  function dot(x, y) { return K.circ(x, y, 3.6, 'h-k'); }
+  // a curve as a path string (so it can sit inside K.g)
+  function crv(P, fn, a, b, cls, n) {
+    var d = '', i, v; n = n || 100;
+    for (i = 0; i <= n; i++) { v = a + (b - a) * i / n; d += (i ? 'L' : 'M') + r1(P.X(v)) + ' ' + r1(Math.max(P.o.y - 4, Math.min(P.o.y + P.o.h + 4, P.Y(fn(v))))); }
+    return K.path(d, cls || 'kk');
+  }
+  function ce(k, v, va) { return v <= 0 ? 0 : k * (1 - Math.exp(-v / 0.2)) * (va ? 1 + v / va : 1); }
+
+  // Common base and common emitter: circuits, then output families.  One SVG, two halves.
+  F.s4b_config = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '';
+    function half(cb) {
+      var h = '', x = 150, y = 104, yR = 206, xL = 60, xR = 262;
+      h += K.text(165, 18, cb ? 'Common base' : 'Common emitter', { a: 'middle', c: 'tb' });
+      h += sym(x, y, 'npn') + K.path('M' + (x + 28) + ' ' + (y - 54) + 'V30H' + xR + 'V60', 'k') + vbat(xR, 60, 160, true, cb ? 'V_{CB}' : 'V_{CE}', false) + K.line(xR, 160, xR, yR, 'k');
+      h += K.path('M' + (x - 36) + ' ' + y + 'H' + xL + 'V' + (cb ? yR : 130), 'k');
+      if (!cb) h += vbat(xL, 130, yR, true, 'V_{BE}', true) + K.line(x + 28, y + 54, x + 28, yR, 'k') + dot(x + 28, yR) + K.note(x + 40, yR + 20, 'emitter shared', { a: 'start' });
+      else h += vbat(x + 28, y + 54, yR, false, 'V_{BE}', false) + dot(xL, yR) + K.note(xL - 2, yR + 20, 'base shared', { a: 'start' });
+      h += K.line(xL, yR, xR, yR, 'k');
+      return h;
+    }
+    function curves(cb) {
+      var P = K.plot({ x: 48, y: 262, w: 236, h: 120, xr: cb ? [-0.9, 5] : [0, 5], yr: [0, 1.25], xl: cb ? 'V_{CB}' : 'V_{CE}', yl: 'I_C' }), g = '', k;
+      for (k = 1; k <= 5; k++) g += crv(P, cb ? function (v) { return Math.max(0, k / 5 * (1 - Math.exp(-(v + 0.65) / 0.06))); } : function (v) { return ce(k / 5, v); }, cb ? -0.9 : 0, 5, 'k');
+      g += K.line(P.X(cb ? -0.3 : 0.7), P.Y(0.015), P.X(5), P.Y(0.015), 'k');
+      g += K.arrow(P.X(5) + 18, P.Y(0.2), P.X(5) + 18, P.Y(1.1), 'k') + K.text(P.X(5) + 25, P.Y(0.6), cb ? 'I_E' : 'I_B', { c: 'tb' });
+      var sh = K.rect(P.X(cb ? -0.9 : 0), P.Y(1.25), P.X(cb ? 0 : 0.7) - P.X(cb ? -0.9 : 0), P.Y(0) - P.Y(1.25), 'f-dep') +
+        K.text(P.X(cb ? -0.45 : 0.35), P.Y(1.25) - 6, 'sat.', { a: 'middle', c: 'sm' }) + K.text(P.X(2.9), P.Y(1.08), 'forward active', { a: 'middle', c: 'sm tm' });
+      return K.g(st[2], sh) + K.g(st[1], P.out() + g + K.text(165, 432, cb ? 'input I_E, output I_C ≈ I_E: no gain' : 'input I_B, output I_C = βI_B: gain', { a: 'middle', c: 'nt' }));
+    }
+    s += K.g(st[0], half(true)) + curves(true);
+    s += '<g transform="translate(350,0)">' + K.g(st[0], half(false)) + curves(false) + '</g>';
+    return K.svg(680, 444, s, { label: 'Common base and common emitter circuits of an npn BJT with their output curves' });
+  };
+
+  // The common emitter family with its three regions.
+  F.s4b_regions = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0, 0] : [1, 2, 3, 4], s = '', g = '', k;
+    var P = K.plot({ x: 80, y: 40, w: 440, h: 220, xr: [0, 5], yr: [0, 1.25], xl: 'V_{CE}', yl: 'I_C', zero: false, xt: [[0.7, '≈ 0.7 V']] });
+    for (k = 1; k <= 4; k++) { g += crv(P, function (v) { return ce(k / 4, v); }, 0, 5, 'k') + K.text(P.X(5) + 8, P.Y(k / 4) + 5, 'I_B = ' + k * 10 + ' µA', { c: 'sm' }); }
+    s += P.out();
+    s += K.g(st[0], g);
+    s += K.g(st[1], K.rect(P.X(0.7), P.Y(1.18), P.X(5) - P.X(0.7), P.Y(0.06) - P.Y(1.18), 'f-gn') + K.text(P.X(2.9), P.Y(1.1), 'ACTIVE', { a: 'middle', c: 'tb tgn' }) +
+      K.text(P.X(2.9), P.Y(0.88) + 2, 'E-B forward, B-C reverse: flat, I_C = βI_B', { a: 'middle', c: 'sm' }));
+    s += K.g(st[2], K.rect(P.X(0), P.Y(1.18), P.X(0.7) - P.X(0), P.Y(0) - P.Y(1.18), 'f-dep') + K.text(P.X(0.35), P.Y(1.22), 'SATURATION', { a: 'start', c: 'tb' }) +
+      K.note(P.X(1.3), P.Y(0.42), 'both junctions forward:\nI_C falls below βI_B', { a: 'start', to: [P.X(0.35), P.Y(0.3)], from: [P.X(1.28), P.Y(0.4)] }));
+    s += K.g(st[3], K.rect(P.X(0.7), P.Y(0.06), P.X(5) - P.X(0.7), P.Y(0) - P.Y(0.06), 'f-bl') +
+      K.note(P.X(3.4), P.Y(0) + 70, 'CUT-OFF: I_B = 0, both junctions reverse, I_C ≈ 0', { a: 'middle', to: [P.X(4.2), P.Y(0.02)], from: [P.X(4.2), P.Y(0) + 56] }));
+    return K.svg(680, 350, s, { label: 'Common emitter output curves with the active, saturation and cut-off regions' });
+  };
+
+  // Same word, opposite place: MOSFET saturation vs BJT saturation.
+  F.s4b_satcmp = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '';
+    var A = K.plot({ x: 40, y: 60, w: 250, h: 170, xr: [0, 5], yr: [0, 1.25], xl: 'V_{DS}', yl: 'I_D', zero: false });
+    var B = K.plot({ x: 390, y: 60, w: 250, h: 170, xr: [0, 5], yr: [0, 1.25], xl: 'V_{CE}', yl: 'I_C', zero: false });
+    function mos(k) { var vs = 1.2 * Math.sqrt(k); return function (v) { return v < vs ? k * (2 * v / vs - (v / vs) * (v / vs)) : k; }; }
+    var ga = '', gb = '', k;
+    for (k = 1; k <= 3; k++) { ga += crv(A, mos(k / 3), 0, 5, 'k'); gb += crv(B, function (v) { return ce(k / 3, v); }, 0, 5, 'k'); }
+    s += K.g(st[0], K.text(165, 18, 'MOSFET', { a: 'middle', c: 'tb' }) + A.out() + ga + crv(A, function (v) { return (v / 1.2) * (v / 1.2); }, 0, 1.25, 'gd') +
+      K.text(A.X(0.15), A.Y(1.2), 'triode', { c: 'tb' }) + K.rect(A.X(2.2), A.Y(1.2), A.X(5) - A.X(2.2), 22, 'f-rd') + K.text(A.X(3.6), A.Y(1.2) + 16, 'saturation', { a: 'middle', c: 'tb trd' }) +
+      K.note(A.X(3.6), A.Y(0) + 46, 'flat part', { a: 'middle' }));
+    s += K.g(st[1], K.text(515, 18, 'BJT', { a: 'middle', c: 'tb' }) + B.out() + gb + K.rect(B.X(0), B.Y(1.2), B.X(0.7) - B.X(0), B.Y(0) - B.Y(1.2), 'f-rd') +
+      K.text(B.X(0.1), B.Y(1.22) - 2, 'saturation', { c: 'tb trd' }) + K.text(B.X(3.2), B.Y(1.2) + 16, 'active', { a: 'middle', c: 'tb' }) +
+      K.note(B.X(0.35), B.Y(0) + 46, 'steep part', { a: 'middle' }));
+    s += K.g(st[2], K.note(340, 300, 'same word, opposite part of the graph', { a: 'middle' }));
+    return K.svg(680, 310, s, { label: 'The word saturation means the flat part for a MOSFET and the steep part for a BJT' });
+  };
+
+  // Base width modulation: the B-C depletion region eats into the base (npn).
+  F.s4b_bwm = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '';
+    var x0 = 70, e1 = 170, b0 = 180, mj = 470, d1 = 440, d2 = 380, c1 = 600, yt = 40, yb = 90;
+    s += K.rect(x0, yt, e1 + 5 - x0, yb - yt, 'f-n') + K.rect(e1 + 5, yt, mj - e1 - 5, yb - yt, 'f-p') + K.rect(mj, yt, c1 - mj, yb - yt, 'f-n');
+    s += K.rect(e1, yt, b0 - e1, yb - yt, 'f-dep') + K.rect(x0, yt, c1 - x0, yb - yt, 'k');
+    s += K.text((x0 + e1) / 2, yt + 31, 'E   n^+', { a: 'middle', c: 'tb' }) + K.text(290, yt + 31, 'B   p', { a: 'middle', c: 'tb' }) + K.text(560, yt + 31, 'C   n', { a: 'middle', c: 'tb' });
+    s += K.line(mj, yt - 12, mj, 320, 'gd') + K.text(mj, yt - 18, 'metallurgical junction', { a: 'middle', c: 'sm tm' });
+    s += K.g(st[0], K.rect(d1, yt, mj + 24 - d1, yb - yt, 'f-dep'));
+    s += K.g(st[1], K.rect(d2, yt, d1 - d2, yb - yt, 'f-dep') + K.rect(mj + 24, yt, 22, yb - yt, 'f-dep') +
+      K.note(c1 + 6, yb + 24, 'bigger reverse V_{CB}:\nwider depletion,\nit eats into the base', { a: 'end', to: [d2 + 24, yb - 8], from: [c1 - 150, yb + 12] }));
+    var yB = 320, yT = 160;
+    s += K.arrow(b0 - 14, yB, c1 + 14, yB, 'k') + K.arrow(b0, yB + 4, b0, yT - 18, 'k') + K.text(b0 + 8, yT - 6, 'electrons in the base', { c: 'sm tm' });
+    s += K.g(st[0], K.path('M' + b0 + ' ' + yT + 'L' + d1 + ' ' + yB + 'L' + b0 + ' ' + yB + 'Z', 'f-bl') + K.line(b0, yT, d1, yB, 'bl') + K.el(b0, yT) + K.text(b0 - 8, yT + 5, "n'_p", { a: 'end', c: 'tbl' }) +
+      K.text(d1 - 46, yB - 50, 'small V_{CB}', { c: 'tbl sm' }) + dimH(b0, d1, yB + 16, 'W_B at small V_{CB}', { below: true }));
+    s += K.g(st[1], K.line(b0, yT, d2, yB, 'bl') + K.text(d2 - 110, yB - 30, 'large V_{CB}', { c: 'tbl sm' }) + dimH(b0, d2, yB + 54, 'effective W_B − w_p(V_{CB})', { below: true }));
+    s += K.g(st[2], K.note(c1 + 6, 214, 'same n\'_p, shorter base:\nsteeper line, so I_C rises', { a: 'end', to: [d2 - 60, 250], from: [c1 - 186, 222] }));
+    return K.svg(680, 400, s, { label: 'Base width modulation: the base-collector depletion region shortens the base' });
+  };
+
+  // Early voltage: sloped curves extrapolate back to -V_A.
+  F.s4b_early = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '', VA = 6, g1 = '', g2 = '', g3 = '', k;
+    var P = K.plot({ x: 30, y: 46, w: 600, h: 230, xr: [-6.6, 5.4], yr: [0, 1.3], xl: '', yl: 'I_C' });
+    for (k = 1; k <= 4; k++) {
+      var kk = k / 4 * 0.6;
+      g1 += K.line(P.X(0.7), P.Y(kk), P.X(5.4), P.Y(kk), 'gd');
+      g2 += crv(P, function (v) { return ce(kk, v, VA); }, 0, 5.4, 'k');
+      g3 += K.line(P.X(-VA), P.Y(0), P.X(0.6), P.Y(kk * (1 + 0.6 / VA)), 'gd');
+    }
+    s += P.out() + K.text(P.X(5.4) + 4, P.Y(0) + 22, 'V_{CE}', { a: 'end', c: 'tb' });
+    s += K.g(st[0], g1 + K.text(P.X(5.3), P.Y(0.05), 'dashed: ideal, flat', { a: 'end', c: 'sm tm' }) + g2 +
+      K.note(P.X(-3.4), P.Y(1.22), 'real: rises a little', { a: 'start', to: [P.X(1.6), P.Y(ce(0.6, 1.6, VA)) - 4], from: [P.X(-0.6), P.Y(1.16)] }));
+    s += K.g(st[1], g3 + K.circ(P.X(-VA), P.Y(0), 5, 'pt') + K.text(P.X(-VA), P.Y(0) + 22, '−V_A', { a: 'middle', c: 'tpu tb' }) +
+      K.note(P.X(-5.6), P.Y(0.8), 'extend every curve back:\nthey all meet at the\nEarly voltage −V_A', { to: [P.X(-VA) + 4, P.Y(0) - 6], from: [P.X(-5.2), P.Y(0.56)] }));
+    s += K.g(st[2], K.note(P.X(5.4), P.Y(1.4), 'output resistance\nr_{ce} = dV_{CE} / dI_C = 1 / slope', { a: 'end', to: [P.X(4.6), P.Y(ce(0.6, 4.6, VA)) - 4], from: [P.X(4.2), P.Y(1.2)] }));
+    return K.svg(660, 316, s, { label: 'Early voltage: the output curves extrapolate to one point on the voltage axis' });
+  };
+
+  /* Widget: common emitter operating point.  I_B fixed, sweep V_CE.  Sketch model: knee widened, beta = 100. */
+  Wd.s4b_ce = function (host) {
+    K.widget(host, {
+      controls: [
+        { id: 'IB', type: 'choice', label: 'Base current $I_B$', options: [[10, '10 µA'], [20, '20 µA'], [30, '30 µA']], value: 20 },
+        { id: 'V', type: 'range', label: '$V_{CE}$', min: 0, max: 5, step: 0.05, value: 3, fmt: function (v) { return v.toFixed(2) + ' V'; } },
+        { id: 'E', type: 'toggle', label: 'Base width modulation', value: false }
+      ],
+      draw: function (st) {
+        var W = 660, H = 320, s = '', VA = st.E ? 8 : 0, k;
+        var P = K.plot({ x: 50, y: 50, w: 290, h: 200, xr: [0, 5], yr: [0, 4], xl: 'V_{CE} (V)', yl: 'I_C (mA)', zero: false, yt: [[1, '1'], [2, '2'], [3, '3']], xt: [[0.7, '0.7'], [5, '5']] });
+        s += K.rect(P.X(0), P.Y(4), P.X(0.7) - P.X(0), P.Y(0) - P.Y(4), 'f-dep') + K.text(P.X(0.35), P.Y(4) - 6, 'sat.', { a: 'middle', c: 'sm' });
+        s += P.out();
+        for (k = 1; k <= 3; k++) s += crv(P, function (v) { return ce(k, v, VA); }, 0, 5, k * 10 === st.IB ? 'kk' : 'gd');
+        var ic = ce(st.IB / 10, st.V, VA), sat = st.V < 0.7;
+        s += K.circ(P.X(st.V), P.Y(ic), 6, 'pt');
+        s += K.text(150, 22, sat ? 'SATURATION: B-C forward' : 'ACTIVE: B-C reverse', { c: 'tb ' + (sat ? 'trd' : 'tgn') });
+        // base profile
+        var b0 = 420, b1 = 610, yB = 250, yT = 80, frac = Math.exp(-st.V / 0.2), weff = VA ? (b1 - b0) / (1 + st.V / VA) : (b1 - b0), be = b0 + weff;
+        function Y(v) { return yB - v * (yB - yT); }
+        s += K.rect(b0 - 10, 36, b1 - b0 + 10, 22, 'f-p') + K.text((b0 + b1) / 2, 52, 'base (p)', { a: 'middle', c: 'tb' });
+        s += K.rect(be, 60, b1 + 16 - be, yB - 60, 'f-dep');
+        s += K.arrow(b0 - 14, yB, b1 + 30, yB, 'k') + K.arrow(b0, yB + 4, b0, yT - 16, 'k');
+        s += K.path('M' + b0 + ' ' + r1(Y(1)) + 'L' + r1(be) + ' ' + r1(Y(frac)) + 'L' + r1(be) + ' ' + yB + 'L' + b0 + ' ' + yB + 'Z', 'f-bl') + K.line(b0, Y(1), be, Y(frac), 'bl') + K.el(b0, Y(1)) + K.el(be, Y(frac));
+        s += K.text(b0 + 8, Y(1) + 2, "n'_p", { c: 'tbl' }) + K.text(be + 8, Y(frac) - 8, "n''_p", { c: 'tbl' });
+        s += K.text(b0 - 4, yB + 22, 'E side', { c: 'sm tm' }) + K.text(b1 + 14, yB + 22, 'C side', { a: 'end', c: 'sm tm' });
+        s += K.text((b0 + b1) / 2, H - 10, 'sketch: the knee is drawn wider than it really is', { a: 'middle', c: 'sm tm' });
+        return K.svg(W, H, s, { label: 'Common emitter operating point and the electron profile in the base' });
+      },
+      readout: function (st) {
+        var VA = st.E ? 8 : 0, ic = ce(st.IB / 10, st.V, VA), vbc = 0.7 - st.V;
+        return '$V_{BC} = V_{BE} - V_{CE} = 0.7 - ' + st.V.toFixed(2) + ' = ' + vbc.toFixed(2) + '$ V: B-C junction **' + (vbc > 0 ? 'forward' : 'reverse') + '** biased. $I_C$ = **' + ic.toFixed(2) + ' mA**' + (st.V >= 0.7 ? ' ≈ $\\beta I_B$.' : ', below $\\beta I_B$ = ' + (st.IB / 10).toFixed(0) + ' mA.');
+      }
+    });
+  };
+
+  /* =====================================================================================
+     LESSON 4.8  Small-signal model
+     ===================================================================================== */
+  function term(x, y) { return K.circ(x, y, 4.5, 'f-w'); }
+  // vertical zig-zag resistor from y1 to y2 at x
+  function resV(x, y1, y2, label, side) {
+    var m = (y1 + y2) / 2, a = m - 24, b = m + 24, d = 'M' + x + ' ' + y1 + 'V' + a, i;
+    for (i = 0; i < 6; i++) d += 'L' + (x + (i % 2 ? -7 : 7)) + ' ' + r1(a + (i + 0.5) * 8);
+    d += 'L' + x + ' ' + b + 'V' + y2;
+    return K.path(d, 'k') + (label ? K.text(x + (side === 'l' ? -14 : 14), m + 5, label, { a: side === 'l' ? 'end' : 'start', c: 'tb' }) : '');
+  }
+  function capV(x, y1, y2, label, side) {
+    var m = (y1 + y2) / 2;
+    return K.line(x, y1, x, m - 4, 'k') + K.line(x, m + 4, x, y2, 'k') + K.line(x - 12, m - 4, x + 12, m - 4, 'kk') + K.line(x - 12, m + 4, x + 12, m + 4, 'kk') +
+      (label ? K.text(x + (side === 'l' ? -16 : 16), m + 5, label, { a: side === 'l' ? 'end' : 'start', c: 'tb' }) : '');
+  }
+  // current source (circle with arrow pointing down) from y1 to y2
+  function srcV(x, y1, y2, label, side) {
+    var m = (y1 + y2) / 2;
+    return K.line(x, y1, x, m - 17, 'k') + K.line(x, m + 17, x, y2, 'k') + K.circ(x, m, 17, 'f-w') + K.arrow(x, m - 10, x, m + 11, 'k', 7) +
+      (label ? K.text(x + (side === 'l' ? -24 : 24), m + 5, label, { a: side === 'l' ? 'end' : 'start', c: 'tb' }) : '');
+  }
+  function ground(x, y) { return K.line(x - 12, y, x + 12, y, 'k') + K.line(x - 8, y + 5, x + 8, y + 5, 'k') + K.line(x - 4, y + 10, x + 4, y + 10, 'k'); }
+
+  // Where each part of the model sits in the device (slide 19 top, npn)
+  F.s4b_origin = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0, 0] : [1, 2, 3, 4], s = '', yt = 30, yb = 80;
+    var x0 = 40, e1 = 200, b0 = 212, b1 = 380, c0 = 420, c1 = 640;
+    s += K.rect(x0, yt, e1 + 6 - x0, yb - yt, 'f-n') + K.rect(e1 + 6, yt, b1 + 20 - e1 - 6, yb - yt, 'f-p') + K.rect(b1 + 20, yt, c1 - b1 - 20, yb - yt, 'f-n');
+    s += K.rect(e1, yt, b0 - e1, yb - yt, 'f-dep') + K.rect(b1, yt, c0 - b1, yb - yt, 'f-dep') + K.rect(x0, yt, c1 - x0, yb - yt, 'k');
+    s += K.text((x0 + e1) / 2, yt + 31, 'E   n^+', { a: 'middle', c: 'tb' }) + K.text((b0 + b1) / 2, yt + 31, 'B   p', { a: 'middle', c: 'tb' }) + K.text((c0 + c1) / 2, yt + 31, 'C   n', { a: 'middle', c: 'tb' });
+    var y1 = 124, y2 = 204;
+    s += K.g(st[0], K.line(96, y1, 166, y1, 'k') + K.line(96, y2, 166, y2, 'k') + resV(96, y1, y2, 'R_{π}', 'l') + capV(166, y1, y2, 'C_{diff,BE}', 'r') +
+      K.arrow(e1 + 6, yb + 4, 140, y1 - 4, 'og', 5) + K.text(130, 240, 'forward E-B diode', { a: 'middle', c: 'nt' }));
+    s += K.g(st[1], K.line(330, y1, 390, y1, 'k') + K.line(330, y2, 390, y2, 'k') + srcV(330, y1, y2, '', '') + resV(390, y1, y2, 'R_o', 'r') + K.text(330, y1 - 10, 'g_m v_{be}', { a: 'middle', c: 'tb' }) +
+      K.arrow(300, yb + 4, 322, y1 - 28, 'og', 5) + K.text(360, 240, 'diffusion across the base', { a: 'middle', c: 'nt' }));
+    s += K.g(st[2], K.line(510, y1, 580, y1, 'k') + K.line(510, y2, 580, y2, 'k') + resV(510, y1, y2, 'R_{BC}', 'l') + capV(580, y1, y2, 'C_{depl,BC}', 'r') +
+      K.arrow(b1 + 20, yb + 4, 540, y1 - 4, 'og', 5) + K.text(560, 240, 'reverse B-C diode', { a: 'middle', c: 'nt' }));
+    s += K.g(st[3], K.text(340, 276, 'low frequency: drop the capacitors; R_{BC} is huge, drop it too', { a: 'middle', c: 'tpu' }));
+    return K.svg(690, 288, s, { label: 'Where each element of the BJT small-signal model comes from' });
+  };
+
+  // The simplified small-signal circuit.  o.small: compact version for the comparison picture, o.mos: MOSFET version
+  function ssc(x, o) {
+    o = o || {};
+    var m = o.mos, st = o.st || [0, 0, 0, 0], k = o.k || 1, yT = o.yT || 90, yB = o.yB || 230, s = '';
+    var xT = x, xR = x + 110 * k, xS = x + 300 * k / 1.15, xO = x + 410 * k / 1.15, xC = x + 520 * k / 1.15, xE = (xR + xS) / 2;
+    var nB = m ? 'G' : 'B', nC = m ? 'D' : 'C', nE = m ? 'S' : 'E', v = m ? 'v_{gs}' : 'v_{be}';
+    var inp = term(xT, yT) + K.text(xT - 10, yT + 5, nB, { a: 'end', c: 'tb' }) + K.line(xT + 4.5, yT, xR, yT, 'k') + K.line(xR, yB, xC - 30, yB, 'k') + K.line(xE, yB, xE, yB + 16, 'k') + ground(xE, yB + 16) + K.text(xE + 16, yB + 26, nE, { c: 'tb' }) +
+      K.text(xT + 8, yT + (yB - yT) * 0.22 + 8, '+', { a: 'middle', c: 'tb' }) + K.text(xT + 8, yB - 8, '−', { a: 'middle', c: 'tb' }) + K.text(xT + 14, (yT + yB) / 2 + 5, v, { c: 'tpu tb' });
+    inp += m ? K.text(xT + 8, yT - 10, 'open: no gate current', { c: 'sm tm' }) : resV(xR, yT, yB, 'r_{be}', 'r') + K.circ(xR, yT, 3.6, 'h-k') + K.circ(xR, yB, 3.6, 'h-k');
+    if (m) inp = inp.replace(K.line(xR, yB, xC - 30, yB, 'k'), K.line(xT, yB, xC - 30, yB, 'k'));
+    s += K.g(st[0], inp);
+    s += K.g(st[1], srcV(xS, yT, yB, o.compact ? '' : 'β i_b = g_m v_{be}', 'l') + (o.compact ? K.text(xS, yT - 10, m ? 'g_m v_{gs}' : 'g_m v_{be}', { a: 'middle', c: 'tb' }) : '') + K.line(xS, yT, xC - 4.5, yT, 'k') + term(xC, yT) + K.text(xC + 10, yT + 5, nC, { c: 'tb' }) + K.circ(xS, yB, 3.6, 'h-k') + K.circ(xS, yT, 3.6, 'h-k'));
+    s += K.g(st[2], resV(xO, yT, yB, m ? 'r_{ds}' : 'r_{ce}', 'r') + K.circ(xO, yT, 3.6, 'h-k') + K.circ(xO, yB, 3.6, 'h-k') + K.line(xO, yB, xC - 30, yB, 'k'));
+    if (!m && !o.compact) s += K.g(st[3], K.arrow(xT + 30, yT - 12, xT + 70, yT - 12, 'k', 7) + K.text(xT + 50, yT - 20, 'i_b', { a: 'middle', c: 'tb' }) + K.arrow(xC - 70, yT - 12, xC - 30, yT - 12, 'k', 7) + K.text(xC - 50, yT - 20, 'i_c', { a: 'middle', c: 'tb' }));
+    if (m && st[2] === 0) s = s.replace('<polygon', '<polygon');
+    return s;
+  }
+  F.s4b_ssc = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0, 0] : [1, 2, 3, 4], s = ssc(70, { st: st, k: 1.15, yT: 100, yB: 240 });
+    s += K.g(st[0], K.note(8, 300, 'r_{be}: the small-signal resistance\nof the forward biased E-B diode', { a: 'start', to: [190, 200], from: [90, 284] }));
+    s += K.g(st[1], K.note(330, 36, 'the base current controls the collector current', { a: 'middle', to: [370, 132], from: [330, 42] }));
+    s += K.g(st[2], K.note(632, 300, 'r_{ce}: from base width\nmodulation (Early)', { a: 'end', to: [500, 210], from: [560, 284] }));
+    return K.svg(640, 334, s, { label: 'Small-signal equivalent circuit of a BJT' });
+  };
+
+  // g_m is the slope of I_C against V_BE at the bias point
+  F.s4b_gm = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0] : [1, 2, 3], s = '';
+    var f = function (v) { return Math.exp((v - 0.7) / 0.026); }, P = K.plot({ x: 80, y: 44, w: 440, h: 230, xr: [0.6, 0.74], yr: [0, 1.6], zero: false, xl: 'V_{BE} (V)', yl: 'I_C', xt: [[0.6, '0.60'], [0.65, '0.65'], [0.7, '0.70']] });
+    var v0 = 0.69, i0 = f(v0), sl = i0 / 0.026;
+    s += P.out() + K.g(st[0], crv(P, f, 0.6, 0.712, 'kk') + K.circ(P.X(v0), P.Y(i0), 5.5, 'pt') + K.note(P.X(0.605), P.Y(0.75), 'exponential:\nI_C ∝ e^{eV_{BE}/kT}', { a: 'start' }));
+    s += K.g(st[1], K.line(P.X(v0 - 0.02), P.Y(i0 - 0.02 * sl), P.X(v0 + 0.025), P.Y(i0 + 0.025 * sl), 'gn') +
+      K.line(P.X(v0), P.Y(i0), P.X(v0 + 0.02), P.Y(i0), 'pu') + K.line(P.X(v0 + 0.02), P.Y(i0), P.X(v0 + 0.02), P.Y(i0 + 0.02 * sl), 'pu') +
+      K.text(P.X(v0 + 0.01), P.Y(i0) + 18, 'Δv_{be}', { a: 'middle', c: 'tpu' }) + K.text(P.X(v0 + 0.02) + 6, P.Y(i0 + 0.01 * sl) + 5, 'Δi_c', { c: 'tpu' }) +
+      K.note(P.X(0.605), P.Y(1.45), 'slope at the bias point\n= g_m = I_C / V_T', { a: 'start', to: [P.X(v0 + 0.012), P.Y(i0 + 0.012 * sl) - 4], from: [P.X(0.64), P.Y(1.3)] }));
+    s += K.g(st[2], K.note(P.X(0.742), P.Y(0.3), 'higher up the curve:\nsteeper, so bigger g_m', { a: 'end' }));
+    return K.svg(640, 334, s, { label: 'Transconductance as the slope of collector current against base-emitter voltage' });
+  };
+
+  // MOSFET vs BJT: the two small-signal circuits and a comparison table
+  F.s4b_mosbjt = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0] : [1, 2], s = '', a = [st[0], st[0], st[0], st[0]];
+    s += K.text(170, 22, 'MOSFET', { a: 'middle', c: 'tb' }) + K.text(510, 22, 'BJT', { a: 'middle', c: 'tb' });
+    s += K.g(st[0], ssc(40, { mos: true, compact: true, k: 0.62, yT: 70, yB: 160 }) + '<g transform="translate(340,0)">' + ssc(40, { compact: true, k: 0.62, yT: 70, yB: 160 }) + '</g>');
+    var rows = [['control', 'gate voltage v_{gs}', 'base current i_b (or v_{be})'], ['input resistance', '∞: oxide, no gate current', 'r_{be} = β / g_m: a diode'],
+      ['g_m (saturation / active)', 'μC_{ox}(W/L)(V_{GS} − V_{th})', 'I_C / V_T'], ['output resistance', 'channel length modulation', 'base width modulation'],
+      ['current carried by', 'channel electrons, drift', 'minority carriers, diffusion']], y = 228, t = '';
+    t += K.line(20, y - 20, 660, y - 20, 'gd');
+    rows.forEach(function (r, i) {
+      var yy = y + i * 34;
+      t += K.text(26, yy, r[0], { c: 'tb sm' }) + K.text(250, yy, r[1], { c: 'sm' }) + K.text(470, yy, r[2], { c: 'sm' }) + K.line(20, yy + 14, 660, yy + 14, 'gd');
+    });
+    s += K.g(st[1], t);
+    return K.svg(680, y + 5 * 34 + 4, s, { label: 'MOSFET and BJT small-signal models compared' });
+  };
+
+  /* Widget: g_m and r_be from the bias current */
+  Wd.s4b_gm = function (host) {
+    K.widget(host, {
+      controls: [
+        { id: 'I', type: 'range', label: 'Bias current $I_C$', min: 0.2, max: 3, step: 0.1, value: 1, fmt: function (v) { return v.toFixed(1) + ' mA'; } },
+        { id: 'b', type: 'choice', label: '$\\beta$', options: [[50, '50'], [100, '100'], [200, '200']], value: 100 }
+      ],
+      draw: function (st) {
+        var s = '', P = K.plot({ x: 70, y: 44, w: 360, h: 210, xr: [0.6, 0.74], yr: [0, 3.4], zero: false, xl: 'V_{BE} (V)', yl: 'I_C (mA)', xt: [[0.65, '0.65'], [0.7, '0.70']], yt: [[1, '1'], [2, '2'], [3, '3']] });
+        var f = function (v) { return Math.exp((v - 0.7) / 0.026); }, v0 = 0.7 + 0.026 * Math.log(st.I), sl = st.I / 0.026, gm = st.I / 26, rbe = st.b / gm / 1000;
+        s += P.out() + crv(P, f, 0.6, 0.7318, 'kk');
+        s += K.line(P.X(v0 - 0.02), P.Y(st.I - 0.02 * sl), P.X(v0 + 0.02), P.Y(st.I + 0.02 * sl), 'gn') + K.circ(P.X(v0), P.Y(st.I), 5.5, 'pt');
+        s += K.text(560, 70, 'g_m', { a: 'middle', c: 'tpu lg' }) + K.text(560, 100, (gm * 1000).toFixed(1) + ' mS', { a: 'middle', c: 'tb lg' });
+        s += K.text(560, 160, 'r_{be}', { a: 'middle', c: 'tpu lg' }) + K.text(560, 190, rbe >= 1 ? rbe.toFixed(2) + ' kΩ' : (rbe * 1000).toFixed(0) + ' Ω', { a: 'middle', c: 'tb lg' });
+        s += K.text(560, 236, 'green: tangent, slope = g_m', { a: 'middle', c: 'sm tgn' });
+        return K.svg(660, 310, s, { label: 'Bias point on the exponential I_C against V_BE curve, with g_m and r_be' });
+      },
+      readout: function (st) {
+        var gm = st.I / 26, rbe = st.b / gm / 1000;
+        return '$g_m = I_C / V_T = ' + st.I.toFixed(1) + '\\ \\text{mA} / 26\\ \\text{mV}$ = **' + (gm * 1000).toFixed(1) + ' mS**. $r_{be} = \\beta / g_m$ = **' + (rbe >= 1 ? rbe.toFixed(2) + ' kΩ' : (rbe * 1000).toFixed(0) + ' Ω') + '**.';
+      }
+    });
+  };
+
+  /* =====================================================================================
+     LESSON 4.9  Checkpoint
+     ===================================================================================== */
+  function inner(svg) { return svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, ''); }
+  function at(x, y, svg) { return '<g transform="translate(' + x + ',' + y + ')">' + inner(svg) + '</g>'; }
+
+  // npn band diagram with the base grounded.  o: {fE, fC (+ = forward), w, h, mini, notes}
+  function bjtBand(o) {
+    o = o || {};
+    var fE = o.fE || 0, fC = o.fC || 0, mini = !!o.mini;
+    var regs = [
+      { type: 'n', N: 1e18, name: mini ? 'n^+' : 'E   n^+', V: -fE, efName: mini ? ' ' : 'E_{FE}' },
+      { type: 'p', N: 1e16, name: mini ? 'p' : 'B   p', frac: 0.62, V: 0, efName: mini ? ' ' : 'E_{FB}' },
+      { type: 'n', N: 1e15, name: mini ? 'n' : 'C   n', V: -fC, efName: mini ? ' ' : 'E_{FC}' }
+    ];
+    return K.stack({ w: o.w || 640, h: o.h || 360, regions: regs, top: mini ? 34 : 54, padL: mini ? 14 : 62, padR: mini ? 14 : 70, ppe: o.ppe,
+      show: { ei: false, labels: !mini, carriers: false, barrier: false }, label: 'npn band diagram, base grounded' }, o.extra);
+  }
+  F.s4b_band = function (o) {
+    o = o || {};
+    return bjtBand({ fE: 0.45, fC: -0.6, extra: function (B, G) {
+      var s = '', J = G.J, xs = G.xs, rg = G.regs;
+      s += B.gap(xs[1] - J[0].wl - 16, rg[0]._ef, rg[1]._ef, 'eV_{BE}', { side: 'l' });
+      s += B.gap(xs[2] + J[1].wr + 22, rg[1]._ef, rg[2]._ef, 'eV_{CB}', { side: 'l' });
+      s += K.arrow(xs[0] + 30, B.Y(G.ec(xs[0] + 30)) - 12, xs[1] + 30, B.Y(G.ec(xs[1] + 30)) - 14, 'bl') + K.text(xs[0] + 30, B.Y(G.ec(xs[0] + 30)) - 22, 'electrons over a lower barrier', { c: 'tbl sm' });
+      s += K.note(G.W - 8, G.H - 8, 'B-C: big drop, electrons roll down into the collector', { a: 'end', to: [xs[2] + J[1].wr * 0.45, B.Y(G.ec(xs[2] + J[1].wr * 0.45)) + 4], from: [xs[2] + J[1].wr * 0.45 + 10, G.H - 22] });
+      return s;
+    } });
+  };
+  F.s4b_modes4 = function () {
+    var M = [['Cut-off: both reverse', -0.25, -0.4], ['Forward active: E-B fwd, B-C rev', 0.4, -0.4], ['Saturation: both forward', 0.4, 0.3], ['Reverse active: E-B rev, B-C fwd', -0.4, 0.4]], s = '';
+    M.forEach(function (m, i) {
+      var x = (i % 2) * 345, y = Math.floor(i / 2) * 262;
+      s += at(x, y + 18, bjtBand({ fE: m[1], fC: m[2], mini: true, w: 330, h: 230, ppe: 58 })) + K.text(x + 165, y + 14, m[0], { a: 'middle', c: 'tb' });
+    });
+    return K.svg(680, 516, s, { label: 'npn band diagrams in the four modes, base grounded' });
+  };
+  F.s4b_prof4 = function () {
+    var M = [['Cut-off', LV.cutoff], ['Forward active', LV.active], ['Saturation', LV.sat], ['Reverse active', LV.reverse]], s = '';
+    M.forEach(function (m, i) {
+      var x = (i % 2) * 345, y = Math.floor(i / 2) * 250;
+      var P = prof({ type: 'npn', w: 330, h: 240, x0: 30, x1: 300, yT: 78, yB: 214, dep: [8, 18], lv: m[1], show: { ylab: false, eqlab: false, ticks: false, lab: false } });
+      s += '<g transform="translate(' + x + ',' + y + ')">' + P.all + K.text(165, 62, m[0], { a: 'middle', c: 'tb' }) + '</g>';
+    });
+    return K.svg(680, 490, s, { label: 'npn minority carrier profiles in the four modes' });
+  };
+  F.s4b_profQ = function (o) {
+    o = o || {};
+    var P = prof({ type: 'npn', w: 400, h: 250, x0: 40, x1: 360, yT: 70, yB: 214, dep: [8, 18], lv: LV[o.mode || 'sat'], show: { ylab: false, ticks: false, lab: false, eqlab: false } });
+    return K.svg(400, 250, P.all, { label: 'A minority carrier profile of an npn: which mode?' });
+  };
+
+  // Rule 6 three times: a voltage lowers a barrier, carriers spill over.  Hand-drawn conduction band edges.
+  F.s4b_barrier3 = function (o) {
+    o = o || {};
+    var st = o.steps === false ? [0, 0, 0, 0] : [1, 2, 3, 4], s = '';
+    function panel(x, title, hi, lo, shape, note) {
+      var p = '', y0 = 200, w = 200;
+      function path(h) { return shape(x, y0, w, h); }
+      p += K.text(x + w / 2, 40, title, { a: 'middle', c: 'tb' });
+      p += K.path(path(hi), 'gd') + K.path(path(lo), 'kk');
+      p += K.el(x + 14, y0 - 8) + K.el(x + 28, y0 - 8) + K.el(x + 42, y0 - 8) + K.el(x + 21, y0 - 18) + K.el(x + 35, y0 - 18);
+      p += K.arrow(x + 50, y0 - 30, x + w * 0.62, y0 - lo - 14, 'bl');
+      p += K.text(x + w / 2, 292, note, { a: 'middle', c: 'nt' });
+      return p;
+    }
+    var diode = function (x, y, w, h) { return 'M' + x + ' ' + y + 'H' + (x + 70) + 'C' + (x + 100) + ' ' + y + ' ' + (x + 100) + ' ' + (y - h) + ' ' + (x + 130) + ' ' + (y - h) + 'H' + (x + w); };
+    var mos = function (x, y, w, h) { return 'M' + x + ' ' + y + 'H' + (x + 50) + 'C' + (x + 70) + ' ' + y + ' ' + (x + 70) + ' ' + (y - h) + ' ' + (x + 90) + ' ' + (y - h) + 'H' + (x + 120) + 'C' + (x + 140) + ' ' + (y - h) + ' ' + (x + 140) + ' ' + (y + 30) + ' ' + (x + 160) + ' ' + (y + 30) + 'H' + (x + w); };
+    var bjt = function (x, y, w, h) { return 'M' + x + ' ' + y + 'H' + (x + 50) + 'C' + (x + 66) + ' ' + y + ' ' + (x + 66) + ' ' + (y - h) + ' ' + (x + 82) + ' ' + (y - h) + 'H' + (x + 120) + 'C' + (x + 140) + ' ' + (y - h) + ' ' + (x + 140) + ' ' + (y + 60) + ' ' + (x + 160) + ' ' + (y + 60) + 'H' + (x + w); };
+    s += K.g(st[0], panel(10, 'pn diode', 110, 50, diode, 'V_F lowers the barrier'));
+    s += K.g(st[1], panel(240, 'MOSFET (S → channel → D)', 110, 40, mos, 'V_{GS} lowers the barrier'));
+    s += K.g(st[2], panel(470, 'BJT (E → B → C)', 110, 50, bjt, 'V_{BE} lowers the barrier'));
+    s += K.g(st[3], K.text(340, 322, 'grey: no voltage.  black: with voltage.  Lower barrier: exponentially more electrons get over.', { a: 'middle', c: 'tpu' }));
+    return K.svg(690, 334, s, { label: 'Rule 6 in the diode, the MOSFET and the BJT: a voltage lowers a barrier' });
+  };
 })();
