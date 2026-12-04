@@ -201,8 +201,7 @@ table.fs td:last-child{color:var(--mute);font-size:17px}
 /* rule pop-up, notes */
 .ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
 .ovbox{background:var(--page);max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px 26px 22px;border:1px solid var(--rule)}
-#notesb{position:fixed;right:16px;bottom:16px;z-index:10;font-size:15px;padding:5px 14px}
-#notes{position:fixed;right:16px;bottom:58px;width:min(420px,92vw);z-index:10;border:1px solid var(--rule);background:var(--page);box-shadow:0 6px 24px #0003}
+#notes{position:fixed;right:16px;top:54px;width:min(420px,92vw);z-index:10;border:1px solid var(--rule);background:var(--page);box-shadow:0 6px 24px #0003}
 #notes .nh{font-size:14px;padding:6px 12px;border-bottom:1px solid var(--hair);color:var(--mute)}
 #notes textarea{width:100%;height:240px;border:0;padding:10px 12px;font:inherit;font-size:17px;background:var(--page);color:var(--ink);resize:vertical;outline:none}
 
@@ -214,5 +213,12 @@ table.fs td:last-child{color:var(--mute);font-size:17px}
   body{font-size:18.5px}h1{font-size:29px}h2{font-size:24px}
   .stagegrid{grid-template-columns:1fr}.loop{grid-template-columns:1fr 1fr}
   .wlab{min-width:100%}.pager .b{padding:10px 16px}
+  .bar{gap:6px;padding:6px 10px}.bar .b{white-space:nowrap;padding:3px 9px;font-size:14px}
+  table.fs td{display:block;padding:4px 0}table.fs td:last-child{border-bottom:1px solid var(--hair);padding-bottom:12px}table.fs td:first-child{border-bottom:0}
+  .lrow{grid-template-columns:2.6em 1fr auto}.lrow .tick{display:none}
+}
+@media (max-width:620px){
+  .figbox,.wfig{overflow-x:auto;text-align:left}
+  .figbox>svg.fig,.wfig>svg.fig{min-width:520px}
 }
 @media print{nav,.bar,#notesb,#notes,.pager,.prog{display:none}.app{display:block}}

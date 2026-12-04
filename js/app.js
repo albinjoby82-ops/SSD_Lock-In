@@ -19,7 +19,7 @@
     return String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(function (p) {
       if (/^\$\$/.test(p)) return '<span class="dm">' + tex(p.slice(2, -2), true) + '</span>';
       if (/^\$/.test(p)) return tex(p.slice(1, -1), false);
-      return esc(p).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
+      return esc(p).replace(/"([^"]*)"/g, '\u201c$1\u201d').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
     }).join('');
   }
   function md(s) {
@@ -339,6 +339,30 @@
     var page = h('div', 'page'); main.appendChild(page);
     if (SSD.formula) SSD.formula(page, { h: h, md: md, inl: inl, tex: tex });
   }
+  function viewTut() {
+    setTitle('Tutorial questions'); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">Tutorial questions</span><span>Every question, and the lesson it lives in</span>'));
+    page.appendChild(h('h1', '', 'Tutorial questions'));
+    page.appendChild(h('div', 'intro', md('Every tutorial question is inside a lesson, right after the idea it needs.\n\nUse this page on Day 5: do each one again on paper, then open it to check.')));
+    var by = {};
+    allLessons().forEach(function (L) {
+      cardsOf(L).forEach(function (c, k) {
+        var m = c.ref && /Tutorial\s*(\d)\s*·\s*Q\s*(\d+)\s*(.*)$/.exec(c.ref); if (!m) return;
+        (by[m[1]] = by[m[1]] || []).push({ q: +m[2], part: m[3] || '', L: L, k: k, c: c });
+      });
+    });
+    Object.keys(by).sort().forEach(function (t) {
+      page.appendChild(h('h3', '', 'Tutorial ' + t));
+      var list = h('div', 'llist');
+      by[t].sort(function (a, b) { return a.q - b.q || a.k - b.k; }).forEach(function (r) {
+        var txt = String(r.c.q || r.c.prompt || '').replace(/\$\$?/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+        var a = h('a', 'lrow', '<span class="num">Q' + r.q + '</span><span class="lt">' + esc(txt.length > 110 ? txt.slice(0, 108) + '...' : txt) + '<small>' + esc(KICK[r.c.t] || '') + (r.part ? ' ' + esc(r.part) : '') + '</small></span><span class="tm">Lesson ' + esc(r.L.id) + '</span><span></span>');
+        a.href = '#/l/' + r.L.id + '/' + r.k; list.appendChild(a);
+      });
+      page.appendChild(list);
+    });
+  }
   function viewDrill() {
     setTitle('Drill'); main.innerHTML = ''; main.className = 'c1';
     var page = h('div', 'page'); main.appendChild(page);
@@ -377,7 +401,7 @@
   /* ---------- nav ---------- */
   function paintNav() {
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
-    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
     stageIds().forEach(function (s) {
       var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s;
       var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
@@ -398,6 +422,7 @@
     else if (p[0] === 'rules') viewRules();
     else if (p[0] === 'formula') viewFormula();
     else if (p[0] === 'drill') viewDrill();
+    else if (p[0] === 'tut') viewTut();
     else viewHome();
     paintNav(); if (p[0] !== 'l') window.scrollTo(0, 0);
   }
