@@ -1,24 +1,30 @@
 # SSD Lock-In
 
-Study site for **EEEN20070 Solid State Devices** (UCD), Chapters 1 and 2.
+Study site for **EEEN20070 Solid State Devices** (UCD), all four chapters.
 
 **Live site:** https://albinjoby82-ops.github.io/SSD_Lock-In/
 
-Same look as MATH Lock-In. For each of the 14 topics:
+Four stages, one per chapter: Semiconductors, Junctions and the pn diode, the MOSFET, the BJT.
 
-- **Notes** that teach the topic from scratch, with drawn diagrams and check questions.
-- The **tutorial questions** for that topic, one per page, with step-by-step solutions.
+Every idea is taught with the same loop:
 
-Plus the formula sheet, on a button at the top of every page. On a question, **Notes side by side** opens the topic notes in a split screen next to it. Nothing else: no extra questions, no mocks, no progress tracking.
+1. **See**: a diagram that builds up one step at a time.
+2. **Play**: a small demo. Change something, watch what moves.
+3. **Draw**: draw it on paper from memory, then check against a mark list.
+4. **Say**: put the explanation in order, then read the exam-ready version.
+5. **Do**: the tutorial question, placed right after the idea it needs.
 
-## How to use it
+Also: the 7 rules (the pattern behind every band diagram), a Drill for mixed recall, and the formula sheet split into what the exam gives you and what you have to learn.
 
-1. Read the topic's notes. Answer each check question before opening it.
-2. Try the tutorial question on paper.
-3. Reveal the steps one at a time (Space), or all at once (A). Arrow keys change page.
+All diagrams are drawn in code (`js/kit.js`). No slide images are stored here.
 
-## Editing
+## Layout
 
-Content lives in `content/*.txt` (format explained at the top of `build.py`). Diagrams are drawn in `build.py`. After editing, run `python3 build.py` to regenerate `data.js`.
+- `index.html`, `css/site.css`, `js/app.js` (lesson player), `js/kit.js` (drawing kit)
+- `content/stages.js`, `rules.js`, `formula.js`, `home.js`
+- `content/sNx.js` lessons and `content/dNx.js` their figures, two files per half-chapter
+- `vendor/katex` maths rendering, bundled so the site works offline
+
+No build step. Open `index.html`.
 
 `questions-albin-asked.md` is the log of things I asked while studying.

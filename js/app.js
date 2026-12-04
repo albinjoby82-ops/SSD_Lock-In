@@ -1,0 +1,430 @@
+/* SSD Lock-In app: registry, router, lesson player, card renderers. See AUTHORING.md. */
+(function () {
+  'use strict';
+  var SSD = window.SSD = { stages: {}, lessons: {}, figs: {}, widgets: {}, rules: [], formula: null, home: null };
+  SSD.stage = function (o) { SSD.stages[o.id] = o; };
+  SSD.lesson = function (o) { SSD.lessons[o.id] = o; };
+
+  /* ---------- storage (works even if the browser blocks it) ---------- */
+  var mem = { done: {}, marks: {}, pos: {}, prefs: {}, notes: '' };
+  try { var raw = localStorage.getItem('ssd.v2'); if (raw) mem = Object.assign(mem, JSON.parse(raw)); } catch (e) { }
+  function save() { try { localStorage.setItem('ssd.v2', JSON.stringify(mem)); } catch (e) { } }
+
+  /* ---------- text: tiny markdown + KaTeX ---------- */
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function tex(t, display) {
+    try { return katex.renderToString(t, { displayMode: !!display, throwOnError: false }); } catch (e) { return esc(t); }
+  }
+  function inl(s) {
+    return String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(function (p) {
+      if (/^\$\$/.test(p)) return '<span class="dm">' + tex(p.slice(2, -2), true) + '</span>';
+      if (/^\$/.test(p)) return tex(p.slice(1, -1), false);
+      return esc(p).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
+    }).join('');
+  }
+  function md(s) {
+    if (s == null) return '';
+    return String(s).trim().split(/\n\s*\n/).map(function (b) {
+      b = b.trim();
+      if (/^\$\$[\s\S]*\$\$$/.test(b)) return '<div class="dm">' + tex(b.slice(2, -2), true) + '</div>';
+      if (/^- /.test(b)) return '<ul>' + b.split(/\n/).map(function (l) { return '<li>' + inl(l.replace(/^- /, '')) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + inl(b).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+  SSD.md = md; SSD.inl = inl;
+  SSD.math = function (el) {            // render $...$ left in plain text inside el (labels, readouts)
+    Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) {
+      if (n.children.length === 0 && /\$[^$]+\$/.test(n.textContent) && !n.closest('.katex')) n.innerHTML = inl(n.textContent);
+    });
+    if (el.children.length === 0 && /\$[^$]+\$/.test(el.textContent)) el.innerHTML = inl(el.textContent);
+  };
+  function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function fig(spec) {                 // function | 'name' | {f:'name', o:{}}
+    if (!spec) return '';
+    try {
+      if (typeof spec === 'function') return spec();
+      if (typeof spec === 'string') return spec.charAt(0) === '<' ? spec : SSD.figs[spec]();
+      return SSD.figs[spec.f](spec.o || {});
+    } catch (e) { return '<p class="err">Figure error: ' + esc(e.message) + '</p>'; }
+  }
+  function figBox(spec, cap) { var f = h('figure', 'figbox', fig(spec)); if (cap) f.appendChild(h('figcaption', '', inl(cap))); return f; }
+
+  /* ---------- ordering ---------- */
+  function lnum(id) { var p = String(id).split('.'); return +p[0] * 1000 + +p[1]; }
+  function lessonsOf(sid) { return Object.keys(SSD.lessons).filter(function (k) { return +String(k).split('.')[0] === +sid; }).sort(function (a, b) { return lnum(a) - lnum(b); }).map(function (k) { return SSD.lessons[k]; }); }
+  function allLessons() { return Object.keys(SSD.lessons).sort(function (a, b) { return lnum(a) - lnum(b); }).map(function (k) { return SSD.lessons[k]; }); }
+  function stageIds() { return Object.keys(SSD.stages).sort(); }
+  SSD.lessonsOf = lessonsOf;
+
+  var KICK = { goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Say it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
+
+  /* ---------- self marking ---------- */
+  function rateRow(key) {
+    var row = h('div', 'rate');
+    row.appendChild(h('span', 'rl', 'How did that go?'));
+    [['ok', 'Got it'], ['redo', 'Redo later']].forEach(function (o) {
+      var b = h('button', 'b' + (mem.marks[key] === o[0] ? ' on' : ''), o[1]);
+      b.onclick = function () { mem.marks[key] = o[0]; save(); Array.prototype.forEach.call(row.querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); };
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  /* ---------- card renderers.  Each returns {el, advance()} ; advance() is true if it used the key press ---------- */
+  var R = {};
+  R.goals = function (c, L) {
+    var el = h('div');
+    el.appendChild(h('p', 'lead', 'After this lesson you can:'));
+    el.appendChild(h('ul', 'goals', (L.goals || []).map(function (g) { return '<li>' + inl(g) + '</li>'; }).join('')));
+    if (L.need) el.appendChild(h('p', 'need', '<b>You need first:</b> ' + inl(L.need)));
+    if (L.rules && L.rules.length) { var p = h('p', 'need', '<b>Rules used:</b> '); L.rules.forEach(function (n) { p.appendChild(ruleChip(n)); }); el.appendChild(p); }
+    el.appendChild(h('p', 'srcl', (L.time ? 'About ' + L.time + ' minutes. ' : '') + (L.src ? 'From: ' + esc(L.src) : '')));
+    el.appendChild(h('p', 'how', 'Have paper and a pen beside you. Press <kbd>Space</kbd> or <kbd>&rarr;</kbd> to move on.'));
+    return { el: el };
+  };
+  R.see = function (c) {
+    var el = h('div'), fb = figBox(c.fig), steps = c.steps || [], n = steps.length, cur = n ? 1 : 0;
+    el.appendChild(fb);
+    var ol = h('ol', 'steps'); steps.forEach(function (s) { ol.appendChild(h('li', '', inl(s))); }); el.appendChild(ol);
+    var btn = h('button', 'b pri stepb'); if (n > 1) el.appendChild(btn);
+    if (c.note) el.appendChild(h('div', 'key', md(c.note)));
+    function paint() {
+      Array.prototype.forEach.call(fb.querySelectorAll('[data-s]'), function (g) {
+        var s = +g.getAttribute('data-s'); g.classList.toggle('hid', n > 0 && s > cur); g.classList.toggle('new', n > 1 && s === cur && cur > 1);
+      });
+      Array.prototype.forEach.call(ol.children, function (li, i) { li.classList.toggle('hid', i + 1 > cur); li.classList.toggle('cur', i + 1 === cur); });
+      btn.textContent = cur < n ? 'Next step (' + cur + ' of ' + n + ')' : 'All ' + n + ' steps shown'; btn.disabled = cur >= n;
+    }
+    btn.onclick = function () { if (cur < n) { cur++; paint(); } };
+    paint();
+    return { el: el, advance: function () { if (cur < n) { cur++; paint(); return true; } return false; }, all: function () { cur = n; paint(); } };
+  };
+  function quiz(c, onRight) {
+    var box = h('div', 'quiz');
+    box.appendChild(h('div', 'q', md(c.q)));
+    if (c.fig) box.appendChild(figBox(c.fig));
+    var ops = h('div', 'ops'), why = h('div', 'why hid');
+    c.options.forEach(function (o, i) {
+      var b = h('button', 'b op', inl(o));
+      b.onclick = function () {
+        if (i === c.correct) {
+          b.classList.add('right'); Array.prototype.forEach.call(ops.children, function (x) { x.disabled = true; });
+          why.innerHTML = '<b>Yes.</b> ' + md(c.why || ''); why.classList.remove('hid'); if (onRight) onRight();
+        } else { b.classList.add('wrong'); b.disabled = true; why.innerHTML = '<b>Not that one.</b> Look again and pick another.'; why.classList.remove('hid'); }
+      };
+      ops.appendChild(b);
+    });
+    box.appendChild(ops); box.appendChild(why);
+    return box;
+  }
+  R.check = function (c) { return { el: quiz(c) }; };
+  R.play = function (c) {
+    var el = h('div');
+    if (c.intro) el.appendChild(h('div', 'intro', md(c.intro)));
+    var host = h('div', 'widget');
+    if (c.predict) {
+      host.classList.add('locked');
+      var pq = quiz(c.predict, function () { host.classList.remove('locked'); lock.remove(); });
+      pq.insertBefore(h('div', 'kick2', 'Predict first, then try it'), pq.firstChild);
+      el.appendChild(pq);
+    }
+    var lock = h('div', 'lockmsg', 'Answer the question above to unlock the controls.');
+    el.appendChild(host); if (c.predict) el.appendChild(lock);
+    try { (typeof c.widget === 'function' ? c.widget : SSD.widgets[c.widget])(host, c.o || {}); } catch (e) { host.innerHTML = '<p class="err">Widget error: ' + esc(e.message) + '</p>'; }
+    if (c.look) el.appendChild(h('div', 'look', '<b>Look for:</b><ul>' + c.look.map(function (l) { return '<li>' + inl(l) + '</li>'; }).join('') + '</ul>'));
+    return { el: el };
+  };
+  R.draw = function (c, L, key) {
+    var el = h('div');
+    el.appendChild(h('div', 'prompt', md(c.prompt)));
+    if (c.given) el.appendChild(figBox(c.given));
+    el.appendChild(h('p', 'paper', 'Draw it on paper now. No peeking.' + (c.hint ? ' <span class="hint">Stuck? ' + inl(c.hint) + '</span>' : '')));
+    var btn = h('button', 'b pri', 'I have drawn it. Show the answer'), ans = h('div', 'ans hid');
+    ans.appendChild(figBox(c.fig));
+    if (c.marks) {
+      var ul = h('ul', 'marks'); ans.appendChild(h('p', 'ml', 'Tick what your drawing has. Each tick is a mark in the exam:'));
+      c.marks.forEach(function (m) { var li = h('li'); var lb = h('label'); var cb = h('input'); cb.type = 'checkbox'; lb.appendChild(cb); lb.appendChild(h('span', '', inl(m))); li.appendChild(lb); ul.appendChild(li); });
+      ans.appendChild(ul);
+    }
+    if (c.trap) ans.appendChild(h('div', 'trap', '<b>Common slip:</b> ' + inl(c.trap)));
+    ans.appendChild(rateRow(key));
+    function show() { ans.classList.remove('hid'); btn.remove(); Array.prototype.forEach.call(ans.querySelectorAll('[data-s]'), function (g) { g.classList.remove('hid'); }); }
+    btn.onclick = show; el.appendChild(btn); el.appendChild(ans);
+    return { el: el, advance: function () { if (ans.classList.contains('hid')) { show(); return true; } return false; }, all: show };
+  };
+  R.say = function (c, L, key) {
+    var el = h('div'), chain = c.chain || [], got = 0;
+    el.appendChild(h('div', 'prompt', md(c.prompt)));
+    if (c.fig) el.appendChild(figBox(c.fig));
+    var built = h('ol', 'chain'), pool = h('div', 'pool'), ans = h('div', 'ans hid');
+    function finish() {
+      pool.remove(); tip.remove(); skip.remove(); built.innerHTML = '';
+      chain.forEach(function (s) { built.appendChild(h('li', '', inl(s))); });
+      ans.classList.remove('hid');
+    }
+    var tip = h('p', 'paper', chain.length ? 'Say the answer out loud first. Then tap the links in the right order.' : 'Say the answer out loud, or write it. Then check.');
+    var skip = h('button', 'b', chain.length ? 'Just show me the answer' : 'Show the answer'); skip.onclick = finish;
+    el.appendChild(tip);
+    if (chain.length) {
+      var idx = chain.map(function (s, i) { return i; }), k, t;
+      for (k = idx.length - 1; k > 0; k--) { var j = (k * 7 + 3) % (k + 1); t = idx[k]; idx[k] = idx[j]; idx[j] = t; }
+      if (idx.every(function (v, i) { return v === i; }) && idx.length > 1) idx.reverse();
+      idx.forEach(function (i) {
+        var b = h('button', 'b chip', inl(chain[i]));
+        b.onclick = function () {
+          if (i === got) { built.appendChild(h('li', '', inl(chain[i]))); b.remove(); got++; if (got === chain.length) finish(); }
+          else { b.classList.add('wrong'); setTimeout(function () { b.classList.remove('wrong'); }, 500); }
+        };
+        pool.appendChild(b);
+      });
+      el.appendChild(built); el.appendChild(pool);
+    }
+    el.appendChild(skip);
+    if (c.model) ans.appendChild(h('div', 'model', '<div class="ml">Write it like this in the exam:</div>' + md(c.model)));
+    if (c.keywords) ans.appendChild(h('p', 'kw', '<b>Words the marker looks for:</b> ' + c.keywords.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')));
+    ans.appendChild(rateRow(key)); el.appendChild(ans);
+    return { el: el, all: finish };
+  };
+  R.eq = function (c) {
+    var el = h('div');
+    el.appendChild(h('div', 'given ' + (c.given ? 'yes' : 'no'), c.given ? 'On the exam formula sheet' : 'Not on the formula sheet: learn it'));
+    el.appendChild(h('div', 'bigeq', tex(c.tex, true)));
+    if (c.terms) el.appendChild(h('table', 'terms', c.terms.map(function (t) { return '<tr><td>' + tex(t[0]) + '</td><td>' + inl(t[1]) + '</td></tr>'; }).join('')));
+    if (c.use) el.appendChild(h('div', 'key', '<b>Use it when:</b> ' + inl(c.use)));
+    if (c.fig) el.appendChild(figBox(c.fig));
+    if (c.note) el.appendChild(h('div', 'intro', md(c.note)));
+    return { el: el };
+  };
+  R.tut = function (c) {
+    var el = h('div'), steps = c.steps || [], cur = 0;
+    el.appendChild(h('div', 'qtext', md(c.q)));
+    if (c.fig) el.appendChild(figBox(c.fig));
+    el.appendChild(h('p', 'paper', 'Try it on paper first. Then open one step at a time.'));
+    var list = h('div', 'sol'), btn = h('button', 'b pri'), ans = h('div', 'final hid', '<div class="ml">Answer</div>' + md(c.ans));
+    steps.forEach(function (s, i) {
+      var st = h('div', 'step hid'); st.appendChild(h('div', 'n', String(i + 1)));
+      var body = h('div'); body.appendChild(h('h4', '', inl(s.h))); if (s.b) body.appendChild(h('div', '', md(s.b))); if (s.fig) body.appendChild(figBox(s.fig));
+      st.appendChild(body); list.appendChild(st);
+    });
+    function paint() {
+      Array.prototype.forEach.call(list.children, function (s, i) { s.classList.toggle('hid', i >= cur); });
+      ans.classList.toggle('hid', cur <= steps.length); btn.textContent = cur < steps.length ? 'Show step ' + (cur + 1) + ' of ' + steps.length : 'Show the answer';
+      if (cur > steps.length) btn.remove();
+    }
+    function next() { if (cur <= steps.length) { cur++; paint(); return true; } return false; }
+    btn.onclick = next; el.appendChild(list); el.appendChild(btn); el.appendChild(ans); paint();
+    return { el: el, advance: next, all: function () { cur = steps.length + 1; paint(); } };
+  };
+  R.recap = function (c) {
+    var el = h('div');
+    if (c.fig) el.appendChild(figBox(c.fig));
+    el.appendChild(h('ul', 'recap', (c.points || []).map(function (p) { return '<li>' + inl(p) + '</li>'; }).join('')));
+    if (c.next) el.appendChild(h('div', 'key', '<b>Carry this forward:</b> ' + inl(c.next)));
+    return { el: el };
+  };
+  R.text = function (c) {
+    var el = h('div'); if (c.body) el.appendChild(h('div', 'intro', md(c.body))); if (c.fig) el.appendChild(figBox(c.fig)); if (c.after) el.appendChild(h('div', 'intro', md(c.after)));
+    return { el: el };
+  };
+  function ruleChip(n) {
+    var rule = SSD.rules[n - 1], b = h('button', 'chipr', 'Rule ' + n);
+    b.title = rule ? rule.title : ''; b.onclick = function () { showRule(n); };
+    return b;
+  }
+  function showRule(n) {
+    var rule = SSD.rules[n - 1]; if (!rule) return;
+    var ov = h('div', 'ov'), box = h('div', 'ovbox');
+    box.appendChild(h('div', 'kick', 'Rule ' + n)); box.appendChild(h('h3', '', inl(rule.title)));
+    box.appendChild(figBox(rule.fig)); box.appendChild(h('div', '', md(rule.body)));
+    var x = h('button', 'b', 'Close'); x.onclick = function () { ov.remove(); }; box.appendChild(x);
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    ov.appendChild(box); document.body.appendChild(ov);
+  }
+  function renderCard(c, L, key) {
+    var wrap = h('section', 'card t-' + c.t), head = h('div', 'chead');
+    head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + (KICK[c.t] || '') : '') : (KICK[c.t] || '')));
+    (c.rules || []).forEach(function (n) { head.appendChild(ruleChip(n)); });
+    var sp = h('button', 'spk', 'Listen'); sp.title = 'Read this card aloud'; sp.onclick = function () { speak(wrap); }; head.appendChild(sp);
+    wrap.appendChild(head);
+    var title = c.title || (c.t === 'goals' ? L.title : '');
+    if (title) wrap.appendChild(h('h2', '', inl(title)));
+    var r = (R[c.t] || R.text)(c, L, key);
+    wrap.appendChild(r.el);
+    if (c.src) wrap.appendChild(h('p', 'srcl', esc(c.src)));
+    r.wrap = wrap; return r;
+  }
+  function speak(el) {
+    if (!window.speechSynthesis) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    var clone = el.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll('.katex-html,.hid,svg,button,.kick,.srcl'), function (n) { n.remove(); });
+    var u = new SpeechSynthesisUtterance(clone.textContent.replace(/\s+/g, ' ')); u.rate = 0.92; speechSynthesis.speak(u);
+  }
+
+  /* ---------- views ---------- */
+  var main, navEl, cur = null;
+  function setTitle(t) { document.title = (t ? t + ' · ' : '') + 'SSD Lock-In'; }
+  function cardsOf(L) { return [{ t: 'goals' }].concat(L.cards || []); }
+
+  function viewLesson(id, at) {
+    var L = SSD.lessons[id]; if (!L) return viewHome();
+    var cards = cardsOf(L), i = at != null ? at : (mem.pos[id] || 0); i = Math.max(0, Math.min(cards.length - 1, i));
+    var S = SSD.stages[String(id).split('.')[0]] || {};
+    setTitle(id + ' ' + L.title);
+    main.innerHTML = ''; main.className = 'c' + (S.id || 1);
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">Stage ' + esc(S.id) + ' · ' + esc(S.title || '') + '</span><span>' + esc(id) + ' ' + inl(L.title) + '</span>'));
+    var prog = h('div', 'prog'), slot = h('div'), foot = h('div', 'pager'); page.appendChild(prog); page.appendChild(slot); page.appendChild(foot);
+    var back = h('button', 'b', '&larr; Back'), fwd = h('button', 'b pri', 'Next &rarr;'), count = h('span', 'count');
+    foot.appendChild(back); foot.appendChild(count); foot.appendChild(fwd);
+    var all = h('button', 'linkb', 'Show everything on this card'); page.appendChild(all);
+    cards.forEach(function (c, k) { var d = h('button', 'seg t-' + c.t); d.title = (KICK[c.t] || '') + (c.title ? ': ' + c.title.replace(/\$/g, '') : ''); d.onclick = function () { go(k); }; prog.appendChild(d); });
+    var live;
+    function go(k) {
+      i = k; mem.pos[id] = i; if (i === cards.length - 1) mem.done[id] = true; save();
+      slot.innerHTML = ''; live = renderCard(cards[i], L, id + '#' + i); slot.appendChild(live.wrap);
+      Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); });
+      count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = i === 0;
+      var last = i === cards.length - 1, nx = nextLesson(id);
+      fwd.innerHTML = last ? (nx ? 'Next lesson: ' + esc(nx.id) + ' &rarr;' : 'Back to the plan') : 'Next &rarr;';
+      history.replaceState(null, '', '#/l/' + id + '/' + i); window.scrollTo(0, 0); paintNav();
+    }
+    function next() {
+      if (live && live.advance && live.advance()) return;
+      if (i < cards.length - 1) go(i + 1); else { var nx = nextLesson(id); location.hash = nx ? '#/l/' + nx.id + '/0' : '#/'; }
+    }
+    back.onclick = function () { if (i > 0) go(i - 1); };
+    fwd.onclick = next;
+    all.onclick = function () { if (live && live.all) live.all(); };
+    cur = { next: next, back: function () { if (i > 0) go(i - 1); } };
+    go(i);
+  }
+  function nextLesson(id) { var a = allLessons(), k = a.map(function (l) { return l.id; }).indexOf(id); return a[k + 1]; }
+
+  function viewStage(sid) {
+    var S = SSD.stages[sid]; if (!S) return viewHome();
+    setTitle('Stage ' + sid); cur = null; main.innerHTML = ''; main.className = 'c' + sid;
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">Stage ' + esc(sid) + ' of 4</span><span>' + esc(S.sub || '') + '</span>'));
+    page.appendChild(h('h1', '', inl(S.title)));
+    if (S.blurb) page.appendChild(h('div', 'intro', md(S.blurb)));
+    if (S.fig) page.appendChild(figBox(S.fig));
+    var list = h('div', 'llist');
+    lessonsOf(sid).forEach(function (L) {
+      var a = h('a', 'lrow' + (mem.done[L.id] ? ' done' : ''), '<span class="num">' + esc(L.id) + '</span><span class="lt">' + inl(L.title) + '<small>' + esc(L.tut || '') + '</small></span><span class="tm">' + (L.time ? L.time + ' min' : '') + '</span><span class="tick">' + (mem.done[L.id] ? '&#10003;' : '') + '</span>');
+      a.href = '#/l/' + L.id; list.appendChild(a);
+    });
+    page.appendChild(list);
+  }
+
+  function viewHome() {
+    setTitle(''); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    if (SSD.home) SSD.home(page, { h: h, md: md, inl: inl, figBox: figBox, mem: mem, lessonsOf: lessonsOf, allLessons: allLessons });
+  }
+  function viewRules() {
+    setTitle('The rules'); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">The pattern</span><span>Every band diagram in this module</span>'));
+    page.appendChild(h('h1', '', 'The ' + SSD.rules.length + ' rules'));
+    if (SSD.rulesIntro) page.appendChild(h('div', 'intro', md(SSD.rulesIntro)));
+    SSD.rules.forEach(function (rule, k) {
+      var s = h('section', 'rule'); s.appendChild(h('div', 'kick', 'Rule ' + (k + 1))); s.appendChild(h('h2', '', inl(rule.title)));
+      s.appendChild(figBox(rule.fig)); s.appendChild(h('div', '', md(rule.body))); page.appendChild(s);
+    });
+    if (SSD.rulesAfter) SSD.rulesAfter(page, { h: h, md: md, figBox: figBox });
+  }
+  function viewFormula() {
+    setTitle('Formula sheet'); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    if (SSD.formula) SSD.formula(page, { h: h, md: md, inl: inl, tex: tex });
+  }
+  function viewDrill() {
+    setTitle('Drill'); main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">Drill</span><span>Mixed recall from every stage you pick</span>'));
+    page.appendChild(h('h1', '', 'Drill'));
+    page.appendChild(h('div', 'intro', md('Random cards from the stages you tick. This is the part that makes it stick.\n\nDo 10 minutes at the start of every study session, before anything new.')));
+    var opts = h('div', 'dopts'), pick = { st: {}, redo: false, types: { draw: true, say: true, check: true, tut: false } };
+    stageIds().forEach(function (s) {
+      pick.st[s] = lessonsOf(s).some(function (L) { return mem.done[L.id]; }) || s === '1';
+      var b = h('button', 'b' + (pick.st[s] ? ' on' : ''), 'Stage ' + s); b.onclick = function () { pick.st[s] = !pick.st[s]; b.classList.toggle('on', pick.st[s]); }; opts.appendChild(b);
+    });
+    [['draw', 'Draw'], ['say', 'Say'], ['check', 'Quick checks'], ['tut', 'Tutorial questions']].forEach(function (t) {
+      var b = h('button', 'b' + (pick.types[t[0]] ? ' on' : ''), t[1]); b.onclick = function () { pick.types[t[0]] = !pick.types[t[0]]; b.classList.toggle('on', pick.types[t[0]]); }; opts.appendChild(b);
+    });
+    var rb = h('button', 'b', 'Only my "redo later" cards'); rb.onclick = function () { pick.redo = !pick.redo; rb.classList.toggle('on', pick.redo); }; opts.appendChild(rb);
+    page.appendChild(opts);
+    var slot = h('div'), go = h('button', 'b pri', 'Give me a card'), info = h('p', 'srcl'); page.appendChild(go); page.appendChild(info); page.appendChild(slot);
+    var live, seen = {};
+    function deal() {
+      var pool = [];
+      allLessons().forEach(function (L) {
+        if (!pick.st[String(L.id).split('.')[0]]) return;
+        cardsOf(L).forEach(function (c, k) { var key = L.id + '#' + k; if (pick.types[c.t] && (!pick.redo || mem.marks[key] === 'redo')) pool.push({ c: c, L: L, key: key }); });
+      });
+      var fresh = pool.filter(function (p) { return !seen[p.key]; }); if (!fresh.length) { seen = {}; fresh = pool; }
+      slot.innerHTML = '';
+      if (!fresh.length) { info.textContent = 'No cards match. Tick more stages or card types.'; live = null; return; }
+      var p = fresh[Math.floor(Math.random() * fresh.length)]; seen[p.key] = 1;
+      info.innerHTML = 'From lesson <a href="#/l/' + p.L.id + '">' + esc(p.L.id) + ' ' + inl(p.L.title) + '</a>. ' + fresh.length + ' cards left in this round.';
+      live = renderCard(p.c, p.L, p.key); slot.appendChild(live.wrap); go.textContent = 'Next card';
+    }
+    go.onclick = deal;
+    cur = { next: function () { if (live && live.advance && live.advance()) return; deal(); }, back: function () { } };
+  }
+
+  /* ---------- nav ---------- */
+  function paintNav() {
+    var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
+    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    stageIds().forEach(function (s) {
+      var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s;
+      var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
+      html += '<details class="c' + s + '"' + (open ? ' open' : '') + '><summary><span>Stage ' + s + '</span> ' + esc(S.title) + '<em>' + dn + '/' + ls.length + '</em></summary><a class="ql ovw' + (hash === '#/s/' + s ? ' on' : '') + '" href="#/s/' + s + '">Overview</a>';
+      ls.forEach(function (L) {
+        html += '<a class="ql' + (hash.indexOf('#/l/' + L.id + '/') === 0 || hash === '#/l/' + L.id ? ' on' : '') + '" href="#/l/' + L.id + '"><span class="num">' + esc(L.id) + '</span>' + inl(L.title) + (mem.done[L.id] ? '<i>&#10003;</i>' : '') + '</a>';
+      });
+      html += '</details>';
+    });
+    navEl.innerHTML = html;
+  }
+  function route() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    var p = location.hash.replace(/^#\/?/, '').split('/');
+    document.querySelector('.app').classList.remove('navopen');
+    if (p[0] === 'l') viewLesson(p[1], p[2] != null ? +p[2] : null);
+    else if (p[0] === 's') viewStage(p[1]);
+    else if (p[0] === 'rules') viewRules();
+    else if (p[0] === 'formula') viewFormula();
+    else if (p[0] === 'drill') viewDrill();
+    else viewHome();
+    paintNav(); if (p[0] !== 'l') window.scrollTo(0, 0);
+  }
+  function applyPrefs() {
+    var b = document.body; b.classList.toggle('sans', mem.prefs.font === 'sans'); b.classList.toggle('big', !!mem.prefs.big); b.classList.toggle('cream', !!mem.prefs.cream);
+  }
+  SSD.start = function () {
+    main = document.querySelector('main'); navEl = document.querySelector('nav');
+    applyPrefs();
+    document.getElementById('menu').onclick = function () { document.querySelector('.app').classList.toggle('navopen'); };
+    document.getElementById('aa').onclick = function () { document.getElementById('prefs').classList.toggle('hid'); };
+    [['pf-sans', 'font', 'sans'], ['pf-big', 'big', true], ['pf-cream', 'cream', true]].forEach(function (t) {
+      var b = document.getElementById(t[0]); b.classList.toggle('on', mem.prefs[t[1]] === t[2]);
+      b.onclick = function () { mem.prefs[t[1]] = mem.prefs[t[1]] === t[2] ? null : t[2]; b.classList.toggle('on', mem.prefs[t[1]] === t[2]); save(); applyPrefs(); };
+    });
+    var nb = document.getElementById('notesb'), np = document.getElementById('notes'), ta = np.querySelector('textarea');
+    ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
+    nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
+    document.addEventListener('keydown', function (e) {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!cur) return;
+      if (e.key === ' ' && e.target.tagName === 'BUTTON') e.target.blur();
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); cur.next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); cur.back(); }
+    });
+    window.addEventListener('hashchange', route);
+    route();
+  };
+  SSD.ruleChip = ruleChip;
+})();

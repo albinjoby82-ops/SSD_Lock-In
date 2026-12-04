@@ -3,289 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SSD Lock-In · EEEN20070</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<style>
-/* Same paper look as MATH Lock-In: white page, Computer Modern, hairline rules, square corners */
-:root{--ink:#111;--mute:#666;--rule:#111;--hair:#d6d6d6;--acc:#1f4fbf;--ok:#1b7f45;--tint:#f5f5f5;--c:#1f4fbf;--ct:#eef3fd}
-.c1{--c:#1f4fbf;--ct:#eef3fd}.c2{--c:#0f8a80;--ct:#e8f6f4}.c3{--c:#7b3fc4;--ct:#f4eefc}
-*{box-sizing:border-box;border-radius:0}
-html{background:#fff}
-body{margin:0;background:#fff;color:var(--ink);font:19px/1.6 KaTeX_Main,"Latin Modern Roman","Computer Modern Serif","CMU Serif",Georgia,serif;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-.sc{font-variant:small-caps;letter-spacing:.06em}
-.app{display:grid;grid-template-columns:310px 1fr;min-height:100vh}
-
-/* ---------- contents ---------- */
-nav{border-right:1px solid var(--rule);position:sticky;top:0;height:100vh;overflow:auto;padding:28px 22px 40px;font-size:16px;line-height:1.35}
-nav h1{font-size:23px;font-weight:700;margin:0;letter-spacing:.01em}
-nav .sub{color:var(--mute);margin:2px 0 18px}
-.toc-h{font-weight:700;font-size:15px;border-bottom:1px solid var(--rule);padding-bottom:3px;margin:0 0 8px}
-.part{font-weight:700;margin:18px 0 4px;color:var(--c);border-bottom:1px solid var(--c);padding-bottom:2px}
-.topic{margin:10px 0 2px;display:flex;gap:10px;color:var(--ink)}
-.num{min-width:1.7em;font-variant-numeric:tabular-nums;color:var(--c)}
-.qlink{display:block;width:100%;text-align:left;padding:2px 6px 2px 2.5em;font-size:15px}
-.qlink:hover{background:var(--ct)}
-.qlink.on,.qlink.on:hover{background:var(--c);color:#fff}
-
-/* ---------- page ---------- */
-main{padding:34px clamp(18px,5vw,72px) 90px}
-.page{max-width:760px;margin:0 auto}
-.head{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:1px solid var(--c);padding-bottom:4px;font-size:16px;color:var(--mute)}
-.head .sc{color:var(--c)}
-h2{font-size:30px;font-weight:700;margin:26px 0 4px;line-height:1.25}
-h2 .num{color:var(--c);margin-right:.6em}
-.src{color:var(--mute);font-size:16px;font-style:italic;margin-bottom:18px}
-h3.sec{font-size:22px;font-weight:700;margin:38px 0 6px;color:var(--c);border-bottom:1px solid var(--hair);padding-bottom:3px}
-p{margin:10px 0}
-ul{margin:8px 0;padding-left:1.3em}
-li{margin:4px 0}
-.dm{overflow-x:auto;overflow-y:hidden;margin:14px 0}
-.katex{font-size:1.08em}
-.katex-display{margin:1em 0;overflow-x:auto;overflow-y:hidden;padding:3px 0;font-size:1.12em}
-.key{border-left:3px solid var(--c);background:var(--ct);padding:6px 18px;margin:16px 0}
-.check{border:1px solid #7b3fc4;border-left-width:3px;background:#fff;padding:10px 16px;margin:18px 0}
-.check .h{font-weight:700;color:#7b3fc4}
-.check .b{display:block;margin-top:8px;border-color:#7b3fc4;color:#7b3fc4}
-.check .ca{border-top:1px solid var(--hair);margin-top:8px;padding-top:6px}
-table{border-collapse:collapse;margin:14px 0;font-size:17px;width:100%}
-th,td{border-bottom:1px solid var(--hair);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
-th{border-bottom:1px solid var(--rule)}
-.tw{overflow-x:auto}
-
-.qtext{font-size:20px;margin-top:8px}
-.qtext .lead{font-weight:700;color:var(--c)}
-.try{color:var(--mute);font-style:italic;margin-top:14px}
-.sol{margin-top:22px}
-.sol>.lab{font-style:italic;margin-bottom:4px;color:var(--c)}
-.step{display:grid;grid-template-columns:2.4em 1fr;margin-top:16px}
-.step .n{font-weight:700;color:var(--c)}
-.step h3{font-size:inherit;font-style:italic;font-weight:400;margin:0}
-.step>div{min-width:0}
-.ans{border:1.5px solid var(--ok);background:#effaf3;padding:10px 18px;margin-top:20px}
-.ans .l{font-weight:700;color:var(--ok)}
-
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.b{border:1px solid var(--rule);padding:6px 16px;font-size:16.5px;background:#fff}
-.b:hover{background:var(--tint)}
-.b.pri{background:var(--c);border-color:var(--c);color:#fff}
-.b.pri:hover{filter:brightness(.88);background:var(--c)}
-.qs{margin-top:36px;border-top:1px solid var(--c);padding-top:12px}
-.qs .b{margin:6px 8px 0 0}
-
-.pager{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--c);margin-top:40px;padding-top:10px;font-size:16px}
-.pager button{text-align:left;max-width:48%}
-.pager button.nx{text-align:right;margin-left:auto}
-.pager small{display:block;color:var(--mute)}
-.pager button span{color:var(--c)}
-.pager button:hover span{text-decoration:underline}
-.pager button:disabled{visibility:hidden}
-.keys{color:var(--mute);font-size:14.5px;margin-top:18px}
-
-/* figures: drawn, print-like. Blue dot = electron, red ring = hole. */
-.fig{margin:18px 0;text-align:center}
-.fig svg,.fig img{max-width:100%;height:auto}
-.fig img{border:1px solid var(--hair)}
-.fig figcaption{font-size:15.5px;color:var(--mute);font-style:italic;margin-top:4px}
-.fig text{font-family:KaTeX_Main,Georgia,serif;font-size:14px;fill:#111}
-.fig .k{stroke:#111;stroke-width:1.6;fill:none}
-.fig .kk{stroke:#111;stroke-width:2.4;fill:none}
-.fig .th{stroke:#111;stroke-width:1;fill:none}
-.fig .bl{stroke:#1f4fbf;stroke-width:2;fill:none}
-.fig .rd{stroke:#b3261e;stroke-width:2;fill:none}
-.fig .gd{stroke:#777;stroke-width:1.2;stroke-dasharray:5 4;fill:none}
-.fig .rdd{stroke:#b3261e;stroke-width:1.8;stroke-dasharray:6 4;fill:none}
-.fig .fb{fill:#1f4fbf;fill-opacity:.15;stroke:none}
-.fig .fr{fill:#b3261e;fill-opacity:.13;stroke:none}
-.fig .fg{fill:#000;fill-opacity:.06;stroke:none}
-.fig .el{fill:#1f4fbf;stroke:none}
-.fig .ho{fill:#fff;stroke:#b3261e;stroke-width:1.8}
-.fig .at{fill:#fff;stroke:#111;stroke-width:1.4}
-.fig .atd{fill:#111;stroke:#111}
-.fig .hk{fill:#111}.fig .hb{fill:#1f4fbf}.fig .hr{fill:#b3261e}
-.fig .tb{font-weight:700}.fig .tbl{fill:#1f4fbf}.fig .trd{fill:#b3261e}.fig .tm{fill:#666}.fig .tw{fill:#fff}
-.fig .sm{font-size:12px}
-
-/* ---------- split screen: notes or formula sheet beside the question ---------- */
-.bar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:8px;position:sticky;top:0;background:#fff;z-index:2;padding:8px 0}
-.bar #menu{margin-right:auto}
-.bar .b{font-size:15px;padding:4px 12px}
-aside{display:none;border-left:1px solid var(--rule);position:sticky;top:0;height:100vh;overflow:auto;padding:18px 30px 70px;min-width:0}
-.app.split{grid-template-columns:1fr 1fr}
-.app.split aside{display:block}
-.app.split main{padding:18px 30px 90px;min-width:0}
-.app.split nav{position:fixed;inset:0 auto 0 0;width:310px;z-index:5;background:#fff;transform:translateX(-102%);transition:transform .2s}
-.app.split nav.open{transform:none;box-shadow:0 0 0 100vw #0006}
-.app.split #menu{display:inline-block}
-.shead{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--c);padding-bottom:10px;margin-bottom:6px}
-.shead .b{font-size:15px;padding:4px 12px}
-.shead .x{margin-left:auto}
-aside h2{font-size:24px;margin-top:16px}
-aside h3.sec{margin-top:28px}
-
-#menu{display:none}
-@media (max-width:860px){
-  .app{display:block}
-  nav{position:fixed;inset:0 12% 0 0;z-index:5;background:#fff;transform:translateX(-102%);transition:transform .2s;height:auto}
-  nav.open{transform:none;box-shadow:0 0 0 100vw #0006}
-  #menu{display:inline-block}
-  .app.split{display:block}
-  .app.split aside{position:fixed;inset:0;z-index:6;background:#fff;height:auto;border:0;padding:14px 18px 60px}
-  .app.split nav{inset:0 12% 0 0;width:auto}
-  main{padding-top:18px}
-  h2{font-size:25px}
-  .head{font-size:14px}
-  .step{grid-template-columns:1.8em 1fr}
-}
-</style>
+<title>SSD Lock-In</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <div class="app">
-  <nav id="nav"></nav>
-  <main><div class="page">
+  <nav></nav>
+  <div class="col">
     <div class="bar">
-      <button class="b" id="menu">☰ Contents</button>
-      <button class="b" id="bnotes">Notes side by side</button>
-      <button class="b" id="bform">Formula sheet</button>
+      <button id="menu" class="b">&#9776; Contents</button>
+      <span class="grow"></span>
+      <a class="b" href="#/rules">The rules</a>
+      <a class="b" href="#/formula">Formula sheet</a>
+      <button id="aa" class="b" title="Text settings">Aa</button>
     </div>
-    <div id="view"></div>
-  </div></main>
-  <aside id="side"></aside>
+    <div id="prefs" class="hid">
+      <button id="pf-big" class="b">Bigger text</button>
+      <button id="pf-sans" class="b">Plain font</button>
+      <button id="pf-cream" class="b">Cream page</button>
+    </div>
+    <main></main>
+  </div>
 </div>
-<script src="data.js?v=558f1310"></script>
-<script>
-(function(){
-var D=window.DATA, list=[];
-// one flat list of pages: each topic = a notes page, then one page per tutorial question
-D.forEach(function(p,pi){p.topics.forEach(function(t){
-  list.push({p:p,t:t,pi:pi+1,kind:'notes',hash:'#/'+t.id});
-  t.qs.forEach(function(q,qi){list.push({p:p,t:t,pi:pi+1,kind:'q',q:q,qi:qi,hash:'#/'+t.id+'/'+(qi+1)})});
-})});
-var cur=0, shown=0, side=null, sideKey='', FORM=null;
-D.forEach(function(p,pi){p.topics.forEach(function(t){if(t.id==='formula')FORM={t:t,pi:pi+1}})});
-function setSide(m){side=(side===m?null:m);render()}
-function renderSide(){
-  var x=list[cur], app=document.querySelector('.app'), s=document.getElementById('side');
-  if(side==='notes'&&x.kind==='notes')side=null;           // already reading these notes full width
-  if(side==='formula'&&x.t.id==='formula')side=null;
-  app.classList.toggle('split',!!side);
-  document.getElementById('bnotes').style.display=x.kind==='q'?'':'none';
-  document.getElementById('bnotes').className='b'+(side==='notes'?' pri':'');
-  document.getElementById('bform').className='b'+(side==='formula'?' pri':'');
-  document.getElementById('bform').style.display=x.t.id==='formula'?'none':'';
-  if(!side){sideKey='';s.innerHTML='';return}
-  var t=side==='formula'?FORM.t:x.t, key=side+t.id;
-  if(key===sideKey)return;                                 // keep scroll position while revealing steps
-  sideKey=key;s.innerHTML='';s.className='c'+(side==='formula'?FORM.pi:x.pi);
-  var h=el('div','shead');
-  if(x.kind==='q'){var a=el('button','b'+(side==='notes'?' pri':''),'Notes');a.onclick=function(){if(side!=='notes')setSide('notes')};h.appendChild(a)}
-  var f=el('button','b'+(side==='formula'?' pri':''),'Formula sheet');f.onclick=function(){if(side!=='formula')setSide('formula')};h.appendChild(f);
-  var c=el('button','b x','✕ Close');c.onclick=function(){side=null;render()};h.appendChild(c);
-  s.appendChild(h);
-  s.appendChild(el('h2','',tnum(t)+t.title));
-  s.appendChild(el('div','notes',t.notes));
-  math(s);s.scrollTop=0;
-}
-function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
-function math(node){if(window.renderMathInElement)renderMathInElement(node,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
-function fromHash(){
-  var h=location.hash.replace('#/topic/','#/'), i;
-  for(i=0;i<list.length;i++)if(list[i].hash===h)return i;
-  return 0;
-}
-function go(i){i=Math.max(0,Math.min(list.length-1,i));if(location.hash===list[i].hash){cur=i;shown=0;render()}else location.hash=list[i].hash}
-function tnum(t){return t.n?'<span class="num">'+t.n+'</span>':''}
+<button id="notesb" class="b">Notes</button>
+<div id="notes" class="hid"><div class="nh">My notes (saved in this browser)</div><textarea placeholder="Type or dictate anything you want to remember."></textarea></div>
 
-function nav(){
-  var n=document.getElementById('nav');var keep=n.scrollTop;n.innerHTML='';
-  n.appendChild(el('h1','','SSD Lock-In'));
-  n.appendChild(el('div','sub sc','eeen20070 · solid state devices'));
-  n.appendChild(el('div','toc-h sc','contents'));
-  var lastP=null,lastT=null;
-  list.forEach(function(x,i){
-    var c='c'+x.pi;
-    if(x.p!==lastP){lastP=x.p;n.appendChild(el('div','part '+c,x.p.title))}
-    if(x.t!==lastT){lastT=x.t;n.appendChild(el('div','topic '+c,tnum(x.t)+'<span>'+x.t.title+'</span>'))}
-    var b=el('button','qlink '+c+(i===cur?' on':''),x.kind==='notes'?(x.t.qs.length?'Notes':'Open'):x.q.ref);
-    b.onclick=function(){go(i)};n.appendChild(b);
-  });
-  n.scrollTop=keep;
-  var on=n.querySelector('.qlink.on');
-  if(on){var r=on.getBoundingClientRect(),nr=n.getBoundingClientRect();if(r.top<nr.top+40||r.bottom>nr.bottom-20)n.scrollTop+=r.top-nr.top-nr.height/3}
-}
-
-function render(){
-  document.getElementById('nav').classList.remove('open');
-  nav();renderSide();
-  var x=list[cur], t=x.t, v=document.getElementById('view');v.innerHTML='';v.className='c'+x.pi;
-  v.appendChild(el('div','head','<span class="sc">'+x.p.title.toLowerCase()+'</span><span>'+(x.kind==='notes'?'Notes':x.q.ref)+'</span>'));
-  v.appendChild(el('h2','',tnum(t)+t.title));
-  if(t.src)v.appendChild(el('div','src',t.src));
-
-  if(x.kind==='notes'){
-    v.appendChild(el('div','notes',t.notes));
-    if(t.qs.length){
-      var qs=el('div','qs','<b>Now try the tutorial questions for this topic.</b><br>');
-      t.qs.forEach(function(q,qi){var b=el('button','b',q.ref);b.onclick=function(){go(cur+1+qi)};qs.appendChild(b)});
-      v.appendChild(qs);
-    }
-  }else{
-    var q=x.q, n=q.steps.length, all=shown>n;
-    v.appendChild(el('div','qtext','<span class="lead">'+q.ref+'.</span> '+q.q));
-    if(shown===0)v.appendChild(el('div','try','Try it on paper first, then reveal one step at a time.'));
-    if(shown>0){
-      var sol=el('div','sol','<div class="lab">Solution.</div>');
-      q.steps.slice(0,shown).forEach(function(s,i){sol.appendChild(el('div','step','<span class="n">'+(i+1)+'.</span><div><h3>'+s.t+'</h3>'+s.b+'</div>'))});
-      if(all)sol.appendChild(el('div','ans','<span class="l">Answer.</span> '+q.a));
-      v.appendChild(sol);
-    }
-    var row=el('div','row');
-    if(!all){
-      var b1=el('button','b pri',shown===0?'Show step 1':(shown<n?'Next step ('+(shown+1)+'/'+n+')':'Show answer'));
-      b1.onclick=function(){shown++;render()};row.appendChild(b1);
-      var b2=el('button','b','Full solution');b2.onclick=function(){shown=n+1;render()};row.appendChild(b2);
-    }else{
-      var h=el('button','b','Hide solution');h.onclick=function(){shown=0;render()};row.appendChild(h);
-    }
-    var bn=el('button','b'+(side==='notes'?' pri':''),side==='notes'?'Close notes':'Notes side by side');bn.onclick=function(){setSide('notes')};row.appendChild(bn);
-    v.appendChild(row);
-  }
-
-  var pg=el('div','pager');
-  function lbl(i){var y=list[i];return '<span>'+(y.t.n?y.t.n+' · ':'')+y.t.title+'</span><small>'+(y.kind==='notes'?'Notes':y.q.ref)+'</small>'}
-  var pv=el('button','pv',cur>0?'<small>← Previous</small>'+lbl(cur-1):'');pv.disabled=cur===0;pv.onclick=function(){go(cur-1)};pg.appendChild(pv);
-  var nx=el('button','nx',cur<list.length-1?'<small>Next →</small>'+lbl(cur+1):'');nx.disabled=cur===list.length-1;nx.onclick=function(){go(cur+1)};pg.appendChild(nx);
-  v.appendChild(pg);
-  if(x.kind==='q')v.appendChild(el('div','keys','Space: next step · A: full solution · N: notes side by side · F: formula sheet · ← / →: previous / next page'));
-  math(v);
-  if(x.kind==='q'&&shown>0){var last=v.querySelector('.ans')||v.querySelectorAll('.step')[shown-1];if(last&&last.scrollIntoView)last.scrollIntoView({block:'nearest',behavior:'smooth'})}
-}
-// check questions inside notes and steps
-document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('.check>.b');if(!b)return;
-  b.nextElementSibling.hidden=false;b.hidden=true;
-});
-document.getElementById('bnotes').onclick=function(){setSide('notes')};
-document.getElementById('bform').onclick=function(){setSide('formula')};
-document.getElementById('menu').onclick=function(){document.getElementById('nav').classList.toggle('open')};
-document.addEventListener('keydown',function(e){
-  if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
-  var x=list[cur];
-  if(e.key==='f'||e.key==='F'){setSide('formula');return}
-  if((e.key==='n'||e.key==='N')&&x.kind==='q'){setSide('notes');return}
-  if(e.key==='ArrowRight')go(cur+1);
-  else if(e.key==='ArrowLeft')go(cur-1);
-  else if(x.kind==='q'){
-    var n=x.q.steps.length;
-    if(e.key===' '){e.preventDefault();if(shown<=n){shown++;render()}}
-    else if(e.key==='a'||e.key==='A'){shown=n+1;render()}
-  }
-});
-window.addEventListener('hashchange',function(){cur=fromHash();shown=0;render();window.scrollTo(0,0)});
-window.addEventListener('load',function(){cur=fromHash();render()});
-})();
-</script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/app.js"></script>
+<script src="content/stages.js"></script>
+<script src="content/rules.js"></script>
+<script src="content/formula.js"></script>
+<script src="content/home.js"></script>
+<!-- stage content: figures (d*) then lessons (s*) -->
+<script src="content/d1a.js"></script><script src="content/s1a.js"></script>
+<script src="content/d1b.js"></script><script src="content/s1b.js"></script>
+<script src="content/d2a.js"></script><script src="content/s2a.js"></script>
+<script src="content/d2b.js"></script><script src="content/s2b.js"></script>
+<script src="content/d3a.js"></script><script src="content/s3a.js"></script>
+<script src="content/d3b.js"></script><script src="content/s3b.js"></script>
+<script src="content/d4a.js"></script><script src="content/s4a.js"></script>
+<script src="content/d4b.js"></script><script src="content/s4b.js"></script>
+<script>SSD.start();</script>
 </body>
 </html>
