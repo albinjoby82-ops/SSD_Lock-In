@@ -16,11 +16,17 @@
     try { return katex.renderToString(t, { displayMode: !!display, throwOnError: false }); } catch (e) { return esc(t); }
   }
   function inl(s) {
-    return String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(function (p) {
-      if (/^\$\$/.test(p)) return '<span class="dm">' + tex(p.slice(2, -2), true) + '</span>';
-      if (/^\$/.test(p)) return tex(p.slice(1, -1), false);
-      return esc(p).replace(/"([^"]*)"/g, '\u201c$1\u201d').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
+    // maths is rendered first and swapped in after markdown, so **bold** can wrap $maths$ and KaTeX output is never touched
+    var M = [];
+    var t = String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(function (p) {
+      if (/^\$\$/.test(p)) { M.push('<span class="dm">' + tex(p.slice(2, -2), true) + '</span>'); return '\u0000' + (M.length - 1) + '\u0001'; }
+      if (/^\$/.test(p)) { M.push(tex(p.slice(1, -1), false)); return '\u0000' + (M.length - 1) + '\u0001'; }
+      return p;
     }).join('');
+    return fmtText(t).replace(/\u0000(\d+)\u0001/g, function (m, i) { return M[+i]; });
+  }
+  function fmtText(p) {
+      return esc(p).replace(/"([^"]*)"/g, '\u201c$1\u201d').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark>$1</mark>');
   }
   function md(s) {
     if (s == null) return '';
@@ -28,7 +34,7 @@
       b = b.trim();
       if (/^\$\$[\s\S]*\$\$$/.test(b)) return '<div class="dm">' + tex(b.slice(2, -2), true) + '</div>';
       if (/^- /.test(b)) return '<ul>' + b.split(/\n/).map(function (l) { return '<li>' + inl(l.replace(/^- /, '')) + '</li>'; }).join('') + '</ul>';
-      return '<p>' + inl(b).replace(/\n/g, '<br>') + '</p>';
+      return '<p>' + b.split(/\n/).map(inl).join('<br>') + '</p>';
     }).join('');
   }
   SSD.md = md; SSD.inl = inl;
@@ -309,6 +315,7 @@
     page.appendChild(h('h1', '', inl(S.title)));
     if (S.blurb) page.appendChild(h('div', 'intro', md(S.blurb)));
     if (S.fig) page.appendChild(figBox(S.fig));
+    if (!lessonsOf(sid).length) page.appendChild(h('div', 'key', md('**Being built right now.** This stage arrives later today. Start with Stages 1 and 2: they are what this stage is made from.')));
     var list = h('div', 'llist');
     lessonsOf(sid).forEach(function (L) {
       var a = h('a', 'lrow' + (mem.done[L.id] ? ' done' : ''), '<span class="num">' + esc(L.id) + '</span><span class="lt">' + inl(L.title) + '<small>' + esc(L.tut || '') + '</small></span><span class="tm">' + (L.time ? L.time + ' min' : '') + '</span><span class="tick">' + (mem.done[L.id] ? '&#10003;' : '') + '</span>');

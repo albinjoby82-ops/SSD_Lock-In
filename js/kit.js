@@ -313,7 +313,7 @@
     var P = { o: o, items: [] }, x = o.x, y = o.y, w = o.w, h = o.h, xr = o.xr, yr = o.yr;
     P.X = function (v) { return x + (v - xr[0]) / (xr[1] - xr[0]) * w; };
     P.Y = function (v) { return y + h - (v - yr[0]) / (yr[1] - yr[0]) * h; };
-    P.add = function (s) { P.items.push(s); return P; };
+    P.add = function () { for (var a = 0; a < arguments.length; a++) P.items.push(arguments[a]); return P; };
     P.curve = function (fn, a, b, cls, n) {
       var d = '', i, v, yy; n = n || 120;
       for (i = 0; i <= n; i++) { v = a + (b - a) * i / n; yy = clamp(P.Y(fn(v)), y - 4, y + h + 4); d += (i ? 'L' : 'M') + r(P.X(v)) + ' ' + r(yy); }

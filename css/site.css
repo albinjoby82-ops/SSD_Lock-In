@@ -74,7 +74,7 @@ p{margin:10px 0}ul,ol{margin:8px 0;padding-left:1.3em}li{margin:5px 0}
 
 /* figures */
 .figbox{margin:14px 0;text-align:center}
-.figbox svg{max-width:100%;height:auto}
+.figbox svg.fig{max-width:100%;height:auto}
 .pair{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:flex-start}.pair svg{flex:1 1 280px;min-width:0;max-width:440px}
 .figbox figcaption{font-size:16px;color:var(--mute);font-style:italic;margin-top:2px}
 svg.fig text{font-family:KaTeX_Main,Georgia,serif;font-size:15px;fill:#141414}
@@ -129,7 +129,7 @@ svg.fig [data-s].new{animation:pop 1.1s ease-out 1}
 .widget{border:1px solid var(--hair);padding:12px 14px;margin:14px 0}
 .widget.locked .wctl{opacity:.35;pointer-events:none}
 .lockmsg{color:var(--mute);font-style:italic;font-size:16px}
-.wfig{text-align:center}.wfig svg{max-width:100%;height:auto}
+.wfig{text-align:center}.wfig svg.fig{max-width:100%;height:auto}
 .wctl{border-top:1px solid var(--hair);margin-top:8px;padding-top:10px}
 .wrow{display:flex;align-items:center;gap:12px;margin:8px 0;flex-wrap:wrap}
 .wlab{min-width:9.5em;font-weight:700;font-size:17px}

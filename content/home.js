@@ -32,7 +32,7 @@
     var grid = h('div', 'stagegrid');
     Object.keys(SSD.stages).sort().forEach(function (s) {
       var S = SSD.stages[s], ls = api.lessonsOf(s), dn = ls.filter(function (L) { return api.mem.done[L.id]; }).length;
-      var a = h('a', 'scard c' + s, '<span class="sc">Stage ' + s + '</span><b>' + api.inl(S.title) + '</b><small>' + api.inl(S.one || '') + '</small><small>' + ls.length + ' lessons · ' + (S.hours || '') + ' · ' + dn + ' done</small><div class="meter"><i style="width:' + (ls.length ? Math.round(100 * dn / ls.length) : 0) + '%"></i></div>');
+      var a = h('a', 'scard c' + s, '<span class="sc">Stage ' + s + '</span><b>' + api.inl(S.title) + '</b><small>' + api.inl(S.one || '') + '</small><small>' + (ls.length ? ls.length + ' lessons' : 'being built, later today') + ' · ' + (S.hours || '') + ' · ' + dn + ' done</small><div class="meter"><i style="width:' + (ls.length ? Math.round(100 * dn / ls.length) : 0) + '%"></i></div>');
       a.href = '#/s/' + s; grid.appendChild(a);
     });
     page.appendChild(grid);
