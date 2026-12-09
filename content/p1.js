@@ -219,7 +219,7 @@ So **B** has the higher potential energy.` }
         ] },
 
       /* ------------------------------------------------------------ 1.3 */
-      { id: 'grad', name: 'Diffusion, and the field inside uneven doping',
+      { id: 'grad', nav: 'Diffusion and built-in field', name: 'Diffusion, and the field inside uneven doping',
         spot: 'A **doping that changes with $x$** and no battery. Or a question about the **sign or direction** of a diffusion current.',
         steps: ['Carriers diffuse from high concentration to low.', 'No bias means **no net current**. So a field must push them back: drift cancels diffusion.', 'Set $J_n = 0$ in the sheet equation and use Einstein ($D/\\mu = kT/e$): $E = -\\dfrac{kT}{e}\\,\\dfrac{1}{n}\\,\\dfrac{dn}{dx}$.', 'Band diagram: $E_F$ **flat** (no bias). The bands sit closer to $E_F$ where the doping is higher.', 'The field always points **uphill** on the band diagram.'],
         items: [
@@ -341,7 +341,7 @@ Mobility is inversely proportional to the carrier's effective mass.` },
         ] },
 
       /* ------------------------------------------------------------ 1.5 */
-      { id: 'tilt', name: 'Bands with a voltage across them: tilt, field, flow',
+      { id: 'tilt', nav: 'Tilted bands', name: 'Bands with a voltage across them: tilt, field, flow',
         spot: 'A **battery** across one piece of silicon, or a band diagram whose lines **slope**.',
         steps: ['Potential energy $= -e \\times$ potential. 1 V across the bar shifts the bands by 1 eV. The **+ end is the low end**.', 'All lines tilt together and stay parallel: $E_C$, $E_V$, $E_i$ and $E_F$.', 'Field size: $E = \\Delta V / \\text{length}$. It points from + to −, which is **uphill** on the diagram.', 'Electrons roll **downhill**. Holes float **uphill**. Only the majority carrier matters for the current.'],
         items: [

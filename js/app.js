@@ -415,31 +415,47 @@
     w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.appendChild(rr);
     return w;
   }
-  function viewProblems(id) {
-    cur = null; main.innerHTML = ''; var page = h('div', 'page'); main.appendChild(page);
-    var S = SSD.psets[id];
-    if (S) {                                           // one stage: types, most common first
+  function stars(n) { return n >= 4 ? '&#9733;&#9733;&#9733;' : n === 3 ? '&#9733;&#9733;' : n === 2 ? '&#9733;' : 'rare'; }
+  function shortName(t) { if (t.nav) return t.nav; var m = t.name.match(/^(.*?\?)\s|^(.*?):\s/); return m ? (m[1] || m[2]) : t.name; }
+  function typeList() { var a = []; psetIds().forEach(function (k) { SSD.psets[k].types.forEach(function (t, i) { a.push({ k: k, t: t, n: k + '.' + (i + 1) }); }); }); return a; }
+  var bootT = Date.now();
+  function pJump(sel) { if (!sel) return; var go = function () { var el = document.querySelector(sel); if (el) el.scrollIntoView(); }; setTimeout(go, 0); if (Date.now() - bootT < 1500) setTimeout(go, 450); }
+  // routes:  #/p  ·  #/p/<stage>  ·  #/p/<stage>/<type>  ·  #/p/<stage>/<type>/<question>  ·  #/p/<year>  ·  #/p/<year>/q2
+  function viewProblems(id, sub, qid) {
+    var S = SSD.psets[id], isYear = YEARS.indexOf(id) >= 0, key = id + '/' + (S ? sub : ''), old = main.querySelector('.page[data-p]');
+    var target = S ? (qid ? '#q-' + qid : '') : (sub ? '#pq-' + sub.replace(/\D/g, '') : '');
+    if (old && old.getAttribute('data-p') === key && ((S && sub) || isYear)) { pJump(target); return; }   // same page: keep the opened steps, only scroll
+    cur = null; main.innerHTML = ''; var page = h('div', 'page'); page.setAttribute('data-p', key); main.appendChild(page);
+    if (S && sub) {                                    // one question type: worked first, then your turn
+      var ti = -1; S.types.forEach(function (x, i) { if (x.id === sub) ti = i; });
+      if (ti < 0) { location.hash = '#/p/' + id; return; }
+      var t = S.types[ti], ys = yearsOf(t), num = id + '.' + (ti + 1), cnt = h('span', '', '');
+      setTitle(num + ' ' + shortName(t).replace(/\$/g, '')); main.className = 'c' + id;
+      var upd = function () { cnt.textContent = pDone(t.items) + ' of ' + t.items.length + ' done'; paintNav(); };
+      var hd = h('div', 'head', '<span class="sc"><a href="#/p/' + id + '">Exam problems · Stage ' + esc(id) + '</a></span>'); hd.appendChild(cnt); page.appendChild(hd);
+      page.appendChild(h('h1', '', '<span class="num">' + num + '</span> ' + inl(t.name)));
+      page.appendChild(h('p', 'pfreq', '<b>' + stars(ys.length) + '</b> In ' + ys.length + ' of 5 past papers (' + ys.join(', ') + ')'));
+      page.appendChild(h('div', 'key', '<b>Spot it.</b> ' + inl(t.spot)));
+      var d = h('details', 'ppat', '<summary>The pattern: the steps that never change</summary>'); d.open = true; d.appendChild(h('ol', '', t.steps.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join(''))); page.appendChild(d);
+      t.items.forEach(function (it, i) { page.appendChild(pCard(it, t.items.length > 1 && i === 0 ? 'Worked' : 'Your turn', upd)); });
+      var all = typeList(), at = -1; all.forEach(function (x, i) { if (x.k === id && x.t.id === sub) at = i; });
+      var pv = all[at - 1], nx = all[at + 1], foot = h('p', 'pfoot');
+      if (pv) { var a1 = h('a', 'b', '&larr; ' + pv.n + ' ' + inl(shortName(pv.t))); a1.href = '#/p/' + pv.k + '/' + pv.t.id; foot.appendChild(a1); }
+      var a2 = h('a', 'b pri', nx ? 'Next: ' + nx.n + ' ' + inl(shortName(nx.t)) + ' &rarr;' : 'Sit a full past paper &rarr;'); a2.href = nx ? '#/p/' + nx.k + '/' + nx.t.id : '#/p/2018'; foot.appendChild(a2); page.appendChild(foot);
+      upd(); pJump(target); return;
+    }
+    if (S) {                                           // one stage: its question types, most common first
       setTitle('Exam problems · Stage ' + id); main.className = 'c' + id;
-      var items = pItems(S), cnt = h('span', '', '');
-      var upd = function () { cnt.textContent = pDone(items) + ' of ' + items.length + ' done'; paintNav(); };
-      var hd = h('div', 'head', '<span class="sc">Exam problems · Stage ' + esc(id) + '</span>'); hd.appendChild(cnt); page.appendChild(hd);
+      var items = pItems(S);
+      page.appendChild(h('div', 'head', '<span class="sc"><a href="#/p">Exam problems</a> · Stage ' + esc(id) + '</span><span>' + pDone(items) + ' of ' + items.length + ' done</span>'));
       page.appendChild(h('h1', '', inl(S.title)));
       page.appendChild(h('div', 'intro', md(S.intro)));
+      page.appendChild(h('h3', '', S.types.length + ' question types. Pick one.'));
       var toc = h('div', 'llist');
-      S.types.forEach(function (t, k) { var ys = yearsOf(t); var a = h('a', 'lrow', '<span class="num">' + id + '.' + (k + 1) + '</span><span class="lt">' + inl(t.name) + '<small>' + t.items.length + ' questions</small></span><span class="tm">in ' + ys.length + ' of 5 papers</span><span></span>'); a.href = '#/p/' + id; a.onclick = function (e) { e.preventDefault(); var el = document.getElementById('t-' + t.id); if (el) el.scrollIntoView(); }; toc.appendChild(a); });
+      S.types.forEach(function (t, k) { var ys = yearsOf(t), n = t.items.length, dn = pDone(t.items); var a = h('a', 'lrow', '<span class="num">' + id + '.' + (k + 1) + '</span><span class="lt">' + inl(t.name) + '<small>' + (n > 1 ? '1 worked + ' + (n - 1) + ' your turn' : '1 question') + ' · ' + dn + ' of ' + n + ' done</small></span><span class="tm"><b class="pst3">' + stars(ys.length) + '</b> ' + ys.length + ' of 5 papers</span><span class="tick">' + (dn === n ? '&#10003;' : '') + '</span>'); a.href = '#/p/' + id + '/' + t.id; toc.appendChild(a); });
       page.appendChild(toc);
-      S.types.forEach(function (t, k) {
-        var ys = yearsOf(t), sec = h('section', 'ptype'); sec.id = 't-' + t.id;
-        sec.appendChild(h('h2', '', '<span class="num">' + id + '.' + (k + 1) + '</span> ' + inl(t.name)));
-        sec.appendChild(h('p', 'pfreq', '<b>' + (ys.length >= 4 ? '&#9733;&#9733;&#9733;' : ys.length === 3 ? '&#9733;&#9733;' : '&#9733;') + '</b> In ' + ys.length + ' of 5 past papers (' + ys.join(', ') + ')'));
-        sec.appendChild(h('div', 'key', '<b>Spot it.</b> ' + inl(t.spot)));
-        var d = h('details', 'ppat', '<summary>The pattern: the steps that never change</summary>'); d.appendChild(h('ol', '', t.steps.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join(''))); sec.appendChild(d);
-        t.items.forEach(function (it, i) { sec.appendChild(pCard(it, i === 0 ? 'Worked' : 'Your turn', upd)); });
-        page.appendChild(sec);
-      });
-      var nx = SSD.psets[String(+id + 1)], foot = h('p', '');
-      var a2 = h('a', 'b pri', nx ? 'Next: exam problems for Stage ' + (+id + 1) : 'Sit a full past paper'); a2.href = nx ? '#/p/' + (+id + 1) : '#/p/2018'; foot.appendChild(a2); page.appendChild(foot);
-      upd(); return;
+      var f = h('p', 'pfoot'), a0 = h('a', 'b pri', 'Start with ' + id + '.1 &rarr;'); a0.href = '#/p/' + id + '/' + S.types[0].id; f.appendChild(a0); page.appendChild(f);
+      return;
     }
     if (YEARS.indexOf(id) >= 0) {                      // one whole paper, in paper order
       setTitle(id + ' paper'); main.className = 'c1';
@@ -449,10 +465,10 @@
       page.appendChild(h('div', 'intro', md('**Sit it on paper first.** Two hours, formula sheet open, no notes. Q1 is 40% of the marks. Q2 and Q3 are 30% each.\n\nThen mark it here. Every part below is the same card as in the stage sets, so your ticks carry over.')));
       ['1', '2', '3'].forEach(function (qn) {
         var part = mine.filter(function (x) { return x.ref.indexOf(id + ' Q' + qn) === 0; }); if (!part.length) return;
-        page.appendChild(h('h2', 'pq', 'Question ' + qn + ' <small>' + (qn === '1' ? '40%' : '30%') + '</small>'));
-        part.forEach(function (x) { page.appendChild(pCard(x.it, '', null)); });
+        var hq = h('h2', 'pq', 'Question ' + qn + ' <small>' + (qn === '1' ? '40%' : '30%') + '</small>'); hq.id = 'pq-' + qn; page.appendChild(hq);
+        part.forEach(function (x) { page.appendChild(pCard(x.it, '', paintNav)); });
       });
-      return;
+      pJump(target); return;
     }
     setTitle('Exam problems'); main.className = 'c1';   // index
     page.appendChild(h('div', 'head', '<span class="sc">Exam problems</span><span>5 past papers, sorted by what they ask</span>'));
@@ -475,9 +491,24 @@
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
     html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
     if (psetIds().length) {
-      html += '<details class="c1 pnav"' + (hash.indexOf('#/p') === 0 ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a>';
-      psetIds().forEach(function (k) { var its = pItems(SSD.psets[k]); html += '<a class="ql' + (hash === '#/p/' + k ? ' on' : '') + '" href="#/p/' + k + '"><span class="num">' + k + '</span>Stage ' + k + ' problems <i>' + pDone(its) + '/' + its.length + '</i></a>'; });
-      YEARS.forEach(function (y) { html += '<a class="ql' + (hash === '#/p/' + y ? ' on' : '') + '" href="#/p/' + y + '"><span class="num">&#9635;</span>' + y + ' paper</a>'; });
+      var hp = hash.replace(/^#\/?/, '').split('/');     // ['p', stage or year, type, question]
+      html += '<details class="c1 pnav"' + (hp[0] === 'p' ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a><div class="pleg"><b class="st">&#9733;&#9733;&#9733;</b> in 4 or 5 papers &nbsp;<b class="st">&#9733;&#9733;</b> 3 &nbsp;<b class="st">&#9733;</b> 2</div>';
+      psetIds().forEach(function (k) {
+        var P = SSD.psets[k], its = pItems(P), here = hp[0] === 'p' && hp[1] === k;
+        html += '<div class="pstg c' + k + '"><a class="ql pst' + (here && !hp[2] ? ' on' : '') + '" href="#/p/' + k + '"><span class="num">' + k + '</span><span class="nm">' + inl(P.title.replace(' problems', '')) + '</span><i>' + pDone(its) + '/' + its.length + '</i></a>';
+        P.types.forEach(function (t, j) {
+          var act = here && hp[2] === t.id, n = t.items.length;
+          html += '<a class="ql pty' + (act && !hp[3] ? ' on' : act ? ' cur' : '') + '" href="#/p/' + k + '/' + t.id + '"><span class="num">' + k + '.' + (j + 1) + '</span><span class="nm">' + inl(shortName(t)) + ' <b class="st">' + stars(yearsOf(t).length) + '</b></span><i>' + pDone(t.items) + '/' + n + '</i></a>';
+          if (act) t.items.forEach(function (it, i) { var m = mem.marks['p:' + it.id]; html += '<a class="ql pqq' + (hp[3] === it.id ? ' on' : '') + '" href="#/p/' + k + '/' + t.id + '/' + it.id + '"><span class="num">' + (m === 'ok' ? '&#10003;' : m === 'redo' ? '&#8635;' : '&#9675;') + '</span><span class="nm">' + (n > 1 && i === 0 ? 'Worked' : 'Your turn') + ' · ' + esc(it.refs[0]) + '</span></a>'; });
+        });
+        html += '</div>';
+      });
+      html += '<div class="plab">Whole papers, timed</div>';
+      YEARS.forEach(function (y) {
+        var on = hp[0] === 'p' && hp[1] === y;
+        html += '<a class="ql' + (on && !hp[2] ? ' on' : on ? ' cur' : '') + '" href="#/p/' + y + '"><span class="num">&#9635;</span>' + y + ' paper</a>';
+        if (on) ['1', '2', '3'].forEach(function (q) { html += '<a class="ql pqq' + (hp[2] === 'q' + q ? ' on' : '') + '" href="#/p/' + y + '/q' + q + '"><span class="num"></span><span class="nm">Question ' + q + ' · ' + (q === '1' ? '40%' : '30%') + '</span></a>'; });
+      });
       html += '</details>';
     }
     stageIds().forEach(function (s) {
@@ -490,6 +521,8 @@
       html += '</details>';
     });
     navEl.innerHTML = html;
+    var onEl = navEl.querySelector('.pnav .ql.on');
+    if (onEl) { var r = onEl.getBoundingClientRect(), nr = navEl.getBoundingClientRect(); if (r.top < nr.top + 6 || r.bottom > nr.bottom - 6) navEl.scrollTop += r.top - nr.top - nr.height / 3; }
   }
   function route() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
@@ -500,7 +533,7 @@
     else if (p[0] === 'formula') viewFormula();
     else if (p[0] === 'drill') viewDrill();
     else if (p[0] === 'tut') viewTut();
-    else if (p[0] === 'p') viewProblems(p[1] || '');
+    else if (p[0] === 'p') viewProblems(p[1] || '', p[2] || '', p[3] || '');
     else viewHome();
     paintNav(); if (p[0] !== 'l') window.scrollTo(0, 0);
   }

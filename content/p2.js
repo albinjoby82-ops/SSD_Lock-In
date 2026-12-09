@@ -20,7 +20,7 @@
     intro: 'Do these after the Stage 2 lessons. The diode turns up in **Q1 of every paper**, and it is the engine inside every BJT question in Stage 4.\n\nKnow by heart: minority carriers at the edge of the depletion region are the bulk value times $e^{V/V_T}$, and **every diode current is the slope of a minority carrier line**.',
     types: [
       /* ------------------------------------------------------------ 2.1 */
-      { id: 'inj', name: 'Minority carriers and the diode current',
+      { id: 'inj', nav: 'Diode current', name: 'Minority carriers and the diode current',
         spot: 'A plot or sketch of **minority carrier concentration** against $x$, or a **current density** with diffusion constants and lengths.',
         steps: ['Bulk minority values: $p_{n0} = n_i^2/N_D$ in the n-side, $n_{p0} = n_i^2/N_A$ in the p-side.', 'At the edge of the depletion region: multiply by $e^{V/V_T}$. Forward bias lifts it, reverse bias drops it to about zero.', 'Short region: a straight line from the edge value down to the bulk value at the contact.', 'Current = slope: $J = e\\,D\\,\\dfrac{\\text{excess at the edge}}{\\text{neutral width}}$, one term for each side. Add them.', 'One side much more heavily doped ($p^+n$): the carriers injected **into the light side** carry almost all the current.'],
         items: [

@@ -245,9 +245,9 @@ Shade both depletion regions. Label $V_{EB}$ across the first and $V_{BC}$ acros
         ] },
 
       /* ------------------------------------------------------------ 4.3 */
-      { id: 'gain', name: 'The three currents and the gain',
+      { id: 'gain', nav: 'Currents and gain', name: 'The three currents and the gain',
         spot: '"Give the expressions for $I_E$, $I_B$, $I_C$", "calculate the currents", "current gain $\\beta$", or "what happens to $I_C$ if ... changes".',
-        steps: ['Every current is the **slope** of a minority carrier line: $I = e\\,A\\,D \\times \\dfrac{\\text{edge value} - \\text{value at the other end}}{\\text{neutral width}}$.', '**$I_C$** = the slope in the **base**. Carriers that cross from emitter to collector.', '**$I_B$** = the slope in the **emitter**. Carriers injected back from base into emitter.', '$I_E = I_C + I_B$ and $\\beta = I_C / I_B$.', 'Forward active: ignore the B-C leakage, unless the question tells you not to.'],
+        steps: ['Every current is the **slope** of a minority carrier line: $I = e\\,A\\,D \\times \\text{slope}$. Slope = (edge value − value at the other end) ÷ neutral width.', '**$I_C$** = the slope in the **base**. Carriers that cross from emitter to collector.', '**$I_B$** = the slope in the **emitter**. Carriers injected back from base into emitter.', '$I_E = I_C + I_B$ and $\\beta = I_C / I_B$.', 'Forward active: ignore the B-C leakage, unless the question tells you not to.'],
         items: [
           { id: '17-2bc', refs: ['2017 Q2(b)', '2017 Q2(c)'], marks: '6 + 3', lesson: '4.5', fig: 'p4_2017q',
             q: R`A **pnp** BJT with short layers is biased in region (II) of its output characteristic.
@@ -383,7 +383,7 @@ $N_A$: base doping. $W_B$: base width. $N_D$: emitter doping. $X_E$: emitter wid
         ] },
 
       /* ------------------------------------------------------------ 4.4 */
-      { id: 'ss', name: 'Small-signal model and base width modulation',
+      { id: 'ss', nav: 'Small-signal model', name: 'Small-signal model and base width modulation',
         spot: 'An **equivalent circuit** (a resistor at the input, a current source and a resistor at the output), or the words **transconductance**, **output conductance**, **base width modulation**.',
         steps: ['Small signal: the AC voltage is much smaller than $V_T$ (26 mV), so the exponential looks like a straight line.', 'Every component is a **slope** of a DC curve at the bias point. Write it as a derivative, then work it out.', 'Transconductance: $g_m = \\dfrac{\\partial I_C}{\\partial V_{BE}} = \\dfrac{I_C}{V_T}$. The current source is $g_m\\,v_{be}$.', 'Input resistance: $r_\\pi = \\dfrac{\\partial V_{BE}}{\\partial I_B} = \\dfrac{V_T}{I_B} = \\dfrac{\\beta}{g_m}$.', 'Output resistance: $r_o = \\dfrac{\\partial V_{CE}}{\\partial I_C}$, and $g_o = 1/r_o$. It comes from **base width modulation**: more $|V_{CE}|$, wider B-C depletion region, shorter neutral base, steeper line, more $I_C$.'],
         items: [

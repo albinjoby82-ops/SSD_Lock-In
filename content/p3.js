@@ -167,7 +167,7 @@ At high frequency it stays at the minimum for all $V_{GS}$ below $V_{th}$, inclu
         ] },
 
       /* ------------------------------------------------------------ 3.3 */
-      { id: 'ids', name: 'Drain current, channel charge and transconductance',
+      { id: 'ids', nav: 'Drain current and $g_m$', name: 'Drain current, channel charge and transconductance',
         spot: 'The **MOSFET current formula** from the sheet is needed: "derive", "transconductance", "inversion charge", "output characteristic", "current at saturation".',
         steps: ['Channel charge per area: $Q(x) = -C_{ox}\\,(V_{GS} - V_{th} - V(x))$. It is $Q = CV$ for the oxide capacitor.', 'Sheet formula (triode): $I_{DS} = \\dfrac{\\mu C_{ox}W}{L}\\left[(V_{GS} - V_{th})V_{DS} - \\dfrac{V_{DS}^2}{2}\\right]$.', 'Saturation starts at $V_{DS} = V_{GS} - V_{th}$. Put that in: $I_{DS} = \\dfrac{\\mu C_{ox}W}{2L}(V_{GS} - V_{th})^2$.', 'Transconductance: $g_m = \\partial I_{DS}/\\partial V_{GS}$. Differentiate the right version of the formula.', 'In the channel the carriers **drift**. Over the barrier from source into channel they **diffuse**.'],
         items: [

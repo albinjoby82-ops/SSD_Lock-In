@@ -240,3 +240,17 @@ table.fs td:last-child{color:var(--mute);font-size:17px}
 .ptrap p{margin:4px 0}
 h2.pq{margin-top:44px;border-bottom:2px solid var(--ink)}h2.pq small{font-weight:400;color:var(--mute);font-size:.6em;margin-left:8px}
 nav .pnav i{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
+nav .pnav .nm{flex:1;min-width:0}
+nav .pnav .pstg{margin-top:10px;border-top:1px solid var(--hair);padding-top:4px}
+nav .pnav .pst{font-weight:700;color:var(--c)}nav .pnav .pst.on{color:#fff}
+nav .pnav .pty{padding-left:14px;font-size:15px}nav .pnav .pty.cur{font-weight:700;background:var(--ct)}
+nav .pnav .st{color:#b45309;font-weight:400;font-size:11.5px;letter-spacing:1px;white-space:nowrap}nav .pnav .on .st{color:#fff}
+nav .pnav .pqq{padding-left:34px;font-size:14px;color:var(--mute)}nav .pnav .pqq.on{color:#fff}nav .pnav .pqq .num{min-width:1.2em}
+nav .pnav .ql.cur{font-weight:700}
+nav .pnav .pleg{font-size:12.5px;color:var(--mute);padding:2px 8px 0}
+nav .pnav .plab{font-variant:small-caps;letter-spacing:.05em;color:var(--mute);margin:12px 0 2px 8px;font-size:14px;border-top:1px solid var(--hair);padding-top:6px}
+h1 .num{color:var(--c);margin-right:8px}
+.head .sc a{color:inherit;text-decoration:none}.head .sc a:hover{text-decoration:underline}
+.pfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:40px}
+.pst3{color:#b45309;letter-spacing:1px;margin-right:4px;font-weight:400}
+.pcard,h2.pq{scroll-margin-top:66px}
