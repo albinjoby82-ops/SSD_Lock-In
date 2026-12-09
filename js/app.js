@@ -311,6 +311,13 @@
     var r = (R[c.t] || R.text)(c, L, key);
     wrap.appendChild(r.el);
     if (c.src) wrap.appendChild(h('p', 'srcl', esc(c.src)));
+    if (L && key && key.indexOf('#') > 0) {           // bookmark this lesson card
+      mem.bm = mem.bm || {};
+      var bm = h('button', 'bmb', ''), label = String(c.title || c.ref || c.prompt || c.q || KICK[c.t] || '').replace(/\s+/g, ' '); if (label.length > 130) { label = label.slice(0, 130).replace(/\s+\S*$/, ''); if ((label.match(/\$/g) || []).length % 2) label = label.slice(0, label.lastIndexOf('$')).trim(); label += '…'; }
+      var paintBm = function () { var on = !!mem.bm[key]; bm.classList.toggle('on', on); bm.innerHTML = on ? '&#128278; Bookmarked' : '&#128278; Bookmark'; bm.title = on ? 'Remove bookmark (B)' : 'Bookmark this card (B)'; };
+      bm.onclick = function () { if (mem.bm[key]) delete mem.bm[key]; else mem.bm[key] = { l: L.id, i: +key.split('#')[1], kind: KICK[c.t] || '', label: label, at: Date.now() }; save(); paintBm(); paintNav(); };
+      paintBm(); head.appendChild(bm); r.bm = bm;
+    }
     r.wrap = wrap; return r;
   }
   /* ---------- views ---------- */
@@ -335,7 +342,8 @@
     function go(k) {
       i = k; mem.pos[id] = i; if (i === cards.length - 1) mem.done[id] = true; save();
       slot.innerHTML = ''; live = renderCard(cards[i], L, id + '#' + i); slot.appendChild(live.wrap);
-      Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); });
+      Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); d.classList.toggle('bmk', !!(mem.bm && mem.bm[id + '#' + k2])); });
+      if (live.bm) live.bm.addEventListener('click', function () { prog.children[i].classList.toggle('bmk', !!mem.bm[id + '#' + i]); });
       count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = false;
       var last = i === cards.length - 1, nx = nextLesson(id);
       fwd.innerHTML = last ? (nx ? 'Next lesson: ' + esc(nx.id) + ' &rarr;' : 'Back to the plan') : 'Next &rarr;';
@@ -416,6 +424,24 @@
       });
       page.appendChild(list);
     });
+  }
+  function viewBookmarks() {
+    setTitle('Bookmarks'); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    page.appendChild(h('div', 'head', '<span class="sc">Bookmarks</span><span>Cards you saved to come back to</span>'));
+    page.appendChild(h('h1', '', 'Bookmarks'));
+    var all = Object.keys(mem.bm || {}).map(function (k) { var b = mem.bm[k]; b.key = k; return b; });
+    if (!all.length) { page.appendChild(h('div', 'intro', md('Nothing saved yet. Press **🔖 Bookmark** on any lesson card (or the **B** key) to save it here.'))); return; }
+    all.sort(function (a, b) { return parseFloat(a.l) - parseFloat(b.l) || String(a.l).length - String(b.l).length || a.i - b.i; });
+    var list = h('div', 'llist'), last = null;
+    all.forEach(function (b) {
+      var L = SSD.lessons[b.l]; if (!L) return;
+      if (b.l !== last) { list.appendChild(h('h3', 'bmh', esc(b.l) + ' ' + inl(L.title))); last = b.l; }
+      var row = h('div', 'lrow bmrow'), a = h('a', 'lt', '<small>' + esc(b.kind) + ' · card ' + (b.i + 1) + '</small>' + inl(b.label)); a.href = '#/l/' + b.l + '/' + b.i;
+      var x = h('button', 'b', 'Remove'); x.onclick = function () { delete mem.bm[b.key]; save(); viewBookmarks(); paintNav(); };
+      row.appendChild(h('span', 'num', '&#128278;')); row.appendChild(a); row.appendChild(x); list.appendChild(row);
+    });
+    page.appendChild(list);
   }
   function viewQuick(sid) {
     setTitle('Quick-fire'); cur = null; main.innerHTML = ''; main.className = 'c' + (sid || 1);
@@ -572,7 +598,7 @@
   /* ---------- nav ---------- */
   function paintNav() {
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
-    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash.indexOf('#/qf') === 0 ? ' on' : '') + '" href="#/qf/1">Quick-fire</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash.indexOf('#/qf') === 0 ? ' on' : '') + '" href="#/qf/1">Quick-fire</a><a class="nl' + (hash === '#/bm' ? ' on' : '') + '" href="#/bm">Bookmarks' + (Object.keys(mem.bm || {}).length ? ' <i class="bmn">' + Object.keys(mem.bm).length + '</i>' : '') + '</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
     if (psetIds().length) {
       var hp = hash.replace(/^#\/?/, '').split('/');     // ['p', stage or year, type, question]
       html += '<details class="c1 pnav"' + (hp[0] === 'p' ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a><div class="pleg"><b class="st">&#9733;&#9733;&#9733;</b> in 4 or 5 papers &nbsp;<b class="st">&#9733;&#9733;</b> 3 &nbsp;<b class="st">&#9733;</b> 2</div>';
@@ -618,6 +644,7 @@
     else if (p[0] === 'formula') viewFormula();
     else if (p[0] === 'drill') viewDrill();
     else if (p[0] === 'qf') viewQuick(p[1] || '1');
+    else if (p[0] === 'bm') viewBookmarks();
     else if (p[0] === 'tut') viewTut();
     else if (p[0] === 'p') viewProblems(p[1] || '', p[2] || '', p[3] || '');
     else viewHome();
@@ -678,6 +705,7 @@
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (!cur) return;
       if (e.key === ' ' && e.target.tagName === 'BUTTON') e.target.blur();
+      if ((e.key === 'b' || e.key === 'B') && document.querySelector('main .bmb')) { e.preventDefault(); document.querySelector('main .bmb').click(); return; }
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); cur.next(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); cur.back(); }
     });
