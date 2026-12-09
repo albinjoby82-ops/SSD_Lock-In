@@ -238,9 +238,11 @@
     var yn = (String(c.a).match(/^\s*(yes|no)\b/i) || [])[1], picked = null;
     var btn = h('button', 'b pri', 'Show answer'), ans = h('div', 'qf-a hid', '<div class="qf-ans">' + inl(c.a) + '</div>' + (c.why ? md(c.why) : ''));
     var ynRow = h('div', 'steprow ynrow'), verdict = h('div', 'qf-verdict');
-    if (yn) {
-      ['Yes', 'No'].forEach(function (w) {
-        var b = h('button', 'b yn', w);
+    var opts = yn ? ['Yes', 'No'] : null, right = yn;
+    if (!yn && c.options) { right = c.options[0]; opts = c.options.slice(); for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = opts[i]; opts[i] = opts[j]; opts[j] = x; } ynRow.className = 'mcrow'; }
+    if (opts) {
+      opts.forEach(function (w) {
+        var b = h('button', 'b ' + (yn ? 'yn' : 'mc'), yn ? w : inl(w)); b.setAttribute('data-v', w);
         b.onclick = function () { if (open) return; picked = { w: w, b: b }; open = true; paint(); };
         ynRow.appendChild(b);
       });
@@ -251,9 +253,9 @@
       ans.classList.toggle('hid', !open); btn.classList.toggle('hid', open);
       Array.prototype.forEach.call(ynRow.children, function (b) { b.classList.remove('right', 'wrong'); b.disabled = open; });
       verdict.innerHTML = '';
-      if (open && yn) {
-        Array.prototype.forEach.call(ynRow.children, function (b) { if (b.textContent.toLowerCase() === yn.toLowerCase()) b.classList.add('right'); });
-        if (picked) { var ok = picked.w.toLowerCase() === yn.toLowerCase(); if (!ok) picked.b.classList.add('wrong'); verdict.innerHTML = ok ? '<b class="vok">&#10003; Right.</b>' : '<b class="vno">&#10007; Not quite.</b>'; }
+      if (open && opts) {
+        Array.prototype.forEach.call(ynRow.children, function (b) { if (b.getAttribute('data-v').toLowerCase() === right.toLowerCase()) b.classList.add('right'); });
+        if (picked) { var ok = picked.w.toLowerCase() === right.toLowerCase(); if (!ok) picked.b.classList.add('wrong'); verdict.innerHTML = ok ? '<b class="vok">&#10003; Right.</b>' : '<b class="vno">&#10007; Not quite.</b>'; }
       }
       if (!open) picked = null;
     }
@@ -433,7 +435,7 @@
     var k = 0, live;
     function show(n, open) {
       k = n; var q = deck[k]; slot.innerHTML = '';
-      var c = renderCard({ t: 'quick', ref: q.ref + ' · Lesson ' + q.lesson, q: q.q, a: q.a, why: q.why }, null, 'qf:' + q.id); live = c;
+      var c = renderCard({ t: 'quick', ref: q.ref + ' · Lesson ' + q.lesson, q: q.q, a: q.a, why: q.why, options: q.options }, null, 'qf:' + q.id); live = c;
       var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(q.lesson)); a.href = '#/l/' + q.lesson; c.wrap.querySelector('.chead').appendChild(a);
       slot.appendChild(c.wrap); if (open) c.all(); paint();
     }
@@ -626,7 +628,7 @@
   }
   function findPast(id) { var f = null; Object.keys(SSD.psets).forEach(function (k) { SSD.psets[k].types.forEach(function (t) { t.items.forEach(function (it) { if (it.id === id) f = it; }); }); }); return f; }
   function embedCard(x) {
-    if (x.quick) { var q = SSD.quicks[x.quick]; if (!q) throw new Error('quick ' + x.quick); return { t: 'quick', ref: q.ref, q: q.q, a: q.a, why: q.why }; }
+    if (x.quick) { var q = SSD.quicks[x.quick]; if (!q) throw new Error('quick ' + x.quick); return { t: 'quick', ref: q.ref, q: q.q, a: q.a, why: q.why, options: q.options }; }
     if (x.imp) { var m = SSD.extras[x.imp]; if (!m) throw new Error('extra ' + x.imp); return { t: 'tut', ref: m.ref, q: m.q, fig: m.fig, steps: m.steps, ans: m.ans }; }
     var it = findPast(x.past); if (!it) throw new Error('past ' + x.past);
     return { t: 'tut', ref: 'Past paper · ' + it.refs.join(' · ') + (it.marks ? ' · ' + it.marks + ' marks' : ''), q: it.q, fig: it.fig, steps: it.steps,

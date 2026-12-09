@@ -230,3 +230,44 @@ $$\beta = \frac{I_C}{I_B} = \frac{D_p\,p_n\,X_E}{D_n\,n_p\,X_B}$$` },
   SSD.embed('1.3', [{ after: 'Mobility', add: [{ quick: 'yn2' }] }]);
   SSD.embed('1.6', [{ after: 'A broken bond is a jump across the gap', add: [{ quick: 'yn1' }] }]);
 })();
+
+/* Multiple-choice options for every quick question that is not yes/no.
+   The FIRST option is the right one; the card shuffles them. */
+(function () {
+  var R = String.raw, O = {
+    q11d: [R`$n = p = 1.45\times10^{10}\ \text{cm}^{-3}$`, R`$n = p = 0$`, R`$n = 1.45\times10^{10}$, $p = 0$`, R`$n = p = 5\times10^{22}\ \text{cm}^{-3}$`],
+    q11e: ['Up, fast', 'Down', 'Stays the same'],
+    q12a: [R`$n = N_D$, $p = n_i^2/N_D$`, R`$n = n_i^2/N_D$, $p = N_D$`, R`$n = p = N_D$`, R`$n = N_D$, $p = n_i$`],
+    q13a: ['Electrons', 'Holes', 'Same speed'],
+    q13b: ['It halves', 'It doubles', 'It stays the same', 'It goes up 4 times'],
+    q14a: ['A concentration gradient: high → low', 'An electric field: along the field', 'A concentration gradient: low → high', 'Temperature: hot → cold only'],
+    q14b: [R`Einstein relation, $D = \dfrac{kT}{e}\mu$`, R`Mass action, $np = n_i^2$`, R`Poisson, $\dfrac{d\mathcal{E}}{dx} = \dfrac{\rho}{\varepsilon}$`, R`Ohm's law, $J = \sigma\mathcal{E}$`],
+    q14c: [R`$+x$`, R`$-x$`, 'No current: diffusion carries no current'],
+    q16a: ['Metal: part-full band, no gap. Semi: small gap. Insulator: huge gap', 'Metal: huge gap. Semi: small gap. Insulator: no gap', 'All three have the same gap; only doping differs', 'Metal: small gap. Semi: part-full band. Insulator: huge gap'],
+    q16b: ['Holes; B has more energy', 'Holes; A has more energy', 'Electrons; B has more energy', 'Electrons; A has more energy'],
+    q17a: [R`$\tfrac12$`, '0', '1', R`$e^{-1}$`],
+    q17c: [R`Below $E_i$, towards $E_V$`, R`Above $E_i$, towards $E_C$`, R`Exactly at $E_i$`],
+    q18a: ['n-type', 'p-type', 'Intrinsic'],
+    q19a: ['Lower at the + end', 'Lower at the − end', 'Flat: no change'],
+    q19b: ['Field left, electrons go right', 'Field right, electrons go right', 'Field left, electrons go left', 'Field right, electrons go left'],
+    q21: [R`They line up into one flat $E_F$`, R`Each keeps its own $E_F$`, R`The higher one moves up further`, R`They both move to mid-gap`],
+    q22a: [R`$\phi_m < \phi_s$`, R`$\phi_m > \phi_s$`, R`$\phi_m = \phi_s$`],
+    q22b: ['The Schottky diode', 'The pn diode', 'Both the same'],
+    q25: ['Average distance a minority carrier diffuses before it recombines', 'Width of the depletion region', 'Distance a majority carrier drifts in 1 s', 'Length of the neutral region'],
+    q26b: ['Holes, injected into the n side', 'Electrons, injected into the p⁺ side', 'Both equally'],
+    q26c: ['It doubles', 'It halves', 'It stays the same', 'It goes up 4 times'],
+    q27a: ['The p side (lighter doped)', 'The n side (heavier doped)', 'Both the same width'],
+    q27b: [R`At the junction ($x = 0$)`, 'At the edges of the depletion region', 'Spread evenly across it', 'In the neutral regions'],
+    q33: ['p-type (n-channel device)', 'n-type (p-channel device)', 'Cannot tell from that'],
+    q35: ['Drift', 'Diffusion', 'Both equal'],
+    q36: ['Stays the same', 'Rises in a straight line', 'Drops to zero', 'Rises as the square'],
+    q37a: [R`$V_{th} < 0$`, R`$V_{th} > 0$`, R`$V_{th} = 0$`],
+    q37b: [R`$V_{th} > 0$`, R`$V_{th} < 0$`, R`$V_{th} = 0$`],
+    q43a: [R`$V_E < V_B < V_C$`, R`$V_C < V_B < V_E$`, R`$V_B < V_E < V_C$`, R`$V_E < V_C < V_B$`],
+    q43b: ['Base-collector', 'Emitter-base', 'Both', 'Neither'],
+    q43c: ['Both forward', 'Both reverse', 'E-B forward, B-C reverse', 'E-B reverse, B-C forward'],
+    q44: ['Holes', 'Electrons', 'Both equally'],
+    q45: ['The base', 'The emitter', 'The collector', 'The contacts']
+  };
+  Object.keys(O).forEach(function (id) { var q = SSD.quicks[id]; if (q) { q.options = O[id]; } else console.warn('quick options: no ' + id); });
+})();
