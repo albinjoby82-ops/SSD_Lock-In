@@ -574,12 +574,14 @@
       html += '</details>';
     }
     stageIds().forEach(function (s) {
-      var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s;
+      var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s || hash === '#/qf/' + s;
       var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
       html += '<details class="c' + s + '"' + (open ? ' open' : '') + '><summary><span>Stage ' + s + '</span> ' + esc(S.title) + '<em>' + dn + '/' + ls.length + '</em></summary><a class="ql ovw' + (hash === '#/s/' + s ? ' on' : '') + '" href="#/s/' + s + '">Overview</a>';
       ls.forEach(function (L) {
         html += '<a class="ql' + (hash.indexOf('#/l/' + L.id + '/') === 0 || hash === '#/l/' + L.id ? ' on' : '') + '" href="#/l/' + L.id + '"><span class="num">' + esc(L.id) + '</span>' + inl(L.title) + (mem.done[L.id] ? '<i>&#10003;</i>' : '') + '</a>';
       });
+      var nq = Object.keys(SSD.quicks).filter(function (k) { return SSD.quicks[k].stage === String(s); }).length;
+      if (nq) html += '<a class="ql' + (hash === '#/qf/' + s ? ' on' : '') + '" href="#/qf/' + s + '"><span class="num">&#9889;</span>Quick-fire<i>' + nq + '</i></a>';
       html += '</details>';
     });
     navEl.innerHTML = html;
