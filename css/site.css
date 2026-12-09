@@ -270,3 +270,5 @@ body.split #notesb{right:calc(min(44vw,640px) + 18px)}
 
 .typeit{width:100%;font:inherit;font-size:1em;padding:10px 12px;border:1.5px solid var(--rule);background:var(--page);color:var(--ink);resize:vertical;margin:6px 0 10px}
 .kwscore{margin:10px 0}.kwscore .hit{border-color:var(--ok);color:var(--ok);background:#f1faf4}.kwscore .miss{border-color:#c0392b;color:#c0392b;background:#fdf1ef}
+.ynrow .b.yn{min-width:96px;font-size:18px;padding:8px 22px}.ynrow .b.yn:disabled{opacity:1;cursor:default}.ynrow .b.right{background:var(--ok);border-color:var(--ok);color:#fff}.ynrow .b.wrong{background:#c0392b;border-color:#c0392b;color:#fff}
+.qf-verdict .vok{color:var(--ok)}.qf-verdict .vno{color:#c0392b}.qf-verdict{margin-top:12px}

@@ -235,9 +235,28 @@
   R.quick = function (c) {
     var el = h('div'), open = false;
     el.appendChild(h('div', 'qtext qf-q', md(c.q)));
+    var yn = (String(c.a).match(/^\s*(yes|no)\b/i) || [])[1], picked = null;
     var btn = h('button', 'b pri', 'Show answer'), ans = h('div', 'qf-a hid', '<div class="qf-ans">' + inl(c.a) + '</div>' + (c.why ? md(c.why) : ''));
-    el.appendChild(btn); el.appendChild(ans);
-    function paint() { ans.classList.toggle('hid', !open); btn.classList.toggle('hid', open); }
+    var ynRow = h('div', 'steprow ynrow'), verdict = h('div', 'qf-verdict');
+    if (yn) {
+      ['Yes', 'No'].forEach(function (w) {
+        var b = h('button', 'b yn', w);
+        b.onclick = function () { if (open) return; picked = { w: w, b: b }; open = true; paint(); };
+        ynRow.appendChild(b);
+      });
+      el.appendChild(ynRow);
+    } else el.appendChild(btn);
+    ans.insertBefore(verdict, ans.firstChild); el.appendChild(ans);
+    function paint() {
+      ans.classList.toggle('hid', !open); btn.classList.toggle('hid', open);
+      Array.prototype.forEach.call(ynRow.children, function (b) { b.classList.remove('right', 'wrong'); b.disabled = open; });
+      verdict.innerHTML = '';
+      if (open && yn) {
+        Array.prototype.forEach.call(ynRow.children, function (b) { if (b.textContent.toLowerCase() === yn.toLowerCase()) b.classList.add('right'); });
+        if (picked) { var ok = picked.w.toLowerCase() === yn.toLowerCase(); if (!ok) picked.b.classList.add('wrong'); verdict.innerHTML = ok ? '<b class="vok">&#10003; Right.</b>' : '<b class="vno">&#10007; Not quite.</b>'; }
+      }
+      if (!open) picked = null;
+    }
     btn.onclick = function () { open = true; paint(); };
     return { el: el, advance: function () { if (!open) { open = true; paint(); return true; } return false; },
       retreat: function () { if (open) { open = false; paint(); return true; } return false; }, all: function () { open = true; paint(); } };
