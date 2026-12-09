@@ -115,7 +115,7 @@ svg.fig [data-s].new{animation:pop 1.1s ease-out 1}
 /* see-card captions */
 .steps{padding-left:1.6em;margin:10px 0}
 .steps li{padding:3px 0;color:#8a8a8a}.steps li.cur{color:var(--ink);font-weight:700}.steps li.hid{display:list-item!important;visibility:hidden}
-.stepb{margin-top:6px}
+.stepb{margin-top:6px}.steprow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sol+.steprow{margin-top:16px}
 
 /* quiz */
 .quiz .q{font-size:1.05em;font-weight:700}.quiz .q p{margin:6px 0}

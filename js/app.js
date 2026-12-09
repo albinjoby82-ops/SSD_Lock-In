@@ -93,18 +93,21 @@
     var el = h('div'), fb = figBox(c.fig), steps = c.steps || [], n = steps.length, cur = n ? 1 : 0;
     el.appendChild(fb);
     var ol = h('ol', 'steps'); steps.forEach(function (s) { ol.appendChild(h('li', '', inl(s))); }); el.appendChild(ol);
-    var btn = h('button', 'b pri stepb'); if (n > 1) el.appendChild(btn);
+    var btn = h('button', 'b pri stepb'), bk = h('button', 'b stepb', '&larr; Step back'), row = h('div', 'steprow');
+    row.appendChild(bk); row.appendChild(btn); if (n > 1) el.appendChild(row);
     if (c.note) el.appendChild(h('div', 'key', md(c.note)));
     function paint() {
       Array.prototype.forEach.call(fb.querySelectorAll('[data-s]'), function (g) {
         var s = +g.getAttribute('data-s'); g.classList.toggle('hid', n > 0 && s > cur); g.classList.toggle('new', n > 1 && s === cur && cur > 1);
       });
       Array.prototype.forEach.call(ol.children, function (li, i) { li.classList.toggle('hid', i + 1 > cur); li.classList.toggle('cur', i + 1 === cur); });
-      btn.textContent = cur < n ? 'Next step (' + cur + ' of ' + n + ')' : 'All ' + n + ' steps shown'; btn.disabled = cur >= n;
+      btn.textContent = cur < n ? 'Next step (' + cur + ' of ' + n + ')' : 'All ' + n + ' steps shown'; btn.disabled = cur >= n; bk.disabled = cur <= 1;
     }
+    function retreat() { if (cur > 1) { cur--; paint(); return true; } return false; }
     btn.onclick = function () { if (cur < n) { cur++; paint(); } };
+    bk.onclick = retreat;
     paint();
-    return { el: el, advance: function () { if (cur < n) { cur++; paint(); return true; } return false; }, all: function () { cur = n; paint(); } };
+    return { el: el, advance: function () { if (cur < n) { cur++; paint(); return true; } return false; }, retreat: retreat, all: function () { cur = n; paint(); } };
   };
   function quiz(c, onRight) {
     var box = h('div', 'quiz');
@@ -216,11 +219,13 @@
     function paint() {
       Array.prototype.forEach.call(list.children, function (s, i) { s.classList.toggle('hid', i >= cur); });
       ans.classList.toggle('hid', cur <= steps.length); btn.textContent = cur < steps.length ? 'Show step ' + (cur + 1) + ' of ' + steps.length : 'Show the answer';
-      if (cur > steps.length) btn.remove();
+      btn.classList.toggle('hid', cur > steps.length); bk.disabled = cur === 0;
     }
     function next() { if (cur <= steps.length) { cur++; paint(); return true; } return false; }
-    btn.onclick = next; el.appendChild(list); el.appendChild(btn); el.appendChild(ans); paint();
-    return { el: el, advance: next, all: function () { cur = steps.length + 1; paint(); } };
+    function retreat() { if (cur > 0) { cur--; paint(); return true; } return false; }
+    var bk = h('button', 'b', '&larr; Step back'), row = h('div', 'steprow'); row.appendChild(bk); row.appendChild(btn);
+    btn.onclick = next; bk.onclick = retreat; el.appendChild(list); el.appendChild(row); el.appendChild(ans); paint();
+    return { el: el, advance: next, retreat: retreat, all: function () { cur = steps.length + 1; paint(); } };
   };
   R.recap = function (c) {
     var el = h('div');
@@ -282,7 +287,7 @@
       i = k; mem.pos[id] = i; if (i === cards.length - 1) mem.done[id] = true; save();
       slot.innerHTML = ''; live = renderCard(cards[i], L, id + '#' + i); slot.appendChild(live.wrap);
       Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); });
-      count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = i === 0;
+      count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = false;
       var last = i === cards.length - 1, nx = nextLesson(id);
       fwd.innerHTML = last ? (nx ? 'Next lesson: ' + esc(nx.id) + ' &rarr;' : 'Back to the plan') : 'Next &rarr;';
       history.replaceState(null, '', '#/l/' + id + '/' + i); window.scrollTo(0, 0); paintNav();
@@ -291,10 +296,11 @@
       if (live && live.advance && live.advance()) return;
       if (i < cards.length - 1) go(i + 1); else { var nx = nextLesson(id); location.hash = nx ? '#/l/' + nx.id + '/0' : '#/'; }
     }
-    back.onclick = function () { if (i > 0) go(i - 1); };
+    function prev() { if (live && live.retreat && live.retreat()) return; if (i > 0) go(i - 1); }
+    back.onclick = prev;
     fwd.onclick = next;
     all.onclick = function () { if (live && live.all) live.all(); };
-    cur = { next: next, back: function () { if (i > 0) go(i - 1); } };
+    cur = { next: next, back: prev };
     go(i);
   }
   function nextLesson(id) { var a = allLessons(), k = a.map(function (l) { return l.id; }).indexOf(id); return a[k + 1]; }
@@ -394,7 +400,7 @@
       live = renderCard(p.c, p.L, p.key); slot.appendChild(live.wrap); go.textContent = 'Next card';
     }
     go.onclick = deal;
-    cur = { next: function () { if (live && live.advance && live.advance()) return; deal(); }, back: function () { } };
+    cur = { next: function () { if (live && live.advance && live.advance()) return; deal(); }, back: function () { if (live && live.retreat) live.retreat(); } };
   }
 
   /* ---------- exam problems: past-paper questions sorted by stage and by question type ---------- */
