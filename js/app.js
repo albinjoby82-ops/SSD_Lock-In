@@ -462,7 +462,7 @@
     page.appendChild(h('div', 'intro', md('**The course has changed since these papers.** Every question here maps to a lesson in this year\'s course, and each card links to it. If your lecturer said a topic was dropped, skip that card. Use the constants printed on **your** paper: these papers use $\\varepsilon_{Si} = 11$ and $\\varepsilon_{ox} = 4$.')));
     page.appendChild(h('h3', '', 'By stage'));
     var list = h('div', 'llist');
-    psetIds().forEach(function (k) { var P = SSD.psets[k], its = pItems(P), a = h('a', 'lrow', '<span class="num">' + k + '</span><span class="lt">' + inl(P.title) + '<small>' + P.types.map(function (t) { return t.name.replace(/\$/g, ''); }).join(' · ') + '</small></span><span class="tm">' + pDone(its) + ' of ' + its.length + ' done</span><span></span>'); a.href = '#/p/' + k; list.appendChild(a); });
+    psetIds().forEach(function (k) { var P = SSD.psets[k], its = pItems(P), a = h('a', 'lrow', '<span class="num">' + k + '</span><span class="lt">' + inl(P.title) + '<small>' + P.types.map(function (t) { return inl(t.name); }).join(' · ') + '</small></span><span class="tm">' + pDone(its) + ' of ' + its.length + ' done</span><span></span>'); a.href = '#/p/' + k; list.appendChild(a); });
     page.appendChild(list);
     page.appendChild(h('h3', '', 'Whole papers, for timed practice'));
     var pl = h('div', 'llist'), all = allItems();
