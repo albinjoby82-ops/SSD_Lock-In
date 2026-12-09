@@ -687,6 +687,11 @@
       var b = document.getElementById(t[0]); b.classList.toggle('on', mem.prefs[t[1]] === t[2]);
       b.onclick = function () { mem.prefs[t[1]] = mem.prefs[t[1]] === t[2] ? null : t[2]; b.classList.toggle('on', mem.prefs[t[1]] === t[2]); save(); applyPrefs(); };
     });
+    var navt = document.getElementById('navt');
+    function setNav(hide) { document.body.classList.toggle('navhide', hide); navt.innerHTML = hide ? '&#9776; Show sidebar' : '&laquo; Hide sidebar'; mem.prefs.navhide = hide; save(); }
+    navt.onclick = function () { setNav(!document.body.classList.contains('navhide')); };
+    document.addEventListener('keydown', function (e) { if (e.key === '[' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) setNav(!document.body.classList.contains('navhide')); });
+    setNav(!!mem.prefs.navhide);
     var fs = document.getElementById('fside'), fsBody = fs.querySelector('.fsb'), built = false;
     function setFs(on) {
       if (on && !built && SSD.formula) { var pg = h('div', 'page'); SSD.formula(pg, { h: h, md: md, inl: inl, tex: tex }); fsBody.appendChild(pg); built = true; }

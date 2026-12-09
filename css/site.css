@@ -277,3 +277,5 @@ body.split #notesb{right:calc(min(44vw,640px) + 18px)}
 .prog .seg.bmk{box-shadow:inset 0 -4px 0 #d4a017}
 .bmrow{grid-template-columns:2em 1fr auto}.bmrow .lt{color:var(--ink);text-decoration:none}.bmrow .lt small{display:block;color:var(--mute)}.bmrow .b{font-size:14px;padding:3px 12px}
 h3.bmh{margin:22px 0 4px}.nl .bmn{font-style:normal;font-size:.8em;background:#d4a017;color:#fff;padding:0 6px;margin-left:4px}
+body.navhide .app{grid-template-columns:minmax(0,1fr)}body.navhide .app>nav{display:none}
+@media (max-width:900px){#navt{display:none}body.navhide .app>nav{display:block}}
