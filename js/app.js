@@ -5,6 +5,11 @@
   SSD.pset = function (o) { SSD.psets[o.id] = o; };   // exam problems for one stage (content/p1.js to p4.js)
   SSD.stage = function (o) { SSD.stages[o.id] = o; };
   SSD.lesson = function (o) { SSD.lessons[o.id] = o; };
+  /* extra questions (content/e1.js ...): quick-fire items, Imperial items, and where they go in each lesson */
+  SSD.quicks = {}; SSD.extras = {}; SSD.embeds = [];
+  SSD.quick = function (stage, list) { list.forEach(function (q) { q.stage = stage; SSD.quicks[q.id] = q; }); };
+  SSD.extra = function (stage, list) { list.forEach(function (q) { q.stage = stage; SSD.extras[q.id] = q; }); };
+  SSD.embed = function (lessonId, spec) { SSD.embeds.push({ id: lessonId, spec: spec }); };
 
   /* ---------- storage (works even if the browser blocks it) ---------- */
   var mem = { done: {}, marks: {}, pos: {}, prefs: {}, notes: '' };
@@ -63,7 +68,7 @@
   function stageIds() { return Object.keys(SSD.stages).sort(); }
   SSD.lessonsOf = lessonsOf;
 
-  var KICK = { goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Say it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
+  var KICK = { quick: 'Quick-fire', wrap: 'Wrap-up', goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Say it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
 
   /* ---------- self marking ---------- */
   function rateRow(key) {
@@ -227,6 +232,29 @@
     btn.onclick = next; bk.onclick = retreat; el.appendChild(list); el.appendChild(row); el.appendChild(ans); paint();
     return { el: el, advance: next, retreat: retreat, all: function () { cur = steps.length + 1; paint(); } };
   };
+  R.quick = function (c) {
+    var el = h('div'), open = false;
+    el.appendChild(h('div', 'qtext qf-q', md(c.q)));
+    var btn = h('button', 'b pri', 'Show answer'), ans = h('div', 'qf-a hid', '<div class="qf-ans">' + inl(c.a) + '</div>' + (c.why ? md(c.why) : ''));
+    el.appendChild(btn); el.appendChild(ans);
+    function paint() { ans.classList.toggle('hid', !open); btn.classList.toggle('hid', open); }
+    btn.onclick = function () { open = true; paint(); };
+    return { el: el, advance: function () { if (!open) { open = true; paint(); return true; } return false; },
+      retreat: function () { if (open) { open = false; paint(); return true; } return false; }, all: function () { open = true; paint(); } };
+  };
+  R.wrap = function (c) {
+    var el = h('div'), subs = [];
+    el.appendChild(h('div', 'intro', md(c.intro || 'Exam questions on this lesson. Try each one on paper before you open a step.')));
+    (c.items || []).forEach(function (q, i) {
+      var box = h('div', 'wq'), r = (q.t === 'quick' ? R.quick : R.tut)(q);
+      box.appendChild(h('div', 'wqh', '<b>' + (i + 1) + ' of ' + c.items.length + '</b> · ' + esc(q.ref || '')));
+      box.appendChild(r.el); el.appendChild(box); subs.push(r);
+    });
+    return { el: el,
+      advance: function () { for (var i = 0; i < subs.length; i++) if (subs[i].advance && subs[i].advance()) return true; return false; },
+      retreat: function () { for (var i = subs.length - 1; i >= 0; i--) if (subs[i].retreat && subs[i].retreat()) return true; return false; },
+      all: function () { subs.forEach(function (s) { if (s.all) s.all(); }); } };
+  };
   R.recap = function (c) {
     var el = h('div');
     if (c.fig) el.appendChild(figBox(c.fig));
@@ -368,6 +396,34 @@
       page.appendChild(list);
     });
   }
+  function viewQuick(sid) {
+    setTitle('Quick-fire'); cur = null; main.innerHTML = ''; main.className = 'c' + (sid || 1);
+    var page = h('div', 'page'); main.appendChild(page);
+    var stages = []; Object.keys(SSD.quicks).forEach(function (k) { var s = SSD.quicks[k].stage; if (stages.indexOf(s) < 0) stages.push(s); }); stages.sort();
+    if (stages.indexOf(sid) < 0) sid = stages[0];
+    page.appendChild(h('div', 'head', '<span class="sc">Quick-fire</span><span>Short past-paper and Imperial questions, shuffled</span>'));
+    page.appendChild(h('h1', '', 'Quick-fire'));
+    page.appendChild(h('div', 'intro', md('One short question at a time. Answer it **out loud or in your head**, then reveal.\n\nSpace or → reveals, then moves on. ← goes back.')));
+    var opts = h('div', 'dopts');
+    stages.forEach(function (s) { var b = h('a', 'b' + (s === sid ? ' on' : ''), 'Stage ' + s); b.href = '#/qf/' + s; opts.appendChild(b); });
+    page.appendChild(opts);
+    var deck = Object.keys(SSD.quicks).map(function (k) { return SSD.quicks[k]; }).filter(function (q) { return q.stage === sid; });
+    for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
+    var slot = h('div'), foot = h('div', 'pager'), back = h('button', 'b', '&larr; Back'), cnt = h('span', 'count'), fwd = h('button', 'b pri', 'Reveal');
+    foot.appendChild(back); foot.appendChild(cnt); foot.appendChild(fwd); page.appendChild(slot); page.appendChild(foot);
+    var k = 0, live;
+    function show(n, open) {
+      k = n; var q = deck[k]; slot.innerHTML = '';
+      var c = renderCard({ t: 'quick', ref: q.ref + ' · Lesson ' + q.lesson, q: q.q, a: q.a, why: q.why }, null, 'qf:' + q.id); live = c;
+      var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(q.lesson)); a.href = '#/l/' + q.lesson; c.wrap.querySelector('.chead').appendChild(a);
+      slot.appendChild(c.wrap); if (open) c.all(); paint();
+    }
+    function paint() { cnt.textContent = (k + 1) + ' / ' + deck.length; back.disabled = k === 0 && !live.wrap.querySelector('.qf-a:not(.hid)'); fwd.textContent = live.wrap.querySelector('.qf-a.hid') ? 'Reveal' : (k < deck.length - 1 ? 'Next →' : 'Shuffle again'); }
+    function next() { if (live.advance()) { paint(); return; } if (k < deck.length - 1) show(k + 1); else viewQuick(sid); }
+    function prev() { if (live.retreat()) { paint(); return; } if (k > 0) show(k - 1, true); }
+    fwd.onclick = next; back.onclick = prev; cur = { next: next, back: prev };
+    if (deck.length) show(0); else slot.appendChild(h('p', '', 'No questions yet for this stage.'));
+  }
   function viewDrill() {
     setTitle('Drill'); main.innerHTML = ''; main.className = 'c1';
     var page = h('div', 'page'); main.appendChild(page);
@@ -495,7 +551,7 @@
   /* ---------- nav ---------- */
   function paintNav() {
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
-    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash.indexOf('#/qf') === 0 ? ' on' : '') + '" href="#/qf/1">Quick-fire</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
     if (psetIds().length) {
       var hp = hash.replace(/^#\/?/, '').split('/');     // ['p', stage or year, type, question]
       html += '<details class="c1 pnav"' + (hp[0] === 'p' ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a><div class="pleg"><b class="st">&#9733;&#9733;&#9733;</b> in 4 or 5 papers &nbsp;<b class="st">&#9733;&#9733;</b> 3 &nbsp;<b class="st">&#9733;</b> 2</div>';
@@ -538,6 +594,7 @@
     else if (p[0] === 'rules') viewRules();
     else if (p[0] === 'formula') viewFormula();
     else if (p[0] === 'drill') viewDrill();
+    else if (p[0] === 'qf') viewQuick(p[1] || '1');
     else if (p[0] === 'tut') viewTut();
     else if (p[0] === 'p') viewProblems(p[1] || '', p[2] || '', p[3] || '');
     else viewHome();
@@ -546,7 +603,32 @@
   function applyPrefs() {
     var b = document.body; b.classList.toggle('sans', mem.prefs.font === 'sans'); b.classList.toggle('big', !!mem.prefs.big); b.classList.toggle('cream', !!mem.prefs.cream);
   }
+  function findPast(id) { var f = null; Object.keys(SSD.psets).forEach(function (k) { SSD.psets[k].types.forEach(function (t) { t.items.forEach(function (it) { if (it.id === id) f = it; }); }); }); return f; }
+  function embedCard(x) {
+    if (x.quick) { var q = SSD.quicks[x.quick]; if (!q) throw new Error('quick ' + x.quick); return { t: 'quick', ref: q.ref, q: q.q, a: q.a, why: q.why }; }
+    if (x.imp) { var m = SSD.extras[x.imp]; if (!m) throw new Error('extra ' + x.imp); return { t: 'tut', ref: m.ref, q: m.q, fig: m.fig, steps: m.steps, ans: m.ans }; }
+    var it = findPast(x.past); if (!it) throw new Error('past ' + x.past);
+    return { t: 'tut', ref: 'Past paper · ' + it.refs.join(' · ') + (it.marks ? ' · ' + it.marks + ' marks' : ''), q: it.q, fig: it.fig, steps: it.steps,
+      ans: it.ans + (it.trap ? '\n\n**The marker said:** ' + it.trap : '') };
+  }
+  function cardText(c) { return String(c.title || c.ref || c.prompt || c.q || ''); }
+  function applyEmbeds() {
+    SSD.embeds.forEach(function (e) {
+      var L = SSD.lessons[e.id]; if (!L) return;
+      e.spec.forEach(function (s) {
+        if (s.wrap) {
+          var w = { t: 'wrap', title: 'Wrap-up: exam questions on ' + L.id, items: s.wrap.map(embedCard) }, ri = L.cards.length;
+          L.cards.forEach(function (c, i) { if (c.t === 'recap') ri = i; });
+          L.cards.splice(ri, 0, w); return;
+        }
+        var at = -1; L.cards.forEach(function (c, i) { if (at < 0 && cardText(c).indexOf(s.after) === 0) at = i; });
+        if (at < 0) { console.warn('embed: no card "' + s.after + '" in ' + L.id); return; }
+        Array.prototype.splice.apply(L.cards, [at + 1, 0].concat(s.add.map(embedCard)));
+      });
+    });
+  }
   SSD.start = function () {
+    try { applyEmbeds(); } catch (err) { console.error('embed', err); }
     main = document.querySelector('main'); navEl = document.querySelector('nav');
     applyPrefs();
     document.getElementById('menu').onclick = function () { document.querySelector('.app').classList.toggle('navopen'); };
@@ -555,6 +637,17 @@
       var b = document.getElementById(t[0]); b.classList.toggle('on', mem.prefs[t[1]] === t[2]);
       b.onclick = function () { mem.prefs[t[1]] = mem.prefs[t[1]] === t[2] ? null : t[2]; b.classList.toggle('on', mem.prefs[t[1]] === t[2]); save(); applyPrefs(); };
     });
+    var fs = document.getElementById('fside'), fsBody = fs.querySelector('.fsb'), built = false;
+    function setFs(on) {
+      if (on && !built && SSD.formula) { var pg = h('div', 'page'); SSD.formula(pg, { h: h, md: md, inl: inl, tex: tex }); fsBody.appendChild(pg); built = true; }
+      fs.classList.toggle('hid', !on); document.body.classList.toggle('split', on);
+      document.getElementById('fsb').classList.toggle('on', on); mem.prefs.fs = on; save();
+    }
+    document.getElementById('fsb').onclick = function () { setFs(fs.classList.contains('hid')); };
+    document.getElementById('fsx').onclick = function () { setFs(false); };
+    fs.querySelector('.fsfull').onclick = function () { setFs(false); };
+    document.addEventListener('keydown', function (e) { if ((e.key === 'f' || e.key === 'F') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) setFs(fs.classList.contains('hid')); });
+    if (mem.prefs.fs) setFs(true);
     var nb = document.getElementById('notesb'), np = document.getElementById('notes'), ta = np.querySelector('textarea');
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };

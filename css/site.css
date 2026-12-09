@@ -254,3 +254,16 @@ h1 .num{color:var(--c);margin-right:8px}
 .pfoot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:40px}
 .pst3{color:#b45309;letter-spacing:1px;margin-right:4px;font-weight:400}
 .pcard,h2.pq{scroll-margin-top:66px}
+
+.qf-ans{font-weight:700;font-size:1.12em;margin:14px 0 4px;color:var(--c)}.qf-a p{margin:6px 0}.qf-q+.b{margin-top:10px}
+.wq{border-top:1px solid var(--rule);padding-top:14px;margin-top:22px}.wq:first-of-type{margin-top:10px}.wqh{font-size:.9em;color:var(--mute);margin-bottom:6px}.wqh b{color:var(--c)}
+
+/* formula sheet split screen */
+#fside{position:fixed;top:0;right:0;bottom:0;width:min(44vw,640px);background:var(--page);border-left:2px solid var(--ink);z-index:40;display:flex;flex-direction:column}
+#fside.hid{display:none}
+#fside .fsh{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule)}
+#fside .fsh b{flex:1}#fside .fsfull{font-size:.9em;color:var(--mute)}#fside .fsh .b{padding:2px 12px;font-size:20px}
+#fside .fsb{overflow:auto;flex:1;padding:6px 20px 60px;font-size:.92em}#fside .fsb .page{max-width:none}
+body.split .app{margin-right:min(44vw,640px)}
+body.split #notesb{right:calc(min(44vw,640px) + 18px)}
+@media (max-width:900px){#fside{width:100vw}body.split .app{margin-right:0}}
