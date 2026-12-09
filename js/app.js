@@ -1,7 +1,8 @@
 /* SSD Lock-In app: registry, router, lesson player, card renderers. See AUTHORING.md. */
 (function () {
   'use strict';
-  var SSD = window.SSD = { stages: {}, lessons: {}, figs: {}, widgets: {}, rules: [], formula: null, home: null };
+  var SSD = window.SSD = { stages: {}, lessons: {}, figs: {}, widgets: {}, rules: [], formula: null, home: null, psets: {} };
+  SSD.pset = function (o) { SSD.psets[o.id] = o; };   // exam problems for one stage (content/p1.js to p4.js)
   SSD.stage = function (o) { SSD.stages[o.id] = o; };
   SSD.lesson = function (o) { SSD.lessons[o.id] = o; };
 
@@ -396,10 +397,89 @@
     cur = { next: function () { if (live && live.advance && live.advance()) return; deal(); }, back: function () { } };
   }
 
+  /* ---------- exam problems: past-paper questions sorted by stage and by question type ---------- */
+  var YEARS = ['2018', '2017', '2016', '2015', '2014'];
+  function psetIds() { return Object.keys(SSD.psets).sort(); }
+  function pItems(S) { var a = []; S.types.forEach(function (t) { t.items.forEach(function (it) { a.push(it); }); }); return a; }
+  function allItems() { var a = []; psetIds().forEach(function (k) { pItems(SSD.psets[k]).forEach(function (it) { a.push({ it: it, S: SSD.psets[k] }); }); }); return a; }
+  function pDone(items) { return items.filter(function (it) { return mem.marks['p:' + it.id] === 'ok'; }).length; }
+  function yearsOf(t) { var y = {}; t.items.forEach(function (it) { it.refs.forEach(function (r) { y[r.slice(0, 4)] = 1; }); }); return Object.keys(y).sort().reverse(); }
+  function pCard(it, role, onRate) {
+    var r = renderCard({ t: 'tut', ref: it.refs.join('  ·  ') + (it.marks ? '  ·  ' + it.marks + ' marks' : ''), q: it.q, fig: it.fig, steps: it.steps, ans: it.ans }, null, 'p:' + it.id), w = r.wrap;
+    w.classList.add('pcard'); w.id = 'q-' + it.id;
+    var head = w.querySelector('.chead');
+    if (role) head.insertBefore(h('span', 'prole' + (role === 'Worked' ? ' w' : ''), role), head.firstChild);
+    if (it.lesson) { var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(it.lesson)); a.href = '#/l/' + it.lesson; head.appendChild(a); }
+    if (it.trap) w.appendChild(h('div', 'ptrap', '<b>The marker said</b>' + md(it.trap)));
+    var rr = rateRow('p:' + it.id); Array.prototype.forEach.call(rr.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); if (onRate) onRate(); }); });
+    w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.appendChild(rr);
+    return w;
+  }
+  function viewProblems(id) {
+    cur = null; main.innerHTML = ''; var page = h('div', 'page'); main.appendChild(page);
+    var S = SSD.psets[id];
+    if (S) {                                           // one stage: types, most common first
+      setTitle('Exam problems · Stage ' + id); main.className = 'c' + id;
+      var items = pItems(S), cnt = h('span', '', '');
+      var upd = function () { cnt.textContent = pDone(items) + ' of ' + items.length + ' done'; paintNav(); };
+      var hd = h('div', 'head', '<span class="sc">Exam problems · Stage ' + esc(id) + '</span>'); hd.appendChild(cnt); page.appendChild(hd);
+      page.appendChild(h('h1', '', inl(S.title)));
+      page.appendChild(h('div', 'intro', md(S.intro)));
+      var toc = h('div', 'llist');
+      S.types.forEach(function (t, k) { var ys = yearsOf(t); var a = h('a', 'lrow', '<span class="num">' + id + '.' + (k + 1) + '</span><span class="lt">' + inl(t.name) + '<small>' + t.items.length + ' questions</small></span><span class="tm">in ' + ys.length + ' of 5 papers</span><span></span>'); a.href = '#/p/' + id; a.onclick = function (e) { e.preventDefault(); var el = document.getElementById('t-' + t.id); if (el) el.scrollIntoView(); }; toc.appendChild(a); });
+      page.appendChild(toc);
+      S.types.forEach(function (t, k) {
+        var ys = yearsOf(t), sec = h('section', 'ptype'); sec.id = 't-' + t.id;
+        sec.appendChild(h('h2', '', '<span class="num">' + id + '.' + (k + 1) + '</span> ' + inl(t.name)));
+        sec.appendChild(h('p', 'pfreq', '<b>' + (ys.length >= 4 ? '&#9733;&#9733;&#9733;' : ys.length === 3 ? '&#9733;&#9733;' : '&#9733;') + '</b> In ' + ys.length + ' of 5 past papers (' + ys.join(', ') + ')'));
+        sec.appendChild(h('div', 'key', '<b>Spot it.</b> ' + inl(t.spot)));
+        var d = h('details', 'ppat', '<summary>The pattern: the steps that never change</summary>'); d.appendChild(h('ol', '', t.steps.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join(''))); sec.appendChild(d);
+        t.items.forEach(function (it, i) { sec.appendChild(pCard(it, i === 0 ? 'Worked' : 'Your turn', upd)); });
+        page.appendChild(sec);
+      });
+      var nx = SSD.psets[String(+id + 1)], foot = h('p', '');
+      var a2 = h('a', 'b pri', nx ? 'Next: exam problems for Stage ' + (+id + 1) : 'Sit a full past paper'); a2.href = nx ? '#/p/' + (+id + 1) : '#/p/2018'; foot.appendChild(a2); page.appendChild(foot);
+      upd(); return;
+    }
+    if (YEARS.indexOf(id) >= 0) {                      // one whole paper, in paper order
+      setTitle(id + ' paper'); main.className = 'c1';
+      var mine = allItems().map(function (x) { var r = x.it.refs.filter(function (r) { return r.slice(0, 4) === id; })[0]; return r ? { it: x.it, ref: r } : null; }).filter(Boolean).sort(function (a, b) { return a.ref < b.ref ? -1 : 1; });
+      page.appendChild(h('div', 'head', '<span class="sc">Past paper</span><span>3 questions · answer all</span>'));
+      page.appendChild(h('h1', '', id + ' final paper'));
+      page.appendChild(h('div', 'intro', md('**Sit it on paper first.** Two hours, formula sheet open, no notes. Q1 is 40% of the marks. Q2 and Q3 are 30% each.\n\nThen mark it here. Every part below is the same card as in the stage sets, so your ticks carry over.')));
+      ['1', '2', '3'].forEach(function (qn) {
+        var part = mine.filter(function (x) { return x.ref.indexOf(id + ' Q' + qn) === 0; }); if (!part.length) return;
+        page.appendChild(h('h2', 'pq', 'Question ' + qn + ' <small>' + (qn === '1' ? '40%' : '30%') + '</small>'));
+        part.forEach(function (x) { page.appendChild(pCard(x.it, '', null)); });
+      });
+      return;
+    }
+    setTitle('Exam problems'); main.className = 'c1';   // index
+    page.appendChild(h('div', 'head', '<span class="sc">Exam problems</span><span>5 past papers, sorted by what they ask</span>'));
+    page.appendChild(h('h1', '', 'Exam problems'));
+    page.appendChild(h('div', 'intro', md('This is where you **apply** each stage. Every question is a real final-exam question (2014 to 2018), sorted into question types.\n\nFor each type: follow the **worked** one, then do the **your turn** ones on paper before you open a step.')));
+    page.appendChild(h('div', 'key', md('**What the five papers tell you.**\n\n- Three questions. You answer all three. A formula sheet and a constants page are printed on the paper.\n- **Q1 is 40%**: about ten short parts, taken from all four stages.\n- **Q2 and Q3 are 30% each**: long questions. The BJT was a long question in 4 of 5 papers. So was the MOSFET. The diode or basic semiconductors: 2 of 5.\n- Most marks are for **drawing** (band diagrams, carrier profiles, C-V and I-V curves) and for **short derivations**. The sums are short.')));
+    page.appendChild(h('div', 'intro', md('**The course has changed since these papers.** Every question here maps to a lesson in this year\'s course, and each card links to it. If your lecturer said a topic was dropped, skip that card. Use the constants printed on **your** paper: these papers use $\\varepsilon_{Si} = 11$ and $\\varepsilon_{ox} = 4$.')));
+    page.appendChild(h('h3', '', 'By stage'));
+    var list = h('div', 'llist');
+    psetIds().forEach(function (k) { var P = SSD.psets[k], its = pItems(P), a = h('a', 'lrow', '<span class="num">' + k + '</span><span class="lt">' + inl(P.title) + '<small>' + P.types.map(function (t) { return t.name.replace(/\$/g, ''); }).join(' · ') + '</small></span><span class="tm">' + pDone(its) + ' of ' + its.length + ' done</span><span></span>'); a.href = '#/p/' + k; list.appendChild(a); });
+    page.appendChild(list);
+    page.appendChild(h('h3', '', 'Whole papers, for timed practice'));
+    var pl = h('div', 'llist'), all = allItems();
+    YEARS.forEach(function (y) { var n = all.filter(function (x) { return x.it.refs.some(function (r) { return r.slice(0, 4) === y; }); }).length; if (!n) return; var a = h('a', 'lrow', '<span class="num">' + y + '</span><span class="lt">Final paper ' + y + '<small>' + ({ '2018': 'Q2 semiconductors and the diode · Q3 BJT', '2017': 'Q2 BJT (pnp) · Q3 MOSFET (p-channel depletion)', '2016': 'Q2 BJT · Q3 MOSFET', '2015': 'Q2 MOSFET · Q3 BJT', '2014': 'Q2 the pn junction · Q3 MOSFET' }[y]) + '</small></span><span class="tm">' + n + ' cards</span><span></span>'); a.href = '#/p/' + y; pl.appendChild(a); });
+    page.appendChild(pl);
+  }
+
   /* ---------- nav ---------- */
   function paintNav() {
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
     html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    if (psetIds().length) {
+      html += '<details class="c1 pnav"' + (hash.indexOf('#/p') === 0 ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a>';
+      psetIds().forEach(function (k) { var its = pItems(SSD.psets[k]); html += '<a class="ql' + (hash === '#/p/' + k ? ' on' : '') + '" href="#/p/' + k + '"><span class="num">' + k + '</span>Stage ' + k + ' problems <i>' + pDone(its) + '/' + its.length + '</i></a>'; });
+      YEARS.forEach(function (y) { html += '<a class="ql' + (hash === '#/p/' + y ? ' on' : '') + '" href="#/p/' + y + '"><span class="num">&#9635;</span>' + y + ' paper</a>'; });
+      html += '</details>';
+    }
     stageIds().forEach(function (s) {
       var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s;
       var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
@@ -420,6 +500,7 @@
     else if (p[0] === 'formula') viewFormula();
     else if (p[0] === 'drill') viewDrill();
     else if (p[0] === 'tut') viewTut();
+    else if (p[0] === 'p') viewProblems(p[1] || '');
     else viewHome();
     paintNav(); if (p[0] !== 'l') window.scrollTo(0, 0);
   }

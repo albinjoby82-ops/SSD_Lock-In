@@ -221,3 +221,22 @@ table.fs td:last-child{color:var(--mute);font-size:17px}
   .figbox>svg.fig,.wfig>svg.fig{min-width:520px}
 }
 @media print{nav,.bar,#notesb,#notes,.pager,.prog{display:none}.app{display:block}}
+
+/* ---------- exam problems ---------- */
+.ptype{margin-top:46px;border-top:2px solid var(--c);padding-top:6px}
+.ptype h2 .num{color:var(--c);margin-right:6px}
+.pfreq{color:var(--mute);font-size:16px;margin:2px 0 10px}.pfreq b{color:#b45309;letter-spacing:2px;margin-right:6px}
+.ppat{border:1px solid var(--hair);border-left:4px solid var(--c);padding:6px 16px;margin:10px 0}
+.ppat summary{cursor:pointer;font-weight:700;color:var(--c)}.ppat li{margin:6px 0}
+.pcard{min-height:0;margin-top:30px;padding:10px 0 6px 18px;border-left:5px solid var(--hair)}
+.pcard.isok{border-left-color:var(--ok)}
+.pcard .chead{flex-wrap:wrap}
+.pcard .kick.ref{font-variant:normal;letter-spacing:0;font-size:15px;white-space:pre-wrap}
+.prole{font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);padding:1px 8px;font-weight:700}
+.prole.w{background:var(--c);color:#fff}
+.plesson{margin-left:auto;font-size:15px;color:var(--c)}
+.ptrap{border-left:4px solid #b45309;background:#fff7ed;padding:6px 16px;margin-top:14px;font-size:.95em}
+.ptrap>b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b45309}
+.ptrap p{margin:4px 0}
+h2.pq{margin-top:44px;border-bottom:2px solid var(--ink)}h2.pq small{font-weight:400;color:var(--mute);font-size:.6em;margin-left:8px}
+nav .pnav i{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
