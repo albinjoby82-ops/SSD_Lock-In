@@ -68,7 +68,7 @@
   function stageIds() { return Object.keys(SSD.stages).sort(); }
   SSD.lessonsOf = lessonsOf;
 
-  var KICK = { quick: 'Quick-fire', wrap: 'Wrap-up', goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Say it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
+  var KICK = { quick: 'Quick-fire', wrap: 'Wrap-up', goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Type it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
 
   /* ---------- self marking ---------- */
   function rateRow(key) {
@@ -168,35 +168,35 @@
     return { el: el, advance: function () { if (ans.classList.contains('hid')) { show(); return true; } return false; }, all: show };
   };
   R.say = function (c, L, key) {
-    var el = h('div'), chain = c.chain || [], got = 0;
+    var el = h('div'), chain = c.chain || [], kws = c.keywords || [];
     el.appendChild(h('div', 'prompt', md(c.prompt)));
     if (c.fig) el.appendChild(figBox(c.fig));
-    var built = h('ol', 'chain'), pool = h('div', 'pool'), ans = h('div', 'ans hid');
-    function finish() {
-      pool.remove(); tip.remove(); skip.remove(); built.innerHTML = '';
-      chain.forEach(function (s) { built.appendChild(h('li', '', inl(s))); });
-      ans.classList.remove('hid');
+    el.appendChild(h('p', 'paper', 'Type your answer like you would write it in the exam. Then check it.'));
+    mem.typed = mem.typed || {};
+    var box = h('textarea', 'typeit'); box.rows = 5; box.placeholder = 'Your answer…'; box.value = mem.typed[key] || '';
+    box.oninput = function () { mem.typed[key] = box.value; save(); };
+    var row = h('div', 'steprow'), chk = h('button', 'b pri', 'Check my answer'), skip = h('button', 'b', 'Just show me the answer');
+    row.appendChild(chk); row.appendChild(skip); el.appendChild(box); el.appendChild(row);
+    var ans = h('div', 'ans hid'), score = h('div', 'kwscore');
+    function norm(s) { return String(s).toLowerCase().replace(/\$[^$]*\$/g, ' ').replace(/[^a-z0-9 ]+/g, ' '); }
+    function has(text, kw) {
+      var words = norm(kw).split(' ').filter(function (w) { return w.length > 2; });
+      if (!words.length) return text.indexOf(norm(kw).trim()) >= 0;
+      return words.every(function (w) { return text.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
     }
-    var tip = h('p', 'paper', chain.length ? 'Say the answer out loud first. Then tap the links in the right order.' : 'Say the answer out loud, or write it. Then check.');
-    var skip = h('button', 'b', chain.length ? 'Just show me the answer' : 'Show the answer'); skip.onclick = finish;
-    el.appendChild(tip);
-    if (chain.length) {
-      var idx = chain.map(function (s, i) { return i; }), k, t;
-      for (k = idx.length - 1; k > 0; k--) { var j = (k * 7 + 3) % (k + 1); t = idx[k]; idx[k] = idx[j]; idx[j] = t; }
-      if (idx.every(function (v, i) { return v === i; }) && idx.length > 1) idx.reverse();
-      idx.forEach(function (i) {
-        var b = h('button', 'b chip', inl(chain[i]));
-        b.onclick = function () {
-          if (i === got) { built.appendChild(h('li', '', inl(chain[i]))); b.remove(); got++; if (got === chain.length) finish(); }
-          else { b.classList.add('wrong'); setTimeout(function () { b.classList.remove('wrong'); }, 500); }
-        };
-        pool.appendChild(b);
-      });
-      el.appendChild(built); el.appendChild(pool);
+    function finish(checked) {
+      ans.classList.remove('hid'); row.remove();
+      if (checked && kws.length) {
+        var tx = ' ' + norm(box.value) + ' ', n = 0;
+        var chips = kws.map(function (w) { var ok = has(tx, w); if (ok) n++; return '<span class="' + (ok ? 'hit' : 'miss') + '">' + (ok ? '&#10003; ' : '&#10007; ') + inl(w) + '</span>'; }).join(' ');
+        score.innerHTML = '<b>Key words you used: ' + n + ' of ' + kws.length + '</b><div class="kw">' + chips + '</div>';
+      }
     }
-    el.appendChild(skip);
+    chk.onclick = function () { finish(true); }; skip.onclick = function () { finish(false); };
+    ans.appendChild(score);
     if (c.model) ans.appendChild(h('div', 'model', '<div class="ml">Write it like this in the exam:</div>' + md(c.model)));
-    if (c.keywords) ans.appendChild(h('p', 'kw', '<b>Words the marker looks for:</b> ' + c.keywords.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')));
+    if (chain.length) ans.appendChild(h('ol', 'chain', chain.map(function (s) { return '<li>' + inl(s) + '</li>'; }).join('')));
+    if (kws.length) ans.appendChild(h('p', 'kw', '<b>Words the marker looks for:</b> ' + kws.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')));
     ans.appendChild(rateRow(key)); el.appendChild(ans);
     return { el: el, all: finish };
   };
@@ -435,7 +435,7 @@
       pick.st[s] = lessonsOf(s).some(function (L) { return mem.done[L.id]; }) || s === '1';
       var b = h('button', 'b' + (pick.st[s] ? ' on' : ''), 'Stage ' + s); b.onclick = function () { pick.st[s] = !pick.st[s]; b.classList.toggle('on', pick.st[s]); }; opts.appendChild(b);
     });
-    [['draw', 'Draw'], ['say', 'Say'], ['check', 'Quick checks'], ['tut', 'Tutorial questions']].forEach(function (t) {
+    [['draw', 'Draw'], ['say', 'Type it'], ['check', 'Quick checks'], ['tut', 'Tutorial questions']].forEach(function (t) {
       var b = h('button', 'b' + (pick.types[t[0]] ? ' on' : ''), t[1]); b.onclick = function () { pick.types[t[0]] = !pick.types[t[0]]; b.classList.toggle('on', pick.types[t[0]]); }; opts.appendChild(b);
     });
     var rb = h('button', 'b', 'Only my "redo later" cards'); rb.onclick = function () { pick.redo = !pick.redo; rb.classList.toggle('on', pick.redo); }; opts.appendChild(rb);

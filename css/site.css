@@ -267,3 +267,6 @@ h1 .num{color:var(--c);margin-right:8px}
 body.split .app{margin-right:min(44vw,640px)}
 body.split #notesb{right:calc(min(44vw,640px) + 18px)}
 @media (max-width:900px){#fside{width:100vw}body.split .app{margin-right:0}}
+
+.typeit{width:100%;font:inherit;font-size:1em;padding:10px 12px;border:1.5px solid var(--rule);background:var(--page);color:var(--ink);resize:vertical;margin:6px 0 10px}
+.kwscore{margin:10px 0}.kwscore .hit{border-color:var(--ok);color:var(--ok);background:#f1faf4}.kwscore .miss{border-color:#c0392b;color:#c0392b;background:#fdf1ef}
