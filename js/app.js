@@ -589,10 +589,15 @@
   var main, navEl, cur = null;
   function setTitle(t) { document.title = (t ? t + ' · ' : '') + 'SSD Lock-In'; }
   function cardsOf(L) { return [{ t: 'goals' }].concat(L.cards || []); }
+  function focusOn() { return !mem.prefs.fullLessons; }
+  function cutSig(c) { return c.t + '|' + String(c.title || c.prompt || c.q || '').replace(/\s+/g, ' ').slice(0, 40); }
+  function isCut(L, k) { var c = SSD.cut && SSD.cut[L.id], card = k > 0 && L.cards[k - 1]; return !!(focusOn() && c && card && !card.core && c.indexOf(cutSig(card)) >= 0); }
 
   function viewLesson(id, at) {
     var L = SSD.lessons[id]; if (!L) return viewHome();
-    var cards = cardsOf(L), i = at != null ? at : (mem.pos[id] || 0); i = Math.max(0, Math.min(cards.length - 1, i));
+    var all0 = cardsOf(L), vis = []; all0.forEach(function (c, k) { if (!isCut(L, k)) vis.push(k); });
+    var cards = all0, j = at != null ? at : (mem.pos[id] || 0), i = 0;
+    j = Math.max(0, Math.min(cards.length - 1, j)); while (j < cards.length - 1 && vis.indexOf(j) < 0) j++; i = Math.max(0, vis.indexOf(j));
     var S = SSD.stages[String(id).split('.')[0]] || {};
     setTitle(id + ' ' + L.title);
     main.innerHTML = ''; main.className = 'c' + (S.id || 1);
@@ -602,22 +607,28 @@
     var back = h('button', 'b', '&larr; Back'), fwd = h('button', 'b pri', 'Next &rarr;'), count = h('span', 'count');
     foot.appendChild(back); foot.appendChild(count); foot.appendChild(fwd);
     var all = h('button', 'linkb', 'Show everything on this card'); page.appendChild(all);
-    cards.forEach(function (c, k) { var d = h('button', 'seg t-' + c.t); d.title = (KICK[c.t] || '') + (c.title ? ': ' + c.title.replace(/\$/g, '') : ''); d.onclick = function () { go(k); }; prog.appendChild(d); });
+    vis.forEach(function (ck, k) { var c = cards[ck], d = h('button', 'seg t-' + c.t); d.title = (KICK[c.t] || '') + (c.title ? ': ' + c.title.replace(/\$/g, '') : ''); d.onclick = function () { go(k); }; prog.appendChild(d); });
+    var nCut = cards.length - vis.length;
+    if (SSD.cut && SSD.cut[id]) {
+      var ft = h('p', 'focust', focusOn() ? '&#127919; <b>Exam focus is on.</b> ' + nCut + ' extra card' + (nCut === 1 ? '' : 's') + ' that never come up in the papers ' + (nCut === 1 ? 'is' : 'are') + ' hidden. <button class="linkb">Show all ' + cards.length + ' cards</button>' : 'Showing every card. <button class="linkb">Turn Exam focus back on</button>');
+      ft.querySelector('button').onclick = function () { mem.prefs.fullLessons = focusOn(); save(); viewLesson(id, vis[i]); paintNav(); };
+      page.appendChild(ft);
+    }
     var live;
     function go(k) {
-      i = k; mem.pos[id] = i; if (i === cards.length - 1) mem.done[id] = true; save();
-      slot.innerHTML = ''; live = renderCard(cards[i], L, id + '#' + i); slot.appendChild(live.wrap);
-      if (cards[i].core && (cards[i].t === 'draw' || cards[i].t === 'say') && !srGet(sidOf(L, cards[i]))) { srEnrol(sidOf(L, cards[i])); paintDue(); }
-      Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); d.classList.toggle('bmk', !!(mem.bm && mem.bm[id + '#' + k2])); });
-      if (live.bm) live.bm.addEventListener('click', function () { prog.children[i].classList.toggle('bmk', !!mem.bm[id + '#' + i]); });
-      count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = false;
-      var last = i === cards.length - 1, nx = nextLesson(id);
+      i = k; var ci = vis[i]; mem.pos[id] = ci; if (i === vis.length - 1) mem.done[id] = true; save();
+      slot.innerHTML = ''; live = renderCard(cards[ci], L, id + '#' + ci); slot.appendChild(live.wrap);
+      if (cards[ci].core && (cards[ci].t === 'draw' || cards[ci].t === 'say') && !srGet(sidOf(L, cards[ci]))) { srEnrol(sidOf(L, cards[ci])); paintDue(); }
+      Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); d.classList.toggle('bmk', !!(mem.bm && mem.bm[id + '#' + vis[k2]])); });
+      if (live.bm) live.bm.addEventListener('click', function () { prog.children[i].classList.toggle('bmk', !!mem.bm[id + '#' + ci]); });
+      count.textContent = (i + 1) + ' / ' + vis.length; back.disabled = false;
+      var last = i === vis.length - 1, nx = nextLesson(id);
       fwd.innerHTML = last ? (nx ? 'Next lesson: ' + esc(nx.id) + ' &rarr;' : 'Back to the plan') : 'Next &rarr;';
-      history.replaceState(null, '', '#/l/' + id + '/' + i); window.scrollTo(0, 0); paintNav();
+      history.replaceState(null, '', '#/l/' + id + '/' + ci); window.scrollTo(0, 0); paintNav();
     }
     function next() {
       if (live && live.advance && live.advance()) return;
-      if (i < cards.length - 1) go(i + 1); else { var nx = nextLesson(id); location.hash = nx ? '#/l/' + nx.id + '/0' : '#/'; }
+      if (i < vis.length - 1) go(i + 1); else { var nx = nextLesson(id); location.hash = nx ? '#/l/' + nx.id + '/0' : '#/'; }
     }
     function prev() { if (live && live.retreat && live.retreat()) return; if (i > 0) go(i - 1); }
     back.onclick = prev;
@@ -786,7 +797,7 @@
       var pool = [];
       allLessons().forEach(function (L) {
         if (!pick.st[String(L.id).split('.')[0]]) return;
-        cardsOf(L).forEach(function (c, k) { var key = L.id + '#' + k; if (pick.types[c.t] && (!pick.redo || mem.marks[key] === 'redo')) pool.push({ c: c, L: L, key: key }); });
+        cardsOf(L).forEach(function (c, k) { var key = L.id + '#' + k; if (isCut(L, k)) return; if (pick.types[c.t] && (!pick.redo || mem.marks[key] === 'redo')) pool.push({ c: c, L: L, key: key }); });
       });
       var fresh = pool.filter(function (p) { return !seen[p.key]; }); if (!fresh.length) { seen = {}; fresh = pool; }
       slot.innerHTML = '';
