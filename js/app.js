@@ -626,7 +626,7 @@
       page.appendChild(list);
     });
   }
-  function viewBookmarks() {
+  function viewBookmarks() {               // the bookmarked cards themselves, ready to study on this page
     setTitle('Bookmarks'); cur = null; main.innerHTML = ''; main.className = 'c1';
     var page = h('div', 'page'); main.appendChild(page);
     page.appendChild(h('div', 'head', '<span class="sc">Bookmarks</span><span>Cards you saved to come back to</span>'));
@@ -634,15 +634,24 @@
     var all = Object.keys(mem.bm || {}).map(function (k) { var b = mem.bm[k]; b.key = k; return b; });
     if (!all.length) { page.appendChild(h('div', 'intro', md('Nothing saved yet. Press **🔖 Bookmark** on any lesson card (or the **B** key) to save it here.'))); return; }
     all.sort(function (a, b) { return parseFloat(a.l) - parseFloat(b.l) || String(a.l).length - String(b.l).length || a.i - b.i; });
-    var list = h('div', 'llist'), last = null;
+    page.appendChild(h('div', 'intro', md('Every card you saved, in full. Study them right here: **Next step** opens each one bit by bit.\n\nPress **🔖 Bookmarked** on a card to remove it.')));
+    var last = null, lives = [];
     all.forEach(function (b) {
-      var L = SSD.lessons[b.l]; if (!L) return;
-      if (b.l !== last) { list.appendChild(h('h3', 'bmh', esc(b.l) + ' ' + inl(L.title))); last = b.l; }
-      var row = h('div', 'lrow bmrow'), a = h('a', 'lt', '<small>' + esc(b.kind) + ' · card ' + (b.i + 1) + '</small>' + inl(b.label)); a.href = '#/l/' + b.l + '/' + b.i;
-      var x = h('button', 'b', 'Remove'); x.onclick = function () { delete mem.bm[b.key]; save(); viewBookmarks(); paintNav(); };
-      row.appendChild(h('span', 'num', '&#128278;')); row.appendChild(a); row.appendChild(x); list.appendChild(row);
+      var L = SSD.lessons[b.l], c = L && cardsOf(L)[b.i]; if (!c) return;
+      var S = String(b.l).split('.')[0];
+      if (b.l !== last) { page.appendChild(h('h2', 'bmh c' + S, esc(b.l) + ' ' + inl(L.title))); last = b.l; }
+      var box = h('div', 'bmcard c' + S), live = renderCard(c, L, b.key);
+      var go = h('a', 'plesson', 'Lesson ' + esc(b.l) + ', card ' + (b.i + 1) + ' &rarr;'); go.href = '#/l/' + b.l + '/' + b.i; live.wrap.querySelector('.chead').appendChild(go);
+      if (live.bm) live.bm.addEventListener('click', function () { box.classList.toggle('gone', !mem.bm[b.key]); paintNav(); });
+      box.appendChild(live.wrap);
+      if (live.advance) {
+        var row = h('div', 'steprow'), nx = h('button', 'b pri', 'Next step &rarr;'), al = h('button', 'b', 'Show everything');
+        nx.onclick = function () { if (!live.advance()) { nx.disabled = true; nx.textContent = 'All shown'; } };
+        al.onclick = function () { if (live.all) live.all(); nx.disabled = true; nx.textContent = 'All shown'; };
+        row.appendChild(nx); if (live.all) row.appendChild(al); box.appendChild(row);
+      }
+      page.appendChild(box); lives.push(live);
     });
-    page.appendChild(list);
   }
   function viewQuick(sid) {
     setTitle('Quick-fire'); cur = null; main.innerHTML = ''; main.className = 'c' + (sid || 1);

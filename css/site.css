@@ -326,3 +326,6 @@ a.b{text-decoration:none;color:var(--ink)}a.b.pri{color:#fff}
 @media print{.shc{break-inside:avoid}#fside,#prefs{display:none}}
 .lines .katex-display,.hintbox .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .pdeck{font-size:.92em;border-top:1px dashed var(--hair);padding-top:8px;margin-top:12px}.pdeck a{color:var(--c)}
+.bmh{margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--c);color:var(--c);font-size:1.25em}
+.bmcard{border-bottom:1px solid var(--hair);padding-bottom:18px;margin-bottom:18px}.bmcard .steprow{margin-top:10px}
+.bmcard.gone{opacity:.35}
