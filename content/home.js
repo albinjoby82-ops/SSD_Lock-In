@@ -12,7 +12,7 @@
     });
     s += K.text(bx[0] + bw / 2, by + bh + 24, 'the trunk: learn it properly', { a: 'middle', c: 'nt' });
     s += K.path('M' + (bx[0] + bw / 2) + ' ' + (by - 6) + 'C' + (bx[0] + bw / 2) + ' 14,' + (bx[3] + bw / 2) + ' 14,' + (bx[3] + bw / 2) + ' ' + (by - 10), 'gd') + K.text(W / 2, 20, 'the 7 rules from Stage 1 are used in every stage', { a: 'middle', c: 'tm' });
-    s += K.text(W / 2, H - 14, 'Drill: 10 minutes of mixed recall before every session', { a: 'middle', c: 'tb' });
+    s += K.text(W / 2, H - 14, 'Review: do the due cards before every session', { a: 'middle', c: 'tb' });
     return K.svg(W, H, s, { label: 'The four stages and how each builds on the one before' });
   };
   SSD.home = function (page, api) {
@@ -28,6 +28,10 @@
     page.appendChild(h('div', 'loop', [['See', 'A diagram builds up one piece at a time.'], ['Play', 'You change something and watch what moves.'], ['Draw', 'You draw it on paper from memory, then check.'], ['Say', 'You explain it in a chain of short links.'], ['Do', 'The real tutorial question, at the right moment.']].map(function (x, i) { return '<div><b>' + (i + 1) + '. ' + x[0] + '</b>' + x[1] + '</div>'; }).join('')));
     page.appendChild(h('div', 'key', api.md('**Why this way.** The exam asks you to draw and explain from memory. Reading does not train that. Pulling it out of your own head does.\n\nSo the drawing and saying cards are the real study. Do them on paper every time, even when they feel slow.')));
 
+    page.appendChild(h('h3', '', 'Review: how it sticks'));
+    page.appendChild(h('div', 'intro', api.md('Every **diagram** and **written answer** the 2014 to 2018 papers asked for is in the **Review** deck, marked *Exam deck* in the lessons.\n\nRate each one: **Missed it** brings it back in 10 minutes, **Nearly** tomorrow, **Got it** after 1, then 2, then 4 days.\n\nStuck on a diagram? Use **Hint: the draw order** or **Study it first**, then hide it and draw it again.')));
+    var rv = h('p'), ra = h('a', 'b', 'Open Review'); ra.href = '#/review'; rv.appendChild(ra); page.appendChild(rv);
+
     page.appendChild(h('h3', '', 'The 4 stages'));
     var grid = h('div', 'stagegrid');
     Object.keys(SSD.stages).sort().forEach(function (s) {
@@ -40,10 +44,10 @@
     page.appendChild(h('h3', '', 'A 5 day plan'));
     page.appendChild(h('table', 'fs', [
       ['Day 1', 'Stage 1. Do not rush it. Everything later leans on it.'],
-      ['Day 2', '10 min Drill. Then Stage 2.'],
-      ['Day 3', '10 min Drill. Then Stage 3.'],
-      ['Day 4', '10 min Drill. Then Stage 4.'],
-      ['Day 5', 'Drill with all four stages ticked. Then redo every tutorial question on paper, without looking.']
+      ['Day 2', 'Review the due cards. Then Stage 2.'],
+      ['Day 3', 'Review the due cards. Then Stage 3.'],
+      ['Day 4', 'Review the due cards. Then Stage 4.'],
+      ['Day 5', 'Review: "Everything once". Then redo every tutorial question on paper, without looking.']
     ].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>'; }).join('')));
     page.appendChild(h('div', 'intro', api.md('Short on time? Do Stage 1 lessons on **energy bands** and all of Stage 2 first. They carry the most marks, and Stages 3 and 4 are built from them.')));
   };

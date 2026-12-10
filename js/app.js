@@ -70,16 +70,101 @@
 
   var KICK = { quick: 'Quick-fire', wrap: 'Wrap-up', goals: 'Start', see: 'See it', play: 'Play with it', check: 'Quick check', draw: 'Draw it', say: 'Type it', eq: 'Equation', tut: 'Tutorial question', recap: 'The pattern', text: 'Read' };
 
+  /* ---------- review deck: spaced repetition for the diagrams (draw) and written answers (say) ----------
+     mem.sr[sid] = { b: box 0..4, due: ms, n: times rated, last, miss: [mark indexes left out last time] }
+     Missed -> back in 10 minutes.  Nearly -> tomorrow.  Got it -> 1, then 2, then 4, then 7 days.
+     A study day starts at 04:00, so cards done late at night still come back the next morning. */
+  var IV = [0, 1, 2, 4, 7], MIN = 60e3;
+  function hash36(s) { var x = 5381, i; for (i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
+  function sidOf(L, c) { return c._sid || (c._sid = (L ? L.id : 'x') + (c.t === 'draw' ? 'd' : 's') + hash36(String(c.prompt || ''))); }
+  function studyDay(ts, plus) { var d = new Date(ts - 4 * 3600e3); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (plus || 0)); return d.getTime() + 4 * 3600e3; }
+  function srGet(sid) { return (mem.sr || {})[sid]; }
+  function srEnrol(sid, due) { mem.sr = mem.sr || {}; if (!mem.sr[sid]) { mem.sr[sid] = { b: 0, n: 0, due: due != null ? due : Date.now() + 10 * MIN, t0: Date.now() }; save(); } return mem.sr[sid]; }
+  function srRate(sid, g, missed) {
+    var s = srEnrol(sid), now = Date.now(), today = studyDay(now);
+    s.n = (s.n || 0) + 1; s.last = now; s.g = g;
+    if (missed && missed.length) s.miss = missed; else delete s.miss;
+    if (g === 0) { s.b = 0; s.due = now + 10 * MIN; }
+    else if (g === 1) { s.b = Math.max(1, s.b); s.due = studyDay(now, 1); }
+    else { if (s.up !== today) { s.b = Math.min(4, s.b + 1); s.up = today; } s.b = Math.max(1, s.b); s.due = studyDay(now, IV[s.b]); }
+    save(); return s;
+  }
+  function whenText(due) {
+    var now = Date.now(); if (due <= now) return 'now';
+    if (due - now < 60 * MIN) return 'in ' + Math.max(1, Math.round((due - now) / MIN)) + ' minutes';
+    var d = Math.round((studyDay(due) - studyDay(now)) / 864e5); return d <= 0 ? 'later today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days';
+  }
+  function deckCards() {                 // every draw and type-it card, with its lesson
+    if (deckCards.c) return deckCards.c; var a = [];
+    allLessons().forEach(function (L) { (L.cards || []).forEach(function (c) { if (c.t === 'draw' || c.t === 'say') a.push({ L: L, c: c, sid: sidOf(L, c) }); }); });
+    return (deckCards.c = a);
+  }
+  function inDeck() { return deckCards().filter(function (x) { return srGet(x.sid); }); }
+  function dueCards(kind) {
+    var now = Date.now();
+    return inDeck().filter(function (x) { return srGet(x.sid).due <= now && (!kind || x.c.t === kind); })
+      .sort(function (a, b) { var A = srGet(a.sid), B = srGet(b.sid); return A.b - B.b || A.due - B.due; });
+  }
+  function estMin(list) { var m = 0; list.forEach(function (x) { m += x.c.t === 'draw' ? 1.5 : 2; }); return Math.max(1, Math.round(m)); }
+  function paintDue() {
+    var n = dueCards().length, pill = document.getElementById('revb');
+    if (pill) { pill.innerHTML = 'Review' + (n ? ' <i>' + n + '</i>' : ''); pill.classList.toggle('due', n > 0); }
+    var nl = document.querySelector('nav .nl.rev i'); if (nl) { nl.textContent = n || ''; nl.classList.toggle('hid', !n); }
+  }
+  function dueBanner(text) {
+    var d = dueCards(); if (!d.length) return null;
+    var a = h('a', 'duebar', '<b>' + d.length + ' review card' + (d.length > 1 ? 's are' : ' is') + ' due</b><span>' + (text || 'Do them first. About ' + estMin(d) + ' min.') + '</span><em>Start &rarr;</em>');
+    a.href = '#/review/go'; return a;
+  }
+  function examLine(refs) { return h('div', 'examl', '<span>&#9733; The exam asked for this</span> ' + refs.map(function (r) { return '<b>' + esc(r) + '</b>'; }).join(' ')); }
+  SSD.deckSpec = []; SSD.deck = function (list) { SSD.deckSpec = SSD.deckSpec.concat(list); };
+  function resolveDeck() {               // mark the exam deck's cards (content/r.js); add the new ones it defines
+    SSD.deckSpec.forEach(function (e) {
+      var L = SSD.lessons[e.l]; if (!L) { console.warn('deck: no lesson ' + e.l); return; }
+      if (e.card) {
+        var at = -1; if (e.after) L.cards.forEach(function (c, i) { if (at < 0 && cardText(c).indexOf(e.after) === 0) at = i + 1; });
+        if (at < 0) { if (e.after) console.warn('deck: no card "' + e.after + '" in ' + e.l); at = L.cards.length; L.cards.forEach(function (c, i) { if ((c.t === 'wrap' || c.t === 'recap') && i < at) at = i; }); }
+        e.card.core = e; L.cards.splice(at, 0, e.card); return;
+      }
+      var hit = L.cards.filter(function (c) { return c.t === e.t && String(c.prompt || '').indexOf(e.has) >= 0; });
+      if (hit.length !== 1) console.warn('deck: ' + hit.length + ' cards match "' + e.has + '" in ' + e.l);
+      if (hit.length) hit[0].core = e;
+    });
+    deckCards.c = null;
+    allLessons().forEach(function (L) {   // lessons finished before the deck existed: their exam cards start now
+      if (mem.done[L.id]) (L.cards || []).forEach(function (c) { if (c.core && (c.t === 'draw' || c.t === 'say')) srEnrol(sidOf(L, c), Date.now()); });
+    });
+  }
+  SSD.pfigs = function (list) {          // add a drawn sketch to a past-paper solution that only had words
+    list.forEach(function (x) { var it = findPast(x[0]); if (it) it.steps.push(x[1]); else console.warn('pfigs: no past-paper item ' + x[0]); });
+  };
+  function deckFor(it) {                 // the exam-deck cards that drill this past-paper question
+    return deckCards().filter(function (x) { return x.c.core && (x.c.core.exam || []).some(function (r) { return it.refs.some(function (q) { return q.indexOf(r) === 0 || r.indexOf(q) === 0; }); }); });
+  }
+  SSD.srDebug = { rate: srRate, get: srGet, due: dueCards, deck: deckCards, sid: sidOf };
+
   /* ---------- self marking ---------- */
-  function rateRow(key) {
-    var row = h('div', 'rate');
+  // rateRow(key)          two buttons, for worked questions
+  // rateRow(key, sr)      three buttons that also schedule the card.  sr = { sid, core, hinted(), missed(), onRate(g) }
+  function rateRow(key, sr) {
+    var row = h('div', 'rate'), note = h('div', 'ratenote'), box = h('div', 'ratebox');
     row.appendChild(h('span', 'rl', 'How did that go?'));
-    [['ok', 'Got it'], ['redo', 'Redo later']].forEach(function (o) {
-      var b = h('button', 'b' + (mem.marks[key] === o[0] ? ' on' : ''), o[1]);
-      b.onclick = function () { mem.marks[key] = o[0]; save(); Array.prototype.forEach.call(row.querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); };
+    (sr ? [[0, 'Missed it'], [1, 'Nearly'], [2, 'Got it']] : [['ok', 'Got it'], ['redo', 'Redo later']]).forEach(function (o) {
+      var b = h('button', 'b' + (sr ? ' g' + o[0] : mem.marks[key] === o[0] ? ' on' : ''), o[1]);
+      b.onclick = function () {
+        Array.prototype.forEach.call(row.querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
+        if (!sr) { mem.marks[key] = o[0]; save(); return; }
+        var g = o[0], capped = g === 2 && sr.hinted && sr.hinted(), st = null; if (capped) { g = 1; b.classList.remove('on'); row.querySelector('.g1').classList.add('on'); }
+        if (key) mem.marks[key] = g === 2 ? 'ok' : 'redo';
+        if (sr.core || g < 2 || srGet(sr.sid)) st = srRate(sr.sid, g, sr.missed ? sr.missed() : null); else save();
+        note.innerHTML = st ? (capped ? 'You used a hint, so this counts as <b>Nearly</b>. ' : '') + (sr.review && g === 0 ? 'You get it again <b>at the end of this round</b>.' : 'This card comes back <b>' + whenText(st.due) + '</b>.') : '';
+        paintDue(); if (sr.onRate) sr.onRate(g);
+      };
       row.appendChild(b);
     });
-    return row;
+    box.appendChild(row); box.appendChild(note);
+    box.suggest = function (g) { Array.prototype.forEach.call(row.querySelectorAll('button'), function (x) { x.classList.toggle('sug', x.classList.contains('g' + g)); }); };
+    return box;
   }
 
   /* ---------- card renderers.  Each returns {el, advance()} ; advance() is true if it used the key press ---------- */
@@ -91,6 +176,7 @@
     if (L.need) el.appendChild(h('p', 'need', '<b>You need first:</b> ' + inl(L.need)));
     if (L.rules && L.rules.length) { var p = h('p', 'need', '<b>Rules used:</b> '); L.rules.forEach(function (n) { p.appendChild(ruleChip(n)); }); el.appendChild(p); }
     el.appendChild(h('p', 'srcl', (L.time ? 'About ' + L.time + ' minutes. ' : '') + (L.src ? 'From: ' + esc(L.src) : '')));
+    var db = dueBanner('Warm up with them before this lesson.'); if (db) el.appendChild(db);
     el.appendChild(h('p', 'how', 'Have paper and a pen beside you. Press <kbd>Space</kbd> or <kbd>&rarr;</kbd> to move on.'));
     return { el: el };
   };
@@ -149,56 +235,168 @@
     if (c.look) el.appendChild(h('div', 'look', '<b>Look for:</b><ul>' + c.look.map(function (l) { return '<li>' + inl(l) + '</li>'; }).join('') + '</ul>'));
     return { el: el };
   };
-  R.draw = function (c, L, key) {
-    var el = h('div');
-    el.appendChild(h('div', 'prompt', md(c.prompt)));
-    if (c.given) el.appendChild(figBox(c.given));
-    el.appendChild(h('p', 'paper', 'Draw it on paper now. No peeking.' + (c.hint ? ' <span class="hint">Stuck? ' + inl(c.hint) + '</span>' : '')));
-    var btn = h('button', 'b pri', 'I have drawn it. Show the answer'), ans = h('div', 'ans hid');
-    ans.appendChild(figBox(c.fig));
-    if (c.marks) {
-      var ul = h('ul', 'marks'); ans.appendChild(h('p', 'ml', 'Tick what your drawing has. Each tick is a mark in the exam:'));
-      c.marks.forEach(function (m) { var li = h('li'); var lb = h('label'); var cb = h('input'); cb.type = 'checkbox'; lb.appendChild(cb); lb.appendChild(h('span', '', inl(m))); li.appendChild(lb); ul.appendChild(li); });
-      ans.appendChild(ul);
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function stepCount(html) { var n = 0; String(html).replace(/data-s="(\d+)"/g, function (m, d) { n = Math.max(n, +d); return m; }); return n; }
+  function buildSpec(spec) { return spec && spec.o && spec.o.steps === false ? { f: spec.f, o: Object.assign({}, spec.o, { steps: true }) } : spec; }
+  function seeCaptions(L, spec, n) {     // the See card of this lesson that builds the same figure, if its step count matches
+    var nm = typeof spec === 'string' ? spec : spec && spec.f, out = null; if (!nm || !L) return null;
+    (L.cards || []).forEach(function (c) { var f = c.t === 'see' && c.fig; if (f && (typeof f === 'string' ? f : f.f) === nm && (c.steps || []).length === n) out = c.steps; });
+    return out;
+  }
+  /* a sketch pad laid over the (hidden) answer: draw with a finger or mouse, then the answer appears under your lines */
+  function sketchPad(spec, onClose) {
+    var wrap = h('div', 'padwrap'), bar = h('div', 'padbar'), box = h('div', 'pad'), holder = figBox(spec), cv = document.createElement('canvas'), strokes = [], live = null;
+    holder.classList.add('ghost'); box.appendChild(holder); box.appendChild(cv);
+    var undo = h('button', 'b', 'Undo'), clear = h('button', 'b', 'Clear'), tog = h('button', 'b hid', 'Hide my lines'), x = h('button', 'b', 'Close pad');
+    bar.appendChild(h('span', 'rl', 'Sketch here with your finger or the mouse.')); bar.appendChild(undo); bar.appendChild(clear); bar.appendChild(tog); bar.appendChild(x);
+    wrap.appendChild(bar); wrap.appendChild(box);
+    function paint() {
+      var g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+      g.lineWidth = 2.6 * (window.devicePixelRatio || 1); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#d2560a';
+      strokes.forEach(function (s) { g.beginPath(); s.forEach(function (p, i) { if (i) g.lineTo(p[0] * W, p[1] * H); else g.moveTo(p[0] * W, p[1] * H); }); if (s.length === 1) g.lineTo(s[0][0] * W + 0.5, s[0][1] * H); g.stroke(); });
     }
-    if (c.trap) ans.appendChild(h('div', 'trap', '<b>Common slip:</b> ' + inl(c.trap)));
-    ans.appendChild(rateRow(key));
-    function show() { ans.classList.remove('hid'); btn.remove(); Array.prototype.forEach.call(ans.querySelectorAll('[data-s]'), function (g) { g.classList.remove('hid'); }); }
-    btn.onclick = show; el.appendChild(btn); el.appendChild(ans);
-    return { el: el, advance: function () { if (ans.classList.contains('hid')) { show(); return true; } return false; }, all: show };
-  };
-  R.say = function (c, L, key) {
-    var el = h('div'), chain = c.chain || [], kws = c.keywords || [];
+    function fit() { if (!document.body.contains(cv)) { window.removeEventListener('resize', fit); return; } var r = box.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); paint(); }
+    function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } live = [pt(e)]; strokes.push(live); paint(); });
+    cv.addEventListener('pointermove', function (e) { if (!live) return; e.preventDefault(); live.push(pt(e)); paint(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { cv.addEventListener(n, function () { live = null; }); });
+    undo.onclick = function () { strokes.pop(); paint(); }; clear.onclick = function () { strokes = []; paint(); };
+    tog.onclick = function () { cv.classList.toggle('hid'); tog.textContent = cv.classList.contains('hid') ? 'Show my lines' : 'Hide my lines'; };
+    x.onclick = function () { wrap.remove(); if (onClose) onClose(); };
+    setTimeout(fit, 0); setTimeout(fit, 300); window.addEventListener('resize', fit);
+    return { el: wrap, used: function () { return strokes.length > 0; },
+      reveal: function () {
+        holder.classList.remove('ghost'); Array.prototype.forEach.call(holder.querySelectorAll('[data-s]'), function (g) { g.classList.remove('hid'); });
+        undo.remove(); clear.remove(); x.remove(); tog.classList.remove('hid'); cv.style.pointerEvents = 'none'; bar.querySelector('.rl').textContent = 'Your lines are on top of the answer.'; box.classList.add('shown');
+      } };
+  }
+  /* a tick list that keeps score; used for the mark list (draw) and the points (type it) */
+  function tickList(items, label, onChange) {
+    var box = h('div'), ul = h('ul', 'marks'), sc = h('b', 'mscore'), cbs = [];
+    var p = h('p', 'ml', label + ' '); p.appendChild(sc); box.appendChild(p);
+    items.forEach(function (m) { var li = h('li'), lb = h('label'), cb = h('input'); cb.type = 'checkbox'; cbs.push(cb); lb.appendChild(cb); lb.appendChild(h('span', '', inl(m))); li.appendChild(lb); ul.appendChild(li); cb.onchange = paint; });
+    box.appendChild(ul);
+    function count() { return cbs.filter(function (c) { return c.checked; }).length; }
+    function paint() { var n = count(); sc.textContent = n ? n + ' of ' + cbs.length : ''; if (onChange) onChange(n, cbs.length); }
+    box.missed = function () { if (!count()) return []; var a = []; cbs.forEach(function (c, i) { if (!c.checked) a.push(i); }); return a; };
+    return box;
+  }
+  function lastMiss(st, items, label) {
+    if (!st || !st.miss || !st.miss.length || !items) return null;
+    var li = st.miss.filter(function (i) { return items[i]; }).map(function (i) { return '<li>' + inl(items[i]) + '</li>'; }).join('');
+    return li ? h('div', 'lastmiss', '<b>' + label + '</b><ul>' + li + '</ul>') : null;
+  }
+  R.draw = function (c, L, key, ctx) {
+    ctx = ctx || {};
+    var el = h('div'), sid = sidOf(L, c), core = c.core, st = srGet(sid), used = false, shown = false, pad = null;
+    var write = !!c.lines, order = c.order || (core && core.order), bs = buildSpec(c.fig), nb = c.fig ? stepCount(fig(bs)) : 0;
     el.appendChild(h('div', 'prompt', md(c.prompt)));
+    if (core && core.exam) el.appendChild(examLine(core.exam));
+    if (c.given) el.appendChild(figBox(c.given));
+    var lm = lastMiss(st, c.marks, 'Last time you left out:'); if (lm) el.appendChild(lm);
+    el.appendChild(h('p', 'paper', (write ? 'Write it out on paper now. No peeking.' : 'Draw it on paper now. No peeking.') + (c.hint ? ' <span class="hint">Stuck? ' + inl(c.hint) + '</span>' : '')));
+    var btn = h('button', 'b pri', write ? 'I have written it. Show the answer' : 'I have drawn it. Show the answer'), ans = h('div', 'ans hid');
+    var tools = h('div', 'steprow tools'), hintBox = h('div', 'hintbox hid'), study = h('div', 'study hid');
+    var hb = h('button', 'b', write ? 'Hint: the steps' : order ? 'Hint: the draw order' : 'Hint: what it must show');
+    hintBox.innerHTML = order ? '<div class="ml">' + (write ? 'Go in this order:' : 'Draw it in this order:') + '</div><ol>' + order.map(function (s) { return '<li>' + inl(s) + '</li>'; }).join('') + '</ol>'
+      : '<div class="ml">It needs these ' + (c.marks || []).length + ' things:</div><ul>' + (c.marks || []).map(function (s) { return '<li>' + inl(s) + '</li>'; }).join('') + '</ul>';
+    hb.onclick = function () { used = true; hintBox.classList.remove('hid'); hb.disabled = true; };
+    var sb = h('button', 'b', 'Study it first');
+    function openStudy() {
+      used = true; study.innerHTML = ''; study.classList.remove('hid'); sb.disabled = true;
+      study.appendChild(h('div', 'ml', nb > 1 ? 'Copy each stroke on paper as it appears.' : write ? 'Read it line by line. Say each line out loud.' : 'Look for 20 seconds. Say what each line is.'));
+      var fb = write ? h('div', 'lines', md(c.lines)) : figBox(bs), cap = h('p', 'studycap'), k = nb > 1 ? 1 : nb, caps = nb > 1 ? seeCaptions(L, c.fig, nb) : null;
+      study.appendChild(fb); study.appendChild(cap);
+      var nx = h('button', 'b pri'), hide = h('button', 'b', 'Hide it. Now do it from memory'), row = h('div', 'steprow');
+      function paint() {
+        Array.prototype.forEach.call(fb.querySelectorAll('[data-s]'), function (g) { var s = +g.getAttribute('data-s'); g.classList.toggle('hid', nb > 1 && s > k); g.classList.toggle('new', nb > 1 && s === k && k > 1); });
+        cap.innerHTML = caps ? '<b>' + k + '.</b> ' + inl(caps[k - 1]) : ''; nx.textContent = k < nb ? 'Next stroke (' + k + ' of ' + nb + ')' : 'All ' + nb + ' strokes shown'; nx.disabled = k >= nb;
+      }
+      nx.onclick = function () { if (k < nb) { k++; paint(); } };
+      hide.onclick = function () { study.classList.add('hid'); study.innerHTML = ''; sb.disabled = false; sb.textContent = 'Study it again'; };
+      if (nb > 1) row.appendChild(nx); row.appendChild(hide); study.appendChild(row); paint();
+    }
+    sb.onclick = openStudy;
+    var pb = h('button', 'b', '&#9998; Sketch on screen');
+    function openPad() { if (pad || shown) return; pad = sketchPad(c.fig, function () { pad = null; pb.disabled = false; mem.prefs.pad = false; save(); }); el.insertBefore(pad.el, btn); pb.disabled = true; mem.prefs.pad = true; save(); }
+    pb.onclick = openPad;
+    tools.appendChild(hb); tools.appendChild(sb); if (!write) tools.appendChild(pb);
+    var ticks = c.marks ? tickList(c.marks, write ? 'Tick the lines you wrote. Each one earns marks:' : 'Tick what your drawing has. Each tick is a mark in the exam:', function (n, of) { rr.suggest(n === of ? 2 : n * 2 >= of ? 1 : 0); }) : null;
+    var rr = rateRow(key, { sid: sid, core: !!core, hinted: function () { return used; }, missed: function () { return ticks ? ticks.missed() : []; }, onRate: ctx.onRate, review: ctx.review });
+    function show() {
+      if (shown) return; shown = true; study.classList.add('hid'); study.innerHTML = ''; btn.remove(); tools.remove(); hintBox.classList.add('hid');
+      if (order && !write) ans.insertBefore(h('div', 'hintbox', hintBox.innerHTML), ans.firstChild);
+      if (pad) pad.reveal(); else if (write) ans.insertBefore(h('div', 'lines', md(c.lines)), ans.firstChild); else { var fb = figBox(c.fig); Array.prototype.forEach.call(fb.querySelectorAll('[data-s]'), function (g) { g.classList.remove('hid'); }); ans.insertBefore(fb, ans.firstChild); }
+      ans.classList.remove('hid');
+    }
+    if (ticks) ans.appendChild(ticks);
+    if (c.trap) ans.appendChild(h('div', 'trap', '<b>Common slip:</b> ' + inl(c.trap)));
+    ans.appendChild(rr);
+    btn.onclick = show; el.appendChild(tools); el.appendChild(hintBox); el.appendChild(study); el.appendChild(btn); el.appendChild(ans);
+    if (mem.prefs.pad && !write && !ctx.nopad) setTimeout(openPad, 0);
+    return { el: el, advance: function () { if (!shown) { show(); return true; } return false; }, all: show };
+  };
+  R.say = function (c, L, key, ctx) {
+    ctx = ctx || {};
+    var el = h('div'), chain = c.chain || [], kws = c.keywords || [], sid = sidOf(L, c), core = c.core, st = srGet(sid), used = false, open = false;
+    el.appendChild(h('div', 'prompt', md(c.prompt)));
+    if (core && core.exam) el.appendChild(examLine(core.exam));
     if (c.fig) el.appendChild(figBox(c.fig));
-    el.appendChild(h('p', 'paper', 'Type your answer like you would write it in the exam. Then check it.'));
+    var lm = lastMiss(st, chain, 'Last time you left out:'); if (lm) el.appendChild(lm);
+    el.appendChild(h('p', 'paper', 'Type your answer like you would write it in the exam. Then check it.' + (c.max ? ' <b>The exam limit is ' + c.max + ' words.</b>' : '')));
     mem.typed = mem.typed || {};
-    var box = h('textarea', 'typeit'); box.rows = 5; box.placeholder = 'Your answer…'; box.value = mem.typed[key] || '';
-    box.oninput = function () { mem.typed[key] = box.value; save(); };
+    var box = h('textarea', 'typeit'), wc = h('div', 'wc'); box.rows = 5; box.placeholder = 'Your answer…'; box.value = ctx.review || !key ? '' : (mem.typed[key] || '');
+    function words() { var n = (box.value.trim().match(/\S+/g) || []).length; wc.innerHTML = n + ' word' + (n === 1 ? '' : 's') + (c.max ? ' · limit ' + c.max : ''); wc.classList.toggle('over', !!c.max && n > c.max); }
+    box.oninput = function () { if (key && !ctx.review) { mem.typed[key] = box.value; save(); } words(); };
     var row = h('div', 'steprow'), chk = h('button', 'b pri', 'Check my answer'), skip = h('button', 'b', 'Just show me the answer');
-    row.appendChild(chk); row.appendChild(skip); el.appendChild(box); el.appendChild(row);
+    var tools = h('div', 'steprow tools'), hintBox = h('div', 'hintbox hid'), game = h('div', 'ordg hid');
+    var hk = h('button', 'b', 'Hint: key words'), ho = h('button', 'b', 'Hint: put the points in order');
+    hintBox.innerHTML = '<div class="ml">Build your answer from these:</div><p class="kw">' + kws.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ') + '</p>';
+    hk.onclick = function () { used = true; hintBox.classList.remove('hid'); hk.disabled = true; };
+    ho.onclick = function () {
+      used = true; ho.disabled = true; game.innerHTML = ''; game.classList.remove('hid');
+      var ord = chain.map(function (s, i) { return i; }), want = 0, list = h('div', 'ordl');
+      do { ord = shuffled(ord); } while (chain.length > 1 && ord.every(function (v, i) { return v === i; }));
+      game.appendChild(h('div', 'ml', 'Tap the points in the right order:')); game.appendChild(list);
+      ord.forEach(function (i) {
+        var b = h('button', 'b ordi', '<i></i>' + inl(chain[i]));
+        b.onclick = function () {
+          if (i !== want) { b.classList.add('wrong'); setTimeout(function () { b.classList.remove('wrong'); }, 500); return; }
+          b.classList.remove('wrong'); b.classList.add('right'); b.disabled = true; b.querySelector('i').textContent = (want + 1) + '.'; list.insertBefore(b, list.children[want] || null); want++;
+          if (want === chain.length) { var hd = h('button', 'b pri', 'Hide the points. Now type it from memory'); hd.onclick = function () { game.classList.add('hid'); game.innerHTML = ''; ho.disabled = false; box.focus(); }; game.appendChild(hd); }
+        };
+        list.appendChild(b);
+      });
+    };
+    if (kws.length) tools.appendChild(hk); if (chain.length > 1) tools.appendChild(ho);
+    row.appendChild(chk); row.appendChild(skip);
+    el.appendChild(box); el.appendChild(wc); el.appendChild(tools); el.appendChild(hintBox); el.appendChild(game); el.appendChild(row); words();
     var ans = h('div', 'ans hid'), score = h('div', 'kwscore');
     function norm(s) { return String(s).toLowerCase().replace(/\$[^$]*\$/g, ' ').replace(/[^a-z0-9 ]+/g, ' '); }
     function has(text, kw) {
-      var words = norm(kw).split(' ').filter(function (w) { return w.length > 2; });
-      if (!words.length) return text.indexOf(norm(kw).trim()) >= 0;
-      return words.every(function (w) { return text.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
+      var k = norm(kw).replace(/\s+/g, ' ').trim(), ws = k.split(' ').filter(function (w) { return w.length > 2; }), pairs = k.match(/\b[a-z] [a-z]{3,}/g) || [];
+      if (!ws.length) return text.indexOf(k) >= 0;
+      if (!pairs.every(function (pr) { return text.replace(/\s+/g, ' ').indexOf(pr.slice(0, 6)) >= 0; })) return false;   // "p-type" must not match "n-type"
+      return ws.every(function (w) { return text.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; });
     }
+    var ticks = chain.length ? tickList(chain, 'Tick the points you made:', function (n, of) { rr.suggest(n === of ? 2 : n * 2 >= of ? 1 : 0); }) : null;
+    var rr = rateRow(key, { sid: sid, core: !!core, hinted: function () { return used; }, missed: function () { return ticks ? ticks.missed() : []; }, onRate: ctx.onRate, review: ctx.review });
     function finish(checked) {
-      ans.classList.remove('hid'); row.remove();
-      if (checked && kws.length) {
+      if (open) return; open = true; ans.classList.remove('hid'); row.remove(); tools.remove(); hintBox.classList.add('hid'); game.classList.add('hid');
+      if (checked !== false && kws.length && box.value.trim()) {
         var tx = ' ' + norm(box.value) + ' ', n = 0;
         var chips = kws.map(function (w) { var ok = has(tx, w); if (ok) n++; return '<span class="' + (ok ? 'hit' : 'miss') + '">' + (ok ? '&#10003; ' : '&#10007; ') + inl(w) + '</span>'; }).join(' ');
-        score.innerHTML = '<b>Key words you used: ' + n + ' of ' + kws.length + '</b><div class="kw">' + chips + '</div>';
+        score.innerHTML = '<b>Key words you used: ' + n + ' of ' + kws.length + '</b><div class="kw">' + chips + '</div>'; if (kwl) kwl.remove();
       }
     }
-    chk.onclick = function () { finish(true); }; skip.onclick = function () { finish(false); };
+    chk.onclick = function () { finish(true); }; skip.onclick = function () { used = true; finish(false); };
     ans.appendChild(score);
     if (c.model) ans.appendChild(h('div', 'model', '<div class="ml">Write it like this in the exam:</div>' + md(c.model)));
-    if (chain.length) ans.appendChild(h('ol', 'chain', chain.map(function (s) { return '<li>' + inl(s) + '</li>'; }).join('')));
-    if (kws.length) ans.appendChild(h('p', 'kw', '<b>Words the marker looks for:</b> ' + kws.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')));
-    ans.appendChild(rateRow(key)); el.appendChild(ans);
-    return { el: el, all: finish };
+    if (ticks) ans.appendChild(ticks);
+    var kwl = kws.length ? h('p', 'kw', '<b>Words the marker looks for:</b> ' + kws.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')) : null;
+    if (kwl) ans.appendChild(kwl);
+    ans.appendChild(rr); el.appendChild(ans);
+    return { el: el, all: function () { finish(true); }, shown: function () { return open; } };
   };
   R.eq = function (c) {
     var el = h('div');
@@ -301,14 +499,15 @@
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     ov.appendChild(box); document.body.appendChild(ov);
   }
-  function renderCard(c, L, key) {
-    var wrap = h('section', 'card t-' + c.t), head = h('div', 'chead');
-    head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + (KICK[c.t] || '') : '') : (KICK[c.t] || '')));
+  function renderCard(c, L, key, ctx) {
+    var wrap = h('section', 'card t-' + c.t + (c.core ? ' core' : '')), head = h('div', 'chead'), kick = c.kick || (c.t === 'draw' && c.lines ? 'Derive it' : KICK[c.t]) || '';
+    head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + kick : '') : kick));
+    if (c.core) head.appendChild(h('span', 'corechip', 'Exam deck'));
     (c.rules || []).forEach(function (n) { head.appendChild(ruleChip(n)); });
     wrap.appendChild(head);
     var title = c.title || (c.t === 'goals' ? L.title : '');
     if (title) wrap.appendChild(h('h2', '', inl(title)));
-    var r = (R[c.t] || R.text)(c, L, key);
+    var r = (R[c.t] || R.text)(c, L, key, ctx);
     wrap.appendChild(r.el);
     if (c.src) wrap.appendChild(h('p', 'srcl', esc(c.src)));
     if (L && key && key.indexOf('#') > 0) {           // bookmark this lesson card
@@ -342,6 +541,7 @@
     function go(k) {
       i = k; mem.pos[id] = i; if (i === cards.length - 1) mem.done[id] = true; save();
       slot.innerHTML = ''; live = renderCard(cards[i], L, id + '#' + i); slot.appendChild(live.wrap);
+      if (cards[i].core && (cards[i].t === 'draw' || cards[i].t === 'say') && !srGet(sidOf(L, cards[i]))) { srEnrol(sidOf(L, cards[i])); paintDue(); }
       Array.prototype.forEach.call(prog.children, function (d, k2) { d.classList.toggle('on', k2 === i); d.classList.toggle('past', k2 < i); d.classList.toggle('bmk', !!(mem.bm && mem.bm[id + '#' + k2])); });
       if (live.bm) live.bm.addEventListener('click', function () { prog.children[i].classList.toggle('bmk', !!mem.bm[id + '#' + i]); });
       count.textContent = (i + 1) + ' / ' + cards.length; back.disabled = false;
@@ -382,6 +582,7 @@
   function viewHome() {
     setTitle(''); cur = null; main.innerHTML = ''; main.className = 'c1';
     var page = h('div', 'page'); main.appendChild(page);
+    var db = dueBanner(); if (db) page.appendChild(db);
     if (SSD.home) SSD.home(page, { h: h, md: md, inl: inl, figBox: figBox, mem: mem, lessonsOf: lessonsOf, allLessons: allLessons });
   }
   function viewRules() {
@@ -506,6 +707,107 @@
     cur = { next: function () { if (live && live.advance && live.advance()) return; deal(); }, back: function () { if (live && live.retreat) live.retreat(); } };
   }
 
+  /* ---------- Review: the spaced-repetition page ----------
+     #/review            the deck and what is due
+     #/review/go         every due card (#/review/go/draw or /say for one kind)
+     #/review/all        every card in the deck once, weakest first (the day before the exam)
+     #/review/card/<sid> one card */
+  function srStatus(x) { var s = srGet(x.sid); return !s ? 'new' : s.due <= Date.now() ? 'due' : s.b >= 3 ? 'solid' : 'learn'; }
+  function viewReview(mode, arg) {
+    setTitle('Review'); cur = null; main.innerHTML = ''; main.className = 'c1';
+    var page = h('div', 'page'); main.appendChild(page);
+    if (mode === 'go' || mode === 'all' || mode === 'card') return reviewSession(page, mode, arg);
+    if (mode === 'sheet') return reviewSheet(page);
+    var core = deckCards().filter(function (x) { return x.c.core; }), mine = inDeck().filter(function (x) { return !x.c.core; }), all = core.concat(mine);
+    var due = dueCards(), n = { new: 0, due: 0, learn: 0, solid: 0 }; all.forEach(function (x) { n[srStatus(x)]++; });
+    page.appendChild(h('div', 'head', '<span class="sc">Review</span><span>The diagrams and written answers the exam asks for</span>'));
+    page.appendChild(h('h1', '', 'Review'));
+    page.appendChild(h('div', 'intro', md('Every **diagram** and **written answer** that the 2014 to 2018 papers asked for is a card here.\n\nA card comes back just before you would forget it: **10 minutes** after a miss, then the **next day**, then **2 days** later, then **4**.\n\nDo the due cards at the **start of every session**, before anything new.')));
+    page.appendChild(h('div', 'rtiles', [['due', 'Due now', n.due], ['learn', 'Learning', n.learn], ['solid', 'Solid', n.solid], ['new', 'Not started', n.new]].map(function (t) { return '<div class="rt ' + t[0] + '"><b>' + t[2] + '</b><span>' + t[1] + '</span></div>'; }).join('')));
+    var row = h('div', 'steprow');
+    if (due.length) {
+      var go = h('a', 'b pri', 'Start: ' + due.length + ' card' + (due.length > 1 ? 's' : '') + ', about ' + estMin(due) + ' min'); go.href = '#/review/go'; row.appendChild(go);
+      [['draw', 'Diagrams only'], ['say', 'Written answers only']].forEach(function (k) { var d = dueCards(k[0]); if (d.length && d.length < due.length) { var a = h('a', 'b', k[1] + ' (' + d.length + ')'); a.href = '#/review/go/' + k[0]; row.appendChild(a); } });
+    } else row.appendChild(h('span', 'rl', inDeck().length ? 'Nothing is due right now. Carry on with the lessons.' : 'Nothing here yet. Cards join the deck as you reach them in the lessons.'));
+    if (inDeck().length) { var ev = h('a', 'b', 'Everything once (' + inDeck().length + ')'); ev.href = '#/review/all'; ev.title = 'Every card you have started, weakest first. For the day before the exam.'; row.appendChild(ev); }
+    page.appendChild(row);
+    page.appendChild(h('h3', '', 'The exam deck'));
+    page.appendChild(h('p', 'srcl', core.filter(function (x) { return x.c.t === 'draw'; }).length + ' diagrams and ' + core.filter(function (x) { return x.c.t === 'say'; }).length + ' written answers. A card starts when you reach it in its lesson. "Missed it" or "Nearly" on any other lesson card adds that card too.'));
+    var LAB = { new: 'not started', due: 'due now', learn: '', solid: '' };
+    function rowOf(x) {
+      var s = srGet(x.sid), stt = srStatus(x), nm = (x.c.core && x.c.core.name) || String(x.c.prompt || '').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+      if (!(x.c.core && x.c.core.name) && nm.length > 96) { nm = nm.slice(0, 96).replace(/\s+\S*$/, ''); if ((nm.match(/\$/g) || []).length % 2) nm = nm.slice(0, nm.lastIndexOf('$')).trim(); nm += '…'; }
+      var a = h('a', 'lrow drow ' + stt, '<span class="num">' + (x.c.t === 'draw' ? (x.c.lines ? '&#8721;' : '&#9998;&#xFE0E;') : '&#9000;&#xFE0E;') + '</span><span class="lt">' + inl(nm) + '<small>' + (x.c.core && x.c.core.exam ? esc(x.c.core.exam.join(' · ')) + ' · ' : '') + 'Lesson ' + esc(x.L.id) + '</small></span><span class="tm">' + (stt === 'new' || stt === 'due' ? LAB[stt] : 'back ' + whenText(s.due)) + '</span><span class="dot"></span>');
+      a.href = '#/review/card/' + x.sid; return a;
+    }
+    stageIds().forEach(function (sid) {
+      var cs = core.filter(function (x) { return String(x.L.id).split('.')[0] === sid; }); if (!cs.length) return;
+      var d = h('details', 'dstage c' + sid); d.open = cs.some(function (x) { return srGet(x.sid); }) || sid === '1';
+      d.appendChild(h('summary', '', '<b>Stage ' + sid + ' · ' + esc(SSD.stages[sid].title) + '</b><em>' + cs.filter(function (x) { return srGet(x.sid); }).length + ' of ' + cs.length + ' started</em>'));
+      var list = h('div', 'llist'); cs.forEach(function (x) { list.appendChild(rowOf(x)); }); d.appendChild(list); page.appendChild(d);
+    });
+    if (mine.length) { page.appendChild(h('h3', '', 'Cards you added')); var l2 = h('div', 'llist'); mine.forEach(function (x) { l2.appendChild(rowOf(x)); }); page.appendChild(l2); }
+    var sh = h('p'), sa = h('a', 'b', 'All the diagrams and answers on one page'); sa.href = '#/review/sheet'; sh.appendChild(sa); page.appendChild(sh);
+    page.appendChild(h('p', 'srcl', '&#9998;&#xFE0E; diagram &nbsp; &#9000;&#xFE0E; written answer &nbsp; &#8721; derivation on paper'));
+  }
+  function reviewSheet(page) {            // the whole exam deck on one page, answers showing: for a last look and for printing
+    page.appendChild(h('div', 'head', '<span class="sc">Review</span><span>The whole exam deck on one page</span>'));
+    page.appendChild(h('h1', '', 'Every diagram and answer'));
+    page.appendChild(h('div', 'intro', md('The answers are **showing**. Use this page for a last look, or print it.\n\nIt does not replace the cards: you only learn a diagram by drawing it from memory.')));
+    var back = h('a', 'b', '&larr; The deck'); back.href = '#/review'; page.appendChild(back);
+    stageIds().forEach(function (sid) {
+      var cs = deckCards().filter(function (x) { return x.c.core && String(x.L.id).split('.')[0] === sid; }); if (!cs.length) return;
+      var sec = h('div', 'c' + sid); sec.appendChild(h('h2', 'shh', 'Stage ' + sid + ' · ' + esc(SSD.stages[sid].title)));
+      cs.forEach(function (x) {
+        var c = x.c, e = c.core, box = h('section', 'shc');
+        box.appendChild(h('h3', '', inl(e.name || c.prompt)));
+        box.appendChild(h('p', 'srcl', esc((e.exam || []).join(' · ')) + ' · <a href="#/review/card/' + x.sid + '">practise this card</a> · <a href="#/l/' + x.L.id + '">Lesson ' + esc(x.L.id) + '</a>'));
+        box.appendChild(h('div', 'shq', md(e.q || c.prompt)));
+        if (c.t === 'draw') {
+          if (c.lines) box.appendChild(h('div', 'lines', md(c.lines)));
+          else { var fb = figBox(c.fig); Array.prototype.forEach.call(fb.querySelectorAll('[data-s]'), function (g) { g.classList.remove('hid'); }); box.appendChild(fb); }
+          var ord = c.order || e.order; if (ord && !c.lines) box.appendChild(h('div', 'hintbox', '<div class="ml">Draw it in this order:</div><ol>' + ord.map(function (t) { return '<li>' + inl(t) + '</li>'; }).join('') + '</ol>'));
+          if (c.marks) box.appendChild(h('div', 'shm', '<div class="ml">What earns the marks:</div><ul>' + c.marks.map(function (t) { return '<li>' + inl(t) + '</li>'; }).join('') + '</ul>'));
+        } else {
+          if (c.model) box.appendChild(h('div', 'model', '<div class="ml">Write it like this in the exam:</div>' + md(c.model)));
+          if (c.keywords) box.appendChild(h('p', 'kw', '<b>Words the marker looks for:</b> ' + c.keywords.map(function (w) { return '<span>' + inl(w) + '</span>'; }).join(' ')));
+        }
+        sec.appendChild(box);
+      });
+      page.appendChild(sec);
+    });
+  }
+  function reviewSession(page, mode, arg) {
+    var queue = mode === 'card' ? deckCards().filter(function (x) { return x.sid === arg; })
+      : mode === 'all' ? inDeck().sort(function (a, b) { var A = srGet(a.sid), B = srGet(b.sid); return A.b - B.b || (A.last || 0) - (B.last || 0); }) : dueCards(arg === 'draw' || arg === 'say' ? arg : null);
+    var total = queue.length, k = 0, again = [], round = 1, live = null, rated = false, seen = 0, got = 0;
+    page.appendChild(h('div', 'head', '<span class="sc">Review</span><span>' + (mode === 'all' ? 'Everything once, weakest first' : mode === 'card' ? 'One card' : 'Due cards') + '</span>'));
+    var info = h('div', 'rinfo'), slot = h('div'), foot = h('div', 'pager'), stop = h('a', 'b', mode === 'card' ? '&larr; The deck' : 'Stop'), cnt = h('span', 'count'), fwd = h('button', 'b pri', 'Next card &rarr;');
+    stop.href = '#/review'; foot.appendChild(stop); foot.appendChild(cnt); foot.appendChild(fwd); page.appendChild(info); page.appendChild(slot); page.appendChild(foot);
+    if (!total) { slot.appendChild(h('div', 'key', md(mode === 'card' ? 'That card is not in the deck.' : '**Nothing is due.** Carry on with the lessons.'))); fwd.remove(); return; }
+    function show() {
+      if (k >= queue.length) { if (again.length) { queue = again; again = []; k = 0; round++; } else return finish(); }
+      var x = queue[k], s = srGet(x.sid); rated = false; slot.innerHTML = ''; fwd.disabled = true;
+      var card = x.c.core && x.c.core.q ? Object.assign({}, x.c, { prompt: x.c.core.q }) : x.c;
+      live = renderCard(card, x.L, null, { review: true, onRate: function (g) { if (!rated) { seen++; if (g === 2) got++; } rated = true; fwd.disabled = false; if (g === 0 && mode !== 'card' && again.indexOf(x) < 0) again.push(x); fwd.innerHTML = k < queue.length - 1 || again.length ? 'Next card &rarr;' : 'Finish'; } });
+      var a = h('a', 'plesson', 'Lesson ' + esc(x.L.id) + ' &rarr;'); a.href = '#/l/' + x.L.id; live.wrap.querySelector('.chead').appendChild(a);
+      slot.appendChild(live.wrap);
+      info.innerHTML = (round > 1 ? '<b>Second try.</b> The ones you missed, again. ' : '') + (s && s.n ? 'You have done this card ' + s.n + ' time' + (s.n > 1 ? 's' : '') + '.' : 'First time in review.') + (s && s.b === 0 && s.n ? ' You missed it last time: <b>Study it first</b> if it has gone.' : '');
+      cnt.textContent = (k + 1) + ' / ' + queue.length + (again.length ? ' (+' + again.length + ' to retry)' : ''); window.scrollTo(0, 0);
+    }
+    function finish() {
+      slot.innerHTML = ''; info.innerHTML = ''; foot.remove(); cur = null; paintDue();
+      var later = inDeck().filter(function (x) { return srGet(x.sid).due > Date.now(); }).sort(function (a, b) { return srGet(a.sid).due - srGet(b.sid).due; });
+      slot.appendChild(h('h1', '', 'Done for now'));
+      slot.appendChild(h('div', 'key', md('**' + seen + ' card' + (seen === 1 ? '' : 's') + ' reviewed.** ' + got + ' straight from memory.' + (later.length ? '\n\nNext card is back **' + whenText(srGet(later[0].sid).due) + '**.' : ''))));
+      var r = h('div', 'steprow'), b1 = h('a', 'b pri', 'Back to the plan'), b2 = h('a', 'b', 'See the deck'); b1.href = '#/'; b2.href = '#/review'; r.appendChild(b1); r.appendChild(b2); slot.appendChild(r);
+    }
+    function next() { if (!rated) { var rb = slot.querySelector('.ratebox'); if (rb && rb.offsetParent) { rb.classList.add('nudge'); setTimeout(function () { rb.classList.remove('nudge'); }, 700); } return; } k++; show(); }
+    fwd.onclick = next;
+    cur = { next: function () { if (live && live.advance && live.advance()) return; next(); }, back: function () { } };
+    show();
+  }
+
   /* ---------- exam problems: past-paper questions sorted by stage and by question type ---------- */
   var YEARS = ['2018', '2017', '2016', '2015', '2014'];
   function psetIds() { return Object.keys(SSD.psets).sort(); }
@@ -520,6 +822,8 @@
     if (role) head.insertBefore(h('span', 'prole' + (role === 'Worked' ? ' w' : ''), role), head.firstChild);
     if (it.lesson) { var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(it.lesson)); a.href = '#/l/' + it.lesson; head.appendChild(a); }
     if (it.trap) w.appendChild(h('div', 'ptrap', '<b>The marker said</b>' + md(it.trap)));
+    var dk = deckFor(it);
+    if (dk.length) w.appendChild(h('p', 'pdeck', '<b>In your Review deck:</b> ' + dk.map(function (x) { return '<a href="#/review/card/' + x.sid + '">' + inl(x.c.core.name) + '</a>'; }).join(' · ')));
     var rr = rateRow('p:' + it.id); Array.prototype.forEach.call(rr.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); if (onRate) onRate(); }); });
     w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.appendChild(rr);
     return w;
@@ -598,7 +902,7 @@
   /* ---------- nav ---------- */
   function paintNav() {
     var hash = location.hash, html = '<a class="brand" href="#/"><b>SSD Lock-In</b><span>EEEN20070 · 4 stages</span></a>';
-    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash.indexOf('#/qf') === 0 ? ' on' : '') + '" href="#/qf/1">Quick-fire</a><a class="nl' + (hash === '#/bm' ? ' on' : '') + '" href="#/bm">Bookmarks' + (Object.keys(mem.bm || {}).length ? ' <i class="bmn">' + Object.keys(mem.bm).length + '</i>' : '') + '</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
+    html += '<a class="nl' + (hash === '#/' || hash === '' ? ' on' : '') + '" href="#/">The plan</a><a class="nl' + (hash === '#/rules' ? ' on' : '') + '" href="#/rules">The ' + SSD.rules.length + ' rules</a><a class="nl rev' + (hash.indexOf('#/review') === 0 ? ' on' : '') + '" href="#/review">Review <i class="bmn hid"></i></a><a class="nl' + (hash === '#/drill' ? ' on' : '') + '" href="#/drill">Drill</a><a class="nl' + (hash.indexOf('#/qf') === 0 ? ' on' : '') + '" href="#/qf/1">Quick-fire</a><a class="nl' + (hash === '#/bm' ? ' on' : '') + '" href="#/bm">Bookmarks' + (Object.keys(mem.bm || {}).length ? ' <i class="bmn">' + Object.keys(mem.bm).length + '</i>' : '') + '</a><a class="nl' + (hash === '#/tut' ? ' on' : '') + '" href="#/tut">Tutorial questions</a><a class="nl' + (hash === '#/formula' ? ' on' : '') + '" href="#/formula">Formula sheet</a>';
     if (psetIds().length) {
       var hp = hash.replace(/^#\/?/, '').split('/');     // ['p', stage or year, type, question]
       html += '<details class="c1 pnav"' + (hp[0] === 'p' ? ' open' : '') + '><summary><span>Apply</span> Exam problems</summary><a class="ql ovw' + (hash === '#/p' ? ' on' : '') + '" href="#/p">How the exam works</a><div class="pleg"><b class="st">&#9733;&#9733;&#9733;</b> in 4 or 5 papers &nbsp;<b class="st">&#9733;&#9733;</b> 3 &nbsp;<b class="st">&#9733;</b> 2</div>';
@@ -632,6 +936,7 @@
       html += '</details>';
     });
     navEl.innerHTML = html;
+    paintDue();
     var onEl = navEl.querySelector('.pnav .ql.on');
     if (onEl) { var r = onEl.getBoundingClientRect(), nr = navEl.getBoundingClientRect(); if (r.top < nr.top + 6 || r.bottom > nr.bottom - 6) navEl.scrollTop += r.top - nr.top - nr.height / 3; }
   }
@@ -642,6 +947,7 @@
     else if (p[0] === 's') viewStage(p[1]);
     else if (p[0] === 'rules') viewRules();
     else if (p[0] === 'formula') viewFormula();
+    else if (p[0] === 'review') viewReview(p[1] || '', p[2] || '');
     else if (p[0] === 'drill') viewDrill();
     else if (p[0] === 'qf') viewQuick(p[1] || '1');
     else if (p[0] === 'bm') viewBookmarks();
@@ -679,6 +985,8 @@
   }
   SSD.start = function () {
     try { applyEmbeds(); } catch (err) { console.error('embed', err); }
+    try { resolveDeck(); } catch (err) { console.error('deck', err); }
+    setInterval(paintDue, 60000);
     main = document.querySelector('main'); navEl = document.querySelector('nav');
     applyPrefs();
     document.getElementById('menu').onclick = function () { document.querySelector('.app').classList.toggle('navopen'); };
