@@ -329,3 +329,5 @@ a.b{text-decoration:none;color:var(--ink)}a.b.pri{color:#fff}
 .bmh{margin:34px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--c);color:var(--c);font-size:1.25em}
 .bmcard{border-bottom:1px solid var(--hair);padding-bottom:18px;margin-bottom:18px}.bmcard .steprow{margin-top:10px}
 .bmcard.gone{opacity:.35}
+
+.chead .ntb{margin-left:auto;font-size:14px;padding:3px 10px;border:1px solid var(--rule);color:var(--mute);background:var(--page)}.chead .ntb+.bmb{margin-left:8px}.chead .ntb.on{background:#e6f2e8;border-color:#3f7f4f;color:#245c33}

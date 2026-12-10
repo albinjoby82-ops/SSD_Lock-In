@@ -499,6 +499,45 @@
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     ov.appendChild(box); document.body.appendChild(ov);
   }
+
+  /* ---------- + Notes: copy a card into "Notes as we go" ---------- */
+  var SUB = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ','A':'ₐ','B':'ʙ','C':'ᴄ','D':'ᴅ','E':'ₑ','F':'ꜰ','G':'ɢ','T':'ₜ','f':'ғ',' ':' ' };
+  var SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ','x':'ˣ','a':'ᵃ','b':'ᵇ','c':'ᶜ','d':'ᵈ','e':'ᵉ','f':'ᶠ','g':'ᵍ','h':'ʰ','k':'ᵏ','l':'ˡ','m':'ᵐ','o':'ᵒ','p':'ᵖ','r':'ʳ','s':'ˢ','t':'ᵗ','u':'ᵘ','v':'ᵛ','w':'ʷ','y':'ʸ','z':'ᶻ','A':'ᴬ','B':'ᴮ','D':'ᴰ','E':'ᴱ','G':'ᴳ','H':'ᴴ','I':'ᴵ','J':'ᴶ','K':'ᴷ','L':'ᴸ','M':'ᴹ','N':'ᴺ','O':'ᴼ','P':'ᴾ','R':'ᴿ','T':'ᵀ','U':'ᵁ','V':'ⱽ','W':'ᵂ',' ':' ' };
+  function scr(t, map, mark) { var o = ''; for (var i = 0; i < t.length; i++) { if (!map[t[i]]) return mark === '_' ? t : mark + (t.length > 1 ? '(' + t + ')' : t); o += map[t[i]]; } return o; }
+  function texPlain(t) {
+    var W = { approx:'≈', times:'×', cdot:'·', ll:'≪', gg:'≫', le:'≤', ge:'≥', leq:'≤', geq:'≥', ne:'≠', neq:'≠', pm:'±', mp:'∓', infty:'∞', propto:'∝', to:'→', rightarrow:'→', Rightarrow:'⇒', leftarrow:'←', partial:'∂', nabla:'∇', int:'∫', sum:'Σ', Delta:'Δ', delta:'δ', alpha:'α', beta:'β', gamma:'γ', epsilon:'ε', varepsilon:'ε', mu:'μ', tau:'τ', phi:'φ', varphi:'φ', psi:'ψ', rho:'ρ', sigma:'σ', theta:'θ', lambda:'λ', chi:'χ', omega:'ω', Omega:'Ω', pi:'π', eta:'η', kappa:'κ', xi:'ξ', ldots:'…', dots:'…', cdots:'⋯', quad:'  ', qquad:'    ', degree:'°', circ:'°', prime:'′', sim:'~', equiv:'≡', ln:'ln', log:'log', exp:'exp', sinh:'sinh', cosh:'cosh', tanh:'tanh', sin:'sin', cos:'cos', max:'max', min:'min' };
+    t = t.replace(/\\begin\{[^}]*\}|\\end\{[^}]*\}/g, '').replace(/\\\\(\[[^\]]*\])?/g, '\n');
+    for (var k = 0; k < 6; k++) {
+      t = t.replace(/_\{([^{}]*)\}/g, function (m, a) { return scr(a, SUB, '_'); }).replace(/\^\{([^{}]*)\}/g, function (m, a) { return scr(a, SUP, '^'); });
+      t = t.replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, function (m, a, b) { return (/^[\w.]+$/.test(a) ? a : '(' + a + ')') + '/' + (/^[\w.]+$/.test(b) ? b : '(' + b + ')'); })
+           .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+           .replace(/\\(?:text|mathrm|mathit|mathbf|operatorname|textrm|rm|bf|it|boldsymbol|bar|overline|hat|vec|tilde)\s*\{([^{}]*)\}/g, '$1')
+           .replace(/\\(?:left|right|big|Big|bigg|Bigg)\s*([()\[\]|.]|\\\{|\\\})/g, function (m, b) { return b === '.' ? '' : b.replace('\\', ''); });
+    }
+    t = t.replace(/\\([A-Za-z]+)/g, function (m, w) { return W[w] != null ? W[w] : ''; }).replace(/\\[,;:! ]/g, ' ').replace(/\\\\/g, '\n').replace(/&/g, '');
+    for (k = 0; k < 4; k++) t = t.replace(/_\{([^{}]*)\}/g, function (m, a) { return scr(a, SUB, '_'); }).replace(/\^\{([^{}]*)\}/g, function (m, a) { return scr(a, SUP, '^'); });
+    t = t.replace(/_([A-Za-z0-9])/g, function (m, a) { return scr(a, SUB, '_'); }).replace(/\^([A-Za-z0-9+\-])/g, function (m, a) { return scr(a, SUP, '^'); });
+    return t.replace(/[{}]/g, '').replace(/ *- */g, function (m) { return m.length > 1 ? ' − ' : '-'; }).replace(/[ \t]+/g, ' ').trim();
+  }
+  function cardToText(wrap, heading) {
+    var c = wrap.cloneNode(true);
+    c.querySelectorAll('.katex-display, .katex').forEach(function (k) {
+      var a = k.querySelector('annotation'); if (!a) return;
+      var disp = k.classList.contains('katex-display') || (k.parentNode && k.parentNode.classList && k.parentNode.classList.contains('katex-display'));
+      var sp = document.createElement(disp ? 'div' : 'span'); sp.textContent = texPlain(a.textContent);
+      (k.parentNode && k.parentNode.classList && k.parentNode.classList.contains('katex-display') ? k.parentNode : k).replaceWith(sp);
+    });
+    c.querySelectorAll('.chead, button, textarea, input, canvas, svg, .hid, .rate, .rr, .steprow, .kwscore, .wc, .tools, .hint, .srcl, .drow, .pad, .order, .game').forEach(function (e) { e.remove(); });
+    var box = h('div', 'notesgrab'); box.style.cssText = 'position:absolute;left:-9999px;top:0;width:640px'; box.appendChild(c); document.body.appendChild(box);
+    var txt = box.innerText.replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); box.remove();
+    return heading + '\n' + txt;
+  }
+  function addToNotes(text) {
+    var cur = (mem.notes || '').replace(/\s+$/, '');
+    mem.notes = (cur ? cur + '\n\n———\n\n' : '') + text + '\n'; save();
+    var ta = document.querySelector('#notes textarea'); if (ta) { ta.value = mem.notes; ta.scrollTop = ta.scrollHeight; }
+  }
+  SSD.addToNotes = addToNotes; SSD.texPlain = texPlain;
   function renderCard(c, L, key, ctx) {
     var wrap = h('section', 'card t-' + c.t + (c.core ? ' core' : '')), head = h('div', 'chead'), kick = c.kick || (c.t === 'draw' && c.lines ? 'Derive it' : KICK[c.t]) || '';
     head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + kick : '') : kick));
@@ -516,6 +555,19 @@
       var paintBm = function () { var on = !!mem.bm[key]; bm.classList.toggle('on', on); bm.innerHTML = on ? '&#128278; Bookmarked' : '&#128278; Bookmark'; bm.title = on ? 'Remove bookmark (B)' : 'Bookmark this card (B)'; };
       bm.onclick = function () { if (mem.bm[key]) delete mem.bm[key]; else mem.bm[key] = { l: L.id, i: +key.split('#')[1], kind: KICK[c.t] || '', label: label, at: Date.now() }; save(); paintBm(); paintNav(); };
       paintBm(); head.appendChild(bm); r.bm = bm;
+    }
+    if (L) {                                          // + Notes: copy this card into "Notes as we go"
+      var nt = h('button', 'ntb', '&#9998; + Notes'); nt.title = 'Copy this card, with its answer, into Notes as we go';
+      nt.onclick = function () {
+        if (r.all) r.all();
+        setTimeout(function () {
+          var hd = '▶ ' + (L.id ? 'Lesson ' + L.id + ' · ' : '') + String(c.ref || c.title || KICK[c.t] || '').replace(/\$([^$]*)\$/g, function (m, x) { return texPlain(x); });
+          addToNotes(cardToText(wrap, hd));
+          nt.innerHTML = '&#10003; In Notes'; nt.classList.add('on');
+          setTimeout(function () { nt.innerHTML = '&#9998; + Notes'; nt.classList.remove('on'); }, 2000);
+        }, 60);
+      };
+      if (r.bm) head.insertBefore(nt, r.bm); else head.appendChild(nt);
     }
     r.wrap = wrap; return r;
   }
@@ -1021,6 +1073,36 @@
     document.addEventListener('keydown', function (e) { if ((e.key === 'f' || e.key === 'F') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) setFs(fs.classList.contains('hid')); });
     if (mem.prefs.fs) setFs(true);
     var nb = document.getElementById('notesb'), np = document.getElementById('notes'), ta = np.querySelector('textarea');
+    if (!mem.seed1210) {
+      mem.seed1210 = 1;
+      if ((mem.notes || '').indexOf('law of mass action') < 0) addToNotes([
+        'p = number of holes',
+        'Nₐ = acceptors',
+        'so p = Nₐ',
+        'and n = Nᴅ (donors)',
+        '',
+        '———',
+        '',
+        '▶ Tutorial 1 · Q4 — law of mass action, p-type Si',
+        'Mass action (know by heart):  n·p = nᵢ²',
+        'Charge neutrality (know by heart):  p + Nᴅ = n + Nₐ',
+        '',
+        'p-type, so Nᴅ = 0:   p = n + Nₐ',
+        'Put n = nᵢ²/p in:   p² − Nₐ·p − nᵢ² = 0',
+        'p = ( Nₐ + √(Nₐ² + 4nᵢ²) ) / 2',
+        '',
+        'Shortcut when Nₐ ≫ nᵢ:   p ≈ Nₐ,   n = nᵢ²/Nₐ',
+        'The shortcut NEEDS doping ≫ nᵢ. It fails for very light doping, or when heat makes nᵢ big.',
+        '',
+        '———',
+        '',
+        '▶ Past paper 2017 Q1(h) · quick-fire',
+        'Nₐ = 10¹⁷ and Nᴅ = 10¹⁸ cm⁻³ in the same place. Is n = 1.1 × 10¹⁸ cm⁻³?',
+        'No.  n ≈ Nᴅ − Nₐ = 9 × 10¹⁷ cm⁻³',
+        'Donor electrons first fill the acceptor holes. You can never have more electrons than the donors you added.'
+      ].join('\n'));
+      save();
+    }
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
     document.addEventListener('keydown', function (e) {
