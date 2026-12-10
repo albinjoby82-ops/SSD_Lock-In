@@ -331,3 +331,8 @@ a.b{text-decoration:none;color:var(--ink)}a.b.pri{color:#fff}
 .bmcard.gone{opacity:.35}
 
 .chead .ntb{margin-left:auto;font-size:14px;padding:3px 10px;border:1px solid var(--rule);color:var(--mute);background:var(--page)}.chead .ntb+.bmb{margin-left:8px}.chead .ntb.on{background:#e6f2e8;border-color:#3f7f4f;color:#245c33}
+
+/* bookmark single exam questions inside wrap-ups */
+.wqh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wqh .bmb{margin-left:auto;font-size:14px;padding:3px 10px;border:1px solid var(--rule);color:var(--mute);background:var(--page);cursor:pointer}
+.wqh .bmb.on{background:#fff4d6;border-color:#d4a017;color:#7a5a00}

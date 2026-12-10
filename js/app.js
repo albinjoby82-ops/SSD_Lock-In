@@ -461,12 +461,14 @@
     return { el: el, advance: function () { if (!open) { open = true; paint(); return true; } return false; },
       retreat: function () { if (open) { open = false; paint(); return true; } return false; }, all: function () { open = true; paint(); } };
   };
-  R.wrap = function (c) {
+  R.wrap = function (c, L) {
     var el = h('div'), subs = [];
     el.appendChild(h('div', 'intro', md(c.intro || 'Exam questions on this lesson. Try each one on paper before you open a step.')));
     (c.items || []).forEach(function (q, i) {
       var box = h('div', 'wq'), r = (q.t === 'quick' ? R.quick : R.tut)(q);
-      box.appendChild(h('div', 'wqh', '<b>' + (i + 1) + ' of ' + c.items.length + '</b> · ' + esc(q.ref || '')));
+      var wh = h('div', 'wqh', '<span><b>' + (i + 1) + ' of ' + c.items.length + '</b> · ' + esc(q.ref || '') + '</span>');
+      if (q.bmk) wh.appendChild(qBm(q.bmk, q.ref, q.q, L && L.id));
+      box.appendChild(wh);
       box.appendChild(r.el); el.appendChild(box); subs.push(r);
     });
     return { el: el,
@@ -538,6 +540,18 @@
     var ta = document.querySelector('#notes textarea'); if (ta) { ta.value = mem.notes; ta.scrollTop = ta.scrollHeight; }
   }
   SSD.addToNotes = addToNotes; SSD.texPlain = texPlain;
+  function shortLabel(t) {
+    var label = String(t || '').replace(/\s+/g, ' ');
+    if (label.length > 130) { label = label.slice(0, 130).replace(/\s+\S*$/, ''); if ((label.match(/\$/g) || []).length % 2) label = label.slice(0, label.lastIndexOf('$')).trim(); label += '…'; }
+    return label;
+  }
+  function qBm(key, ref, q, from) {         // bookmark one exam question (past paper, Imperial or quick-fire), wherever it shows up
+    mem.bm = mem.bm || {};
+    var bm = h('button', 'bmb', '');
+    var paint = function () { var on = !!mem.bm[key]; bm.classList.toggle('on', on); bm.innerHTML = on ? '&#128278; Bookmarked' : '&#128278; Bookmark'; bm.title = on ? 'Remove bookmark' : 'Bookmark this question'; };
+    bm.onclick = function () { if (mem.bm[key]) delete mem.bm[key]; else mem.bm[key] = { q: 1, ref: ref || '', label: shortLabel(q), from: from || '', at: Date.now() }; save(); paint(); paintNav(); };
+    paint(); return bm;
+  }
   function renderCard(c, L, key, ctx) {
     var wrap = h('section', 'card t-' + c.t + (c.core ? ' core' : '')), head = h('div', 'chead'), kick = c.kick || (c.t === 'draw' && c.lines ? 'Derive it' : KICK[c.t]) || '';
     head.appendChild(h('span', 'kick' + (c.ref ? ' ref' : ''), c.ref ? esc(c.ref) + (c.t !== 'tut' ? ' · ' + kick : '') : kick));
@@ -683,8 +697,9 @@
     var page = h('div', 'page'); main.appendChild(page);
     page.appendChild(h('div', 'head', '<span class="sc">Bookmarks</span><span>Cards you saved to come back to</span>'));
     page.appendChild(h('h1', '', 'Bookmarks'));
-    var all = Object.keys(mem.bm || {}).map(function (k) { var b = mem.bm[k]; b.key = k; return b; });
-    if (!all.length) { page.appendChild(h('div', 'intro', md('Nothing saved yet. Press **🔖 Bookmark** on any lesson card (or the **B** key) to save it here.'))); return; }
+    var every = Object.keys(mem.bm || {}).map(function (k) { var b = mem.bm[k]; b.key = k; return b; });
+    var all = every.filter(function (b) { return !b.q; }), qs = every.filter(function (b) { return b.q; });
+    if (!every.length) { page.appendChild(h('div', 'intro', md('Nothing saved yet. Press **🔖 Bookmark** on any lesson card or exam question (or the **B** key) to save it here.'))); return; }
     all.sort(function (a, b) { return parseFloat(a.l) - parseFloat(b.l) || String(a.l).length - String(b.l).length || a.i - b.i; });
     page.appendChild(h('div', 'intro', md('Every card you saved, in full. Study them right here: **Next step** opens each one bit by bit.\n\nPress **🔖 Bookmarked** on a card to remove it.')));
     var last = null, lives = [];
@@ -704,6 +719,22 @@
       }
       page.appendChild(box); lives.push(live);
     });
+    if (qs.length) {                       // single exam questions saved from wrap-ups and the Exam problems pages
+      qs.sort(function (a, b) { return a.at - b.at; });
+      page.appendChild(h('h2', 'bmh c1', 'Exam questions'));
+      qs.forEach(function (b) {
+        var kind = b.key.slice(0, 1), id = b.key.slice(2), box = h('div', 'bmcard c1'), w;
+        if (kind === 'p') { var it = findPast(id); if (!it) return; w = pCard(it, '', null); }
+        else {
+          var c; try { c = embedCard(kind === 'x' ? { imp: id } : { quick: id }); } catch (e) { return; }
+          var live = renderCard(c, null, b.key); w = live.wrap; var hd = w.querySelector('.chead');
+          if (b.from) { var a = h('a', 'plesson', 'Lesson ' + esc(b.from) + ' &rarr;'); a.href = '#/l/' + b.from; hd.appendChild(a); }
+          hd.appendChild(qBm(b.key, b.ref, c.q, b.from));
+        }
+        var btn = w.querySelector('.chead .bmb'); if (btn) btn.addEventListener('click', function () { box.classList.toggle('gone', !mem.bm[b.key]); });
+        box.appendChild(w); page.appendChild(box);
+      });
+    }
   }
   function viewQuick(sid) {
     setTitle('Quick-fire'); cur = null; main.innerHTML = ''; main.className = 'c' + (sid || 1);
@@ -882,6 +913,7 @@
     var head = w.querySelector('.chead');
     if (role) head.insertBefore(h('span', 'prole' + (role === 'Worked' ? ' w' : ''), role), head.firstChild);
     if (it.lesson) { var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(it.lesson)); a.href = '#/l/' + it.lesson; head.appendChild(a); }
+    head.appendChild(qBm('p:' + it.id, 'Past paper · ' + it.refs.join(' · '), it.q, it.lesson));
     if (it.trap) w.appendChild(h('div', 'ptrap', '<b>The marker said</b>' + md(it.trap)));
     var dk = deckFor(it);
     if (dk.length) w.appendChild(h('p', 'pdeck', '<b>In your Review deck:</b> ' + dk.map(function (x) { return '<a href="#/review/card/' + x.sid + '">' + inl(x.c.core.name) + '</a>'; }).join(' · ')));
@@ -1022,11 +1054,11 @@
   }
   function findPast(id) { var f = null; Object.keys(SSD.psets).forEach(function (k) { SSD.psets[k].types.forEach(function (t) { t.items.forEach(function (it) { if (it.id === id) f = it; }); }); }); return f; }
   function embedCard(x) {
-    if (x.quick) { var q = SSD.quicks[x.quick]; if (!q) throw new Error('quick ' + x.quick); return { t: 'quick', ref: q.ref, q: q.q, a: q.a, why: q.why, options: q.options }; }
-    if (x.imp) { var m = SSD.extras[x.imp]; if (!m) throw new Error('extra ' + x.imp); return { t: 'tut', ref: m.ref, q: m.q, fig: m.fig, steps: m.steps, ans: m.ans }; }
+    if (x.quick) { var q = SSD.quicks[x.quick]; if (!q) throw new Error('quick ' + x.quick); return { t: 'quick', ref: q.ref, q: q.q, a: q.a, why: q.why, options: q.options, bmk: 'k:' + x.quick }; }
+    if (x.imp) { var m = SSD.extras[x.imp]; if (!m) throw new Error('extra ' + x.imp); return { t: 'tut', ref: m.ref, q: m.q, fig: m.fig, steps: m.steps, ans: m.ans, bmk: 'x:' + x.imp }; }
     var it = findPast(x.past); if (!it) throw new Error('past ' + x.past);
     return { t: 'tut', ref: 'Past paper · ' + it.refs.join(' · ') + (it.marks ? ' · ' + it.marks + ' marks' : ''), q: it.q, fig: it.fig, steps: it.steps,
-      ans: it.ans + (it.trap ? '\n\n**The marker said:** ' + it.trap : '') };
+      ans: it.ans + (it.trap ? '\n\n**The marker said:** ' + it.trap : ''), bmk: 'p:' + x.past };
   }
   function cardText(c) { return String(c.title || c.ref || c.prompt || c.q || ''); }
   function applyEmbeds() {
