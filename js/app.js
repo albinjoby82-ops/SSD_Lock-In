@@ -1149,6 +1149,21 @@
       ].join('\n'));
       save();
     }
+    if (!mem.seed1210c) {
+      mem.seed1210c = 1;
+      if ((mem.notes || '').indexOf('σ is hiding on the formula sheet') < 0) addToNotes([
+        '▶ σ is hiding on the formula sheet (resistance questions)',
+        'σ = e(nμₙ + pμₚ) is NOT given. Get it from the current equation that is:',
+        '',
+        '1. Take Jₚ = eμₚp·ℰ − eDₚ·dp/dx',
+        '2. Uniform bar, so no diffusion (dp/dx = 0):   J = eμₚp·ℰ',
+        '3. Ohm\'s law is J = σ·ℰ. Whatever multiplies ℰ is σ:   σ = eμₚp',
+        '4. ρ = 1/σ,   R = ρL/A   (L and A in cm, because σ is in (Ω·cm)⁻¹)',
+        '',
+        'n-type bar: use the Jₙ line instead, so σ = eμₙn.'
+      ].join('\n'));
+      save();
+    }
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
     document.addEventListener('keydown', function (e) {
