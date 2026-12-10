@@ -1103,6 +1103,20 @@
       ].join('\n'));
       save();
     }
+    if (!mem.seed1210b) {
+      mem.seed1210b = 1;
+      if ((mem.notes || '').indexOf('Temperature changes the story') < 0) addToNotes([
+        '▶ Temperature changes the story (n-type Si, Nᴅ = 10¹⁵ cm⁻³)',
+        'Graph: free electrons n (log scale) against temperature T.',
+        '',
+        '1. Freeze-out (very cold, below ~100 K): donors keep their spare electron, so n < Nᴅ.',
+        '2. Extrinsic (the wide flat middle, ~100 K to ~500 K): every donor is ionised, so n = Nᴅ. Room temperature (300 K) is here. This is where devices work.',
+        '3. Intrinsic (very hot, above ~500 K): so many bonds break that nᵢ > Nᴅ. Now n ≈ nᵢ and the doping no longer matters.',
+        '',
+        'Draw it: steep rise → flat line at Nᴅ → curve up to join the nᵢ line.'
+      ].join('\n'));
+      save();
+    }
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
     document.addEventListener('keydown', function (e) {
