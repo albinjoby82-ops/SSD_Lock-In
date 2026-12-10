@@ -303,7 +303,7 @@
           { h: 'Lengths in cm', b: '$W = 10^{-4}$ cm, $t = 5\\times10^{-5}$ cm, $L = 5\\times10^{-4}$ cm.\n\n$$R = \\dfrac{L}{\\sigma\\,t\\,W} = \\dfrac{1}{\\sigma}\\times\\dfrac{5\\times10^{-4}}{5\\times10^{-5}\\times10^{-4}} = \\dfrac{10^{5}}{\\sigma}$$' },
           { h: 'Divide 10⁵ by each σ', b: '$$R_1 = \\dfrac{10^{5}}{4.41\\times10^{-6}} = 2.3\\times10^{10}\\ \\Omega \\qquad R_2 = \\dfrac{10^{5}}{0.08} = 1.25\\times10^{6}\\ \\Omega$$\n\n$$R_3 = \\dfrac{10^{5}}{0.64} = 1.6\\times10^{5}\\ \\Omega \\qquad R_4 = \\dfrac{10^{5}}{1.92} = 5.2\\times10^{4}\\ \\Omega$$\n\nThe answer sheet rounds these to $2\\times10^{10}$, $10^{6}$, $1.6\\times10^{5}$ and $5\\times10^{4}\\ \\Omega$.' }
         ],
-        ans: '$\\sigma = 4.41\\times10^{-6}$, $0.08$, $0.64$, $1.92\\ (\\Omega\\,\\text{cm})^{-1}$. $R = 2.3\\times10^{10}$, $1.25\\times10^{6}$, $1.6\\times10^{5}$, $5.2\\times10^{4}\\ \\Omega$.' },
+        ans: '$\\sigma = 4.41\\times10^{-6}$, $0.08$, $0.64$, $1.92\\ (\\Omega\\,\\text{cm})^{-1}$. Answer sheet (rounded): $R \\approx 2\\times10^{10}$, $10^{6}$, $1.6\\times10^{5}$, $5\\times10^{4}\\ \\Omega$. Not rounded: $2.3\\times10^{10}$, $1.25\\times10^{6}$, $1.6\\times10^{5}$, $5.2\\times10^{4}\\ \\Omega$. Both are right.' },
 
       { t: 'draw', prompt: 'A piece of Si has a field pointing to the right. Draw some electrons and holes. Show their drift velocities, then the directions of $J_n$, $J_p$ and $J_{tot}$.',
         hint: 'Holes with the field, electrons against it. Then think about which way each **charge** flows.',
@@ -378,12 +378,12 @@
 
       { t: 'tut', ref: 'Tutorial 1 · Q8', q: 'Assume that, in an n-Si layer at T = 300 K, the electron concentration varies linearly from $10^{18}\\ \\text{cm}^{-3}$ to $7\\times10^{17}\\ \\text{cm}^{-3}$ over a distance of 0.10 cm. Calculate the diffusion current density if the electron diffusion coefficient is $50\\ \\text{cm}^2/\\text{s}$.',
         steps: [
-          { h: 'Which formula', b: 'Electrons, diffusion only:\n\n$$J_n = e\\,D_n\\,\\dfrac{dn}{dx}$$' },
-          { h: 'The slope of a straight line', b: 'Put $x = 0$ where $n = 10^{18}$:\n\n$$\\dfrac{dn}{dx} = \\dfrac{7\\times10^{17} - 10^{18}}{0.10} = -3\\times10^{18}\\ \\text{cm}^{-4}$$' },
-          { h: 'Put the numbers in', b: '$$J_n = 1.6\\times10^{-19}\\times50\\times(-3\\times10^{18}) = -24\\ \\text{A/cm}^2$$' },
-          { h: 'Read the sign', b: 'Size: $24\\ \\text{A/cm}^2$ (the answer sheet gives this size). The minus sign: electrons diffuse towards low $n$, so the current points back towards the high-$n$ end.' }
+          { h: 'Which formula', b: 'Electrons, diffusion only:\n\n$$J_n(x) = e\\,D_n\\,\\dfrac{dn(x)}{dx}$$' },
+          { h: 'The slope of a straight line', b: 'A straight line: slope = change in $n$ ÷ distance.\n\n$$\\dfrac{dn}{dx} = \\dfrac{10^{18} - 7\\times10^{17}}{0.1} = 3\\times10^{18}\\ \\text{cm}^{-4}$$' },
+          { h: 'Put the numbers in', b: '$$J_n = 1.6\\times10^{-19}\\times50\\times\\dfrac{10^{18} - 7\\times10^{17}}{0.1}$$\n\n$$J_n = 24\\ \\text{A cm}^{-2}$$\n\nThis is the answer sheet line.' },
+          { h: 'Which way? (extra)', b: 'The question only asks for the size. Electrons diffuse towards the low-$n$ end. They carry negative charge, so the current points the other way, towards the high-$n$ end.' }
         ],
-        ans: '$|J_n| = 24\\ \\text{A/cm}^2$, pointing towards the high-concentration end (−24 A/cm² with $x$ measured towards the low end).' },
+        ans: '$J_n = 24\\ \\text{A cm}^{-2}$' },
 
       { t: 'see', title: 'Total current = drift + diffusion', fig: 's1a_total', src: 'Slide 1: 103',
         steps: [
@@ -509,11 +509,11 @@
           'Electrons drift against the field. So the internal field must point to the **right**. It is built by the fixed donor ions left behind.'
         ] },
 
-      { t: 'draw', ref: 'Tutorial 1 · Q9 (i)', prompt: 'n-type Si with $N(x) = 10^{17}\\ \\text{cm}^{-3} - 2.5\\times10^{18}\\ \\text{cm}^{-4}\\,x$, length 0.04 cm. Sketch the variation of the concentrations of electrons and holes in this layer when no bias is applied.',
-        hint: 'Majority follows the doping. Minority = $n_i^2$ ÷ doping.',
+      { t: 'draw', ref: 'Tutorial 1 · Q9 (i)', _sid: '1.5d1k23fy7', prompt: 'The doping in n-type Si is not homogeneous but varies slowly. The Si sample has a length of **0.039 cm**. The doping is $$N(x) = 10^{17} - 2.5\\times10^{18}\\,x$$ ($N$ in $\\text{cm}^{-3}$, the slope in $\\text{cm}^{-4}$, $x$ in cm.)\n\n(i) Sketch the variation of the concentrations of electrons and holes in this layer when no bias is applied.',
+        hint: 'Majority follows the doping: $n_n(x) \\approx N(x)$. Minority = $n_i^2$ ÷ doping: $p_n(x) \\approx n_i^2/N(x)$.',
         fig: 's1a_q9',
-        marks: ['$n(x) \\approx N(x)$: a straight line falling from $10^{17}$ to about 0 at 0.04 cm', '$p(x) = n_i^2/N(x)$: starts small (about $2\\times10^{3}\\ \\text{cm}^{-3}$)', '$p(x)$ rises slowly, then shoots up near the end', 'Two different scales (p is tiny compared with n)'],
-        trap: 'Drawing $p$ as a straight rising line. It is $1/N(x)$, so it curves up sharply where $N$ gets small. (Where $N$ falls to $n_i$, both tend to $n_i$.)' },
+        marks: ['$n_n(x) \\approx N(x)$: a straight line falling from $10^{17}$ at $x = 0$ to $2.5\\times10^{15}\\ \\text{cm}^{-3}$ at 0.039 cm', '$p_n(x) \\approx n_i^2/N(x) = n_i^2/(10^{17} - 2.5\\times10^{18}\\,x)$: starts small (about $2\\times10^{3}\\ \\text{cm}^{-3}$)', '$p_n(x)$ rises slowly, then shoots up near the end (about $8\\times10^{4}\\ \\text{cm}^{-3}$ at 0.039 cm)', 'Two different scales, with an arrow from each curve to its own axis ($p_n$ is tiny compared with $n_n$)'],
+        trap: 'Drawing $p_n$ as a straight rising line. It is $n_i^2/N(x)$, so it curves up sharply where $N$ gets small.\n\n**Note from the answer sheet:** if the layer were 0.04 cm long, $N(x) \\to 0$ at the end. Then $n_n \\to n_i$ and $p_n \\to n_i$: with no doping, both become the intrinsic concentration.' },
 
       { t: 'tut', ref: 'Tutorial 1 · Q9 (ii)', q: 'Derive the expression for the internal electric field. Eliminate all material parameters so that the equation is only a function of constants and $x$.',
         steps: [

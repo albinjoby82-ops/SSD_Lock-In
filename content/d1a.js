@@ -580,19 +580,23 @@
     return K.svg(640, 290, s, { label: 'Internal field in non-uniformly doped n-type silicon' });
   };
 
-  /* Tutorial Q9 (i): n(x) falls linearly, p(x) = n_i^2/N(x) shoots up near the end. Two y scales. */
+  /* Tutorial Q9 (i), drawn like the answer sheet: n_n(x) = N(x) falls in a straight line (right axis),
+     p_n(x) = n_i^2/N(x) shoots up near the end (left axis). The sample ends at 0.039 cm. An arrow sends each curve to its own axis. */
   F.s1a_q9 = function () {
-    var ni2 = K.ni * K.ni, N = function (x) { return 1e17 - 2.5e18 * x; };
-    var P = K.plot({ x: 90, y: 40, w: 420, h: 210, xr: [0, 0.04], yr: [0, 1], zero: false, xl: 'x (cm)', yl: 'p (cm^{-3})',
-      xt: [[0, '0'], [0.01, '0.01'], [0.02, '0.02'], [0.03, '0.03'], [0.04, '0.04']], yt: [[0, '0'], [0.5, '5×10^4'], [1, '10^5']] }), s = '', d = '', i, x;
-    for (i = 0; i <= 80; i++) { x = 0.039 * i / 80; d += (i ? 'L' : 'M') + Math.round(P.X(x) * 10) / 10 + ' ' + Math.round(P.Y(ni2 / N(x) / 1e5) * 10) / 10; }
-    P.add(K.path('M' + P.X(0) + ' ' + P.Y(1e17 / 1.2e17) + 'L' + P.X(0.04) + ' ' + P.Y(0), 'bl'));
+    var ni2 = K.ni * K.ni, N = function (x) { return 1e17 - 2.5e18 * x; }, xe = 0.039;
+    var P = K.plot({ x: 100, y: 40, w: 400, h: 210, xr: [0, 0.04], yr: [0, 1], zero: false, xl: 'x (cm)', yl: 'p_n (cm^{-3})',
+      xt: [[0, '0'], [0.01, '0.01'], [0.02, '0.02'], [0.03, '0.03'], [0.04, '0.04']], yt: [[0, '0'], [0.2, '20000'], [0.4, '40000'], [0.6, '60000'], [0.8, '80000'], [1, '100000']] }), s = '', d = '', i, x;
+    for (i = 0; i <= 80; i++) { x = xe * i / 80; d += (i ? 'L' : 'M') + Math.round(P.X(x) * 10) / 10 + ' ' + Math.round(P.Y(ni2 / N(x) / 1e5) * 10) / 10; }
+    P.add(K.path('M' + P.X(0) + ' ' + P.Y(1e17 / 1.2e17) + 'L' + P.X(xe) + ' ' + P.Y(N(xe) / 1.2e17), 'bl'));
     P.add(K.path(d, 'rd'));
     s += P.out();
-    var rx = P.X(0.04) + 30;   // right axis for n
-    s += K.line(rx, P.Y(0), rx, P.Y(1), 'k') + K.text(rx - 6, P.Y(1) - 10, 'n (cm^{-3})', { c: 'tb' });
-    [[0, '0'], [5e16, '5×10^{16}'], [1e17, '10^{17}']].forEach(function (t) { var y = P.Y(t[0] / 1.2e17); s += K.line(rx - 4, y, rx + 4, y, 'k') + K.text(rx + 8, y + 4, t[1], { c: 'sm' }); });
-    s += K.text(P.X(0.006), P.Y(0.78) - 10, 'n(x) ≈ N(x)', { c: 'tbl' }) + K.text(P.X(0.0355), P.Y(0.72), 'p(x) = n_i^2/N(x)', { a: 'end', c: 'trd' });
-    return K.svg(640, 310, s, { label: 'Electron and hole concentration in the non-uniformly doped sample' });
+    var rx = P.X(0.04) + 26;   // right axis for n_n
+    s += K.line(rx, P.Y(0), rx, P.Y(1), 'k') + K.text(rx - 6, P.Y(1) - 24, 'n_n (cm^{-3})', { c: 'tb' });
+    [[0, '0'], [4e16, '4×10^{16}'], [8e16, '8×10^{16}'], [1.2e17, '1.2×10^{17}']].forEach(function (t) { var y = P.Y(t[0] / 1.2e17); s += K.line(rx - 4, y, rx + 4, y, 'k') + K.text(rx + 8, y + 4, t[1], { c: 'sm' }); });
+    /* which axis: blue arrow points right (n_n axis), red arrow points left (p_n axis) */
+    s += K.arrow(P.X(0.012), P.Y(0.74), P.X(0.021), P.Y(0.74), 'bl') + K.text(P.X(0.0165), P.Y(0.74) - 9, 'n_n(x) ≈ N(x)', { a: 'middle', c: 'tbl' });
+    s += K.arrow(P.X(0.03), P.Y(0.54), P.X(0.021), P.Y(0.54), 'rd') + K.text(P.X(0.0255), P.Y(0.54) + 18, 'p_n(x) ≈ n_i^2/N(x)', { a: 'middle', c: 'trd' });
+    s += K.text(P.X(0.04), P.Y(0) + 42, 'the sample ends at 0.039 cm', { a: 'end', c: 'sm' });
+    return K.svg(640, 320, s, { label: 'Electron and hole concentration in the non-uniformly doped sample, 0 to 0.039 cm' });
   };
 })();

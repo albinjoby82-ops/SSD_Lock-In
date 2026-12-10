@@ -440,7 +440,7 @@
         marks: ['$E_C$ and $E_V$ parallel, **lower on the right** (+) end', 'Gap $E_G$ the same everywhere', '$E_F$ parallel to the bands, ends differ by $eV$', 'Field arrow from + to −, pointing **uphill** (to the left)', 'Electrons drift downhill (to the right), current flows right to left'],
         trap: 'Tilting the + side up. Electron energy is $-eV$, so a high voltage means a low band.' },
 
-      { t: 'draw', ref: 'Tutorial 1 · Q18', given: 's1b_q18c', prompt: 'Fig. 3 shows a homogeneously doped p-Si material with an external voltage applied. Assuming that the contacts between the wiring and the semiconductor do not have a voltage drop, plot the energy band diagram of this Si material.',
+      { t: 'draw', ref: 'Tutorial 1 · Q18', _sid: '1.9d1930hzw', given: 's1b_q18c', prompt: 'Fig. 5 shows a homogeneously doped p-Si material with an external voltage applied. Assuming that the contacts between the wiring and the semiconductor do not have a voltage drop, plot the energy band diagram of this Si material.',
         hint: 'The long plate of the battery is +. Draw the unbiased bar first, then tilt it.',
         fig: 's1b_q18',
         marks: ['Unbiased: flat bands, $E_F$ close to $E_V$ (p-type)', 'Biased: $E_C$ and $E_V$ parallel and tilted, **left (+) end lower**', '$E_F$ tilted the same way, ends differ by $eV$', 'Field from + to − (left to right), pointing uphill', 'Holes flow from left to right (with the field)'],

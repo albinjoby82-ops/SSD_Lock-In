@@ -332,7 +332,7 @@
           { h: 'n side: charge = e × ions per volume × volume', b: '$$Q_n = eN_D w_n A = 1.6\\times10^{-19}\\times10^{16}\\times3.4\\times10^{-5}\\times7.85\\times10^{-5}$$\n\n$$Q_n = 4.27\\times10^{-12}\\ \\text{C}$$' },
           { h: 'p side', b: 'Charge neutrality: same size, opposite sign.\n\n$$Q_p = -eN_A w_p A = -4.27\\times10^{-12}\\ \\text{C}$$' }
         ],
-        ans: '$+4.27\\times10^{-12}\\ \\text{C}$ on the n side and $-4.27\\times10^{-12}\\ \\text{C}$ on the p side.' },
+        ans: '$+4.27\\times10^{-12}\\ \\text{C}$ on the n side and $-4.27\\times10^{-12}\\ \\text{C}$ on the p side. The answer sheet writes only the size: $Q_p = Q_n = 4.27\\times10^{-12}\\ \\text{C}$.' },
 
       { t: 'tut', ref: 'Tutorial 2 · Q11e', q: 'The minimum electric field (same diode).',
         steps: [
