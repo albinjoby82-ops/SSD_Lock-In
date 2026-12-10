@@ -1175,6 +1175,46 @@
       ].join('\n'));
       save();
     }
+    if (!mem.seed1210d) {
+      mem.seed1210d = 1;
+      if ((mem.notes || '').indexOf('Internal field from non-uniform doping') < 0) addToNotes([
+        '▶ Past paper 2014 Q2(b) · Internal field from non-uniform doping',
+        'N(x) = 10¹⁷ − 5×10¹⁸·x',
+        '',
+        '1. No current in equilibrium:   Jₙ = qμₙn·ℰ + qDₙ·dn/dx = 0',
+        '2. Rearrange:   ℰ = −(Dₙ/μₙ)·(1/n)·dn/dx',
+        '3. Einstein kills the material parameters:   Dₙ/μₙ = kT/q',
+        '4. n ≈ N(x):   ℰ = −(kT/q)·(1/N)·dN/dx',
+        '5. dN/dx = −5×10¹⁸  →  ℰ = (kT/q)·1/(0.02 − x)  V/cm   (≈ 1.3 V/cm at x = 0)',
+        '',
+        'Sketch: n = straight line falling to 0.   p = nᵢ²/n rises.   ℰ points +x (to the low-doped side), stronger as N falls.',
+        'Why +x: electrons diffuse to +x, field must push them back. Force on e⁻ = −qℰ, so ℰ is +x.',
+        'Where does it stop? Set N(x) = 0:   x = 10¹⁷ / 5×10¹⁸ = 0.02 cm.',
+        '',
+        '———',
+        '',
+        '▶ Band diagram',
+        'Eᵥ = TOP edge of the valence band. At 0 K it is full of electrons (the bonding electrons). Full band = no current.',
+        'Eᴄ = BOTTOM edge of the conduction band. Free electrons sit on or just above Eᴄ. Holes sit just below Eᵥ.',
+        '',
+        '———',
+        '',
+        '▶ n·p = nᵢ²  and the kT vs 2kT trap',
+        'Multiply exponentials → ADD the powers:   eᵃ·eᵇ = eᵃ⁺ᵇ.  E_F cancels.',
+        'n·p = nᵢ² = N_C·N_V·e^(−E_G/kT)        ← np or nᵢ² on the left: kT',
+        'nᵢ = √(N_C·N_V)·e^(−E_G/2kT)           ← nᵢ alone on the left: 2kT',
+        'Square root = power ½ = halve the exponent. Squaring doubles it back.',
+        '',
+        '———',
+        '',
+        '▶ Where is E_F? (doped Nᴅ)',
+        'Formula sheet:   n = nᵢ·e^((E_F − Eᵢ)/kT)',
+        'Put n = Nᴅ, divide by nᵢ, take ln, times kT:',
+        'E_F − Eᵢ = kT·ln(Nᴅ/nᵢ)      (kT = 0.026 eV at 300 K)',
+        'p-type: Eᵢ − E_F = kT·ln(Nₐ/nᵢ)'
+      ].join('\n'));
+      save();
+    }
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
     document.addEventListener('keydown', function (e) {
