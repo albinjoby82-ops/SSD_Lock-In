@@ -1215,6 +1215,23 @@
       ].join('\n'));
       save();
     }
+    if (!mem.seed1210e) {
+      mem.seed1210e = 1;
+      if ((mem.notes || '').indexOf('E_F from the conduction band (p-type)') < 0) addToNotes([
+        '▶ Past paper 2014 Q1(b) · E_F from the conduction band (p-type, Nₐ = 10¹⁷)',
+        '1. p ≈ Nₐ.   n = nᵢ²/Nₐ = 2.1×10³ cm⁻³',
+        '2. Formula sheet:   n = N_C·e^(−(E_C − E_F)/kT)',
+        '3. Rearrange:   E_C − E_F = kT·ln(N_C/n) = 0.026·ln(3.2×10¹⁹ / 2.1×10³) ≈ 0.97 eV',
+        'Check: E_F − E_V = kT·ln(N_V/Nₐ) = 0.135 eV, and 1.12 − 0.135 ≈ 0.98 eV.',
+        '',
+        '———',
+        '',
+        '▶ Tutorial 1 Q16 · where does E_G come from?',
+        'Not calculated. Look it up: E_G = 1.12 eV for Si (formula sheet constants, next to N_C and N_V).',
+        'Stack from the top: E_vac → χ down to E_C → E_G down to E_V. Eᵢ is mid-gap: χ + E_G/2 below E_vac.'
+      ].join('\n'));
+      save();
+    }
     ta.value = mem.notes || ''; ta.oninput = function () { mem.notes = ta.value; save(); };
     nb.onclick = function () { np.classList.toggle('hid'); if (!np.classList.contains('hid')) ta.focus(); };
     document.addEventListener('keydown', function (e) {
