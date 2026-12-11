@@ -460,12 +460,12 @@ Show your method and either route gets marks.
 
 **Q: What difference does bias make to the pn band diagram? (explain conceptually)**
 
-Think of the barrier as a **hill** in E_C that n-side electrons must climb to reach p.
+Think of the barrier as a **hill** in E<sub>C</sub> that n-side electrons must climb to reach p.
 
-- **No bias:** lots of electrons on n want to spread to p. The built-in hill eV₀ holds them back. A few cross each way, so net current = 0 and there is **one flat E_F**.
-- **A voltage = a difference in E_F.** The battery lifts one side's electrons in energy, so E_F splits into E_Fp and E_Fn:
+- **No bias:** lots of electrons on n want to spread to p. The built-in hill eV₀ holds them back. A few cross each way, so net current = 0 and there is **one flat E<sub>F</sub>**.
+- **A voltage = a difference in E<sub>F</sub>.** The battery lifts one side's electrons in energy, so E<sub>F</sub> splits into E<sub>Fp</sub> and E<sub>Fn</sub>:
 
-  **E_Fn − E_Fp = eV** (this is "the split")
+  **E<sub>Fn</sub> − E<sub>Fp</sub> = eV** (this is "the split")
 
 - **Forward:** n side lifted by eV → hill shrinks to **e(V₀ − V)** → lots cross → big current. Depletion region narrower.
 - **Reverse:** n side dropped by eV → hill grows to **e(V₀ + V)** → almost none cross → tiny current. Depletion region wider.
@@ -473,6 +473,6 @@ Think of the barrier as a **hill** in E_C that n-side electrons must climb to re
 
 Pattern: bias moves the n side up/down by eV. Split = eV. Barrier = e(V₀ ∓ V) (− forward, + reverse).
 
-To draw (p on left, forward): E_Fp flat on p side, E_Fn flat on n side and **higher** by eV, barrier arrow from p-side E_C level down to n-side E_C labelled e(V₀ − V).
+To draw (p on left, forward): E<sub>Fp</sub> flat on p side, E<sub>Fn</sub> flat on n side and **higher** by eV, barrier arrow from p-side E<sub>C</sub> level down to n-side E<sub>C</sub> labelled e(V₀ − V).
 
 ---
