@@ -456,4 +456,23 @@ Show your method and either route gets marks.
 
 📍 [Notes 10](notes/10-pn-zero-bias.md)
 
+<br>
+
+**Q: What difference does bias make to the pn band diagram? (explain conceptually)**
+
+Think of the barrier as a **hill** in E_C that n-side electrons must climb to reach p.
+
+- **No bias:** lots of electrons on n want to spread to p. The built-in hill eV₀ holds them back. A few cross each way, so net current = 0 and there is **one flat E_F**.
+- **A voltage = a difference in E_F.** The battery lifts one side's electrons in energy, so E_F splits into E_Fp and E_Fn:
+
+  **E_Fn − E_Fp = eV** (this is "the split")
+
+- **Forward:** n side lifted by eV → hill shrinks to **e(V₀ − V)** → lots cross → big current. Depletion region narrower.
+- **Reverse:** n side dropped by eV → hill grows to **e(V₀ + V)** → almost none cross → tiny current. Depletion region wider.
+- Electrons over the hill depend **exponentially** on its height, which is why a diode conducts one way only.
+
+Pattern: bias moves the n side up/down by eV. Split = eV. Barrier = e(V₀ ∓ V) (− forward, + reverse).
+
+To draw (p on left, forward): E_Fp flat on p side, E_Fn flat on n side and **higher** by eV, barrier arrow from p-side E_C level down to n-side E_C labelled e(V₀ − V).
+
 ---
