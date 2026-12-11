@@ -337,3 +337,11 @@ a.b{text-decoration:none;color:var(--ink)}a.b.pri{color:#fff}
 .wqh .bmb{margin-left:auto;font-size:14px;padding:3px 10px;border:1px solid var(--rule);color:var(--mute);background:var(--page);cursor:pointer}
 .wqh .bmb.on{background:#fff4d6;border-color:#d4a017;color:#7a5a00}
 .focust{font-size:15px;color:var(--mute);margin:14px 0 0;padding:8px 12px;background:#f4f6fb;border-left:3px solid var(--rule)}.focust .linkb{margin-left:4px}
+
+/* clickable done ticks (tick / untick) */
+.tk{cursor:pointer;padding:0 4px;border-radius:3px}
+.tk.off{color:var(--hair)!important;opacity:0}
+.ql:hover .tk.off,.lrow:hover .tk.off{opacity:1}
+.tk:hover{color:var(--bad)!important;background:#fff}.tk.off:hover{color:var(--ok)!important}
+.ql.on .tk.off{color:rgba(255,255,255,.6)!important}
+@media (hover:none){.tk.off{opacity:.35}}

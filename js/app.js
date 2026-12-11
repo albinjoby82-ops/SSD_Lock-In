@@ -650,7 +650,7 @@
     if (!lessonsOf(sid).length) page.appendChild(h('div', 'key', md('**Being built right now.** This stage arrives later today. Start with Stages 1 and 2: they are what this stage is made from.')));
     var list = h('div', 'llist');
     lessonsOf(sid).forEach(function (L) {
-      var a = h('a', 'lrow' + (mem.done[L.id] ? ' done' : ''), '<span class="num">' + esc(L.id) + '</span><span class="lt">' + inl(L.title) + '<small>' + esc(L.tut || '') + '</small></span><span class="tm">' + (L.time ? L.time + ' min' : '') + '</span><span class="tick">' + (mem.done[L.id] ? '&#10003;' : '') + '</span>');
+      var a = h('a', 'lrow' + (mem.done[L.id] ? ' done' : ''), '<span class="num">' + esc(L.id) + '</span><span class="lt">' + inl(L.title) + '<small>' + esc(L.tut || '') + '</small></span><span class="tm">' + (L.time ? L.time + ' min' : '') + '</span><span class="tick tk' + (mem.done[L.id] ? '' : ' off') + '" data-tk="' + esc(L.id) + '" title="' + (mem.done[L.id] ? 'Untick' : 'Tick as done') + '">&#10003;</span>');
       a.href = '#/l/' + L.id; list.appendChild(a);
     });
     page.appendChild(list);
@@ -1033,7 +1033,7 @@
       var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
       html += '<details class="c' + s + '"' + (open ? ' open' : '') + '><summary><span>Stage ' + s + '</span> ' + esc(S.title) + '<em>' + dn + '/' + ls.length + '</em></summary><a class="ql ovw' + (hash === '#/s/' + s ? ' on' : '') + '" href="#/s/' + s + '">Overview</a>';
       ls.forEach(function (L) {
-        html += '<a class="ql' + (hash.indexOf('#/l/' + L.id + '/') === 0 || hash === '#/l/' + L.id ? ' on' : '') + '" href="#/l/' + L.id + '"><span class="num">' + esc(L.id) + '</span>' + inl(L.title) + (mem.done[L.id] ? '<i>&#10003;</i>' : '') + '</a>';
+        html += '<a class="ql' + (hash.indexOf('#/l/' + L.id + '/') === 0 || hash === '#/l/' + L.id ? ' on' : '') + '" href="#/l/' + L.id + '"><span class="num">' + esc(L.id) + '</span>' + inl(L.title) + '<i class="tk' + (mem.done[L.id] ? '' : ' off') + '" data-tk="' + esc(L.id) + '" title="' + (mem.done[L.id] ? 'Untick' : 'Tick as done') + '">&#10003;</i></a>';
       });
       var nq = Object.keys(SSD.quicks).filter(function (k) { return SSD.quicks[k].stage === String(s); }).length;
       if (nq) html += '<a class="ql' + (hash === '#/qf/' + s ? ' on' : '') + '" href="#/qf/' + s + '"><span class="num">&#9889;</span>Quick-fire<i>' + nq + '</i></a>';
@@ -1092,6 +1092,14 @@
     try { resolveDeck(); } catch (err) { console.error('deck', err); }
     setInterval(paintDue, 60000);
     main = document.querySelector('main'); navEl = document.querySelector('nav');
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-tk]'); if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      var id = t.getAttribute('data-tk');
+      if (mem.done[id]) delete mem.done[id]; else mem.done[id] = true;
+      save(); paintNav();
+      if (/^#\/s\//.test(location.hash)) route();
+    }, true);
     applyPrefs();
     document.getElementById('menu').onclick = function () { document.querySelector('.app').classList.toggle('navopen'); };
     document.getElementById('aa').onclick = function () { document.getElementById('prefs').classList.toggle('hid'); };
