@@ -398,6 +398,23 @@ Lines = E_C, E_F, E_V. Gaps = eV, eV₀, E_G. Arrows = ℰ.
 
 📍 [Notes 09](notes/09-metal-semiconductor.md)
 
+<br>
+
+**Q: When a metal touches Si, which way do the electrons go?**
+
+Electrons go to the side with the **higher work function** (lower E_F, so they roll downhill). True for n-type **and** p-type.
+
+Holes go the other way, to the lower Φ side.
+
+What flips for p-type is the ohmic condition:
+
+| Si | Ohmic (majority piles up) | Schottky (majority drains, depleted) |
+|---|---|---|
+| n | Φm < Φs | Φm > Φs |
+| p | Φm > Φs | Φm < Φs |
+
+📍 [Notes 09](notes/09-metal-semiconductor.md)
+
 ---
 
 ## Topic 10 — pn diode at zero bias
