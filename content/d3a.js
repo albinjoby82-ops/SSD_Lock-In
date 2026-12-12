@@ -473,4 +473,66 @@
     P.text(0.75, 1.06, 'accumulation of electrons', { a: 'middle', c: 'nt' }); P.text(-2.2, cmin + 0.08, 'inversion: holes', { a: 'middle', c: 'nt' });
     return K.svg(680, 300, P.out(), { label: 'C-V curve of a MOS on n-type silicon' });
   };
+
+  /* ================= Lesson 3.2 wrap-up: answer sketches for the exam questions ================= */
+  /* one MOS band diagram from gate to bulk, drawn with K.surface at a fixed eV scale so the band gap is readable.
+     o: {type, psi, VG, vox, ei, ppe, padL, padR, notes(B,G)} */
+  function wrapBand(o) {
+    var p = (o.type || 'p') === 'p', phiF = K.kT * Math.log(NA / K.ni), eiB = p ? phiF : -phiF, ecB = eiB + K.Eg / 2, evB = eiB - K.Eg / 2, efm = -(o.VG || 0), vox = o.vox || 0, psi = o.psi;
+    var eMax = Math.max(ecB, ecB - psi, efm) + 0.75 + Math.max(0, -vox), eMin = Math.min(evB, evB - psi, efm) - 0.75 - Math.max(0, vox);
+    var ppe = o.ppe || 100, top = 62, h = Math.round(top + 8 + (eMax - eMin) * ppe + 34);
+    return '<div>' + K.surface({ type: o.type || 'p', N: NA, ox: true, psi: psi, VG: o.VG || 0, vox: vox, w: 680, h: h, ppe: ppe, padL: o.padL || 96, padR: o.padR || 74, metalW: 100, oxW: 64, top: top,
+      names: ['gate', 'oxide', (p ? 'p' : 'n') + '-type Si'], efName: 'E_F', show: { ei: !!o.ei, labels: true, carriers: true } }, o.notes) + '</div>';
+  }
+
+  /* 2016 Q1(d)(i): n-channel enhancement, gate to substrate, V_GS = V_th, V_DS = 0 */
+  F.w32_thr = function () {
+    var Vth = K.mosSolve({ VG: 0, NA: NA, tox: TOX }).Vth, t = K.mosSolve({ VG: Vth, NA: NA, tox: TOX });
+    return wrapBand({ psi: t.psi, VG: Vth, vox: t.vox, ppe: 110, notes: function (B, G) {
+      var y0 = B.Y(0), es = G.ec(G.xs), xb = G.x1 - 30;
+      return K.line(G.xm0, y0, G.xm1, y0, 'gd') + B.gap(G.xm1 - 18, 0, G.efm, 'eV_{GS} = eV_{th}', { side: 'l' }) +
+        B.gap(G.xs + 16, 0, es, 'a', {}) + B.gap(xb, G.evB, 0, 'a', { side: 'l' }) +
+        K.note(G.xs + 150, B.Y(G.ecB) - 30, 'the two gaps a are equal:\nthat is the threshold condition', { a: 'middle' }) +
+        K.text(G.x1, G.H - 8, 'E_F is flat in the Si: no current through the oxide', { a: 'end', c: 'nt' });
+    } });
+  };
+
+  /* 2016 Q3(b): phi_G - phi_p = 1 V, zero bias: accumulation */
+  F.w32_wf = function () {
+    var m = K.mosSolve({ VG: 0, NA: NA, tox: TOX, Vfb: 1 });
+    return wrapBand({ psi: m.psi, VG: 0, vox: m.vox, ppe: 110, notes: function (B, G) {
+      return K.line(G.xm1, B.Y(0), G.xs, B.Y(0), 'gd') +
+        K.note(G.xs + 120, B.Y(G.ecB) - 30, 'zero bias: one flat E_F\nthrough gate, oxide and Si', { a: 'middle' }) +
+        K.note(G.x1, G.H - 8, 'bands bend UP: holes pile up at the surface (accumulation)', { a: 'end', to: [G.xs + 22, B.Y(G.ev(G.xs)) + 20], from: [G.xs + 120, G.H - 22] });
+    } });
+  };
+
+  /* 2017 Q3(c): p-channel depletion mode, n-substrate, all terminals at 0 V. One sketch per fabrication method. */
+  function pdep(method) {
+    var phiF = K.kT * Math.log(NA / K.ni), psi = -(2 * phiF + 0.16), vox = method === 'wf' ? -0.7 : 0;
+    return wrapBand({ type: 'n', psi: psi, VG: 0, vox: vox, ppe: 110, notes: function (B, G) {
+      var es = G.ev(G.xs), xb = G.x1 - 30;
+      return K.line(G.xm1, B.Y(0), G.xs, B.Y(0), 'gd') +
+        B.gap(G.xs + 16, es, 0, 'b', {}) + B.gap(xb, 0, G.ecB, 'a', { side: 'l' }) +
+        K.note(G.xs + 215, B.Y(G.evB) + 34, 'b < a: bent further than threshold,\nso holes sit at the surface at V_{GS} = 0', { a: 'middle' }) +
+        K.text(G.x1, G.H - 8, method === 'wf' ? 'Work function method: φ_{gate} > φ_{Si}, so the oxide tilts' : 'Implant method: assume no work function difference, so the oxide is flat', { a: 'end', c: 'nt' });
+    } });
+  }
+  F.w32_pdep_imp = function () { return pdep('imp'); };
+  F.w32_pdep_wf = function () { return pdep('wf'); };
+
+  /* Imperial 2013 Q2(d)(e): strong inversion with E_i, E_G and the three voltage arrows */
+  F.w32_inv = function () {
+    var VG = K.mosSolve({ VG: 0, NA: NA, tox: TOX }).Vth + 0.8, psi = K.mosSolve({ VG: VG, NA: NA, tox: TOX }).psi + 0.06, vox = VG - psi;
+    return wrapBand({ psi: psi, VG: VG, vox: vox, ei: true, ppe: 88, padR: 120, notes: function (B, G) {
+      var y0 = B.Y(0), es = G.ec(G.xs), cS = es + 0.75, cM = cS - vox, xe = G.x1 + 58;
+      return K.line(G.xm0, y0, G.xm1, y0, 'gd') + B.gap(G.xm1 - 50, 0, G.efm, 'eV_{GS}', { side: 'l' }) +
+        K.line(G.xm1, B.Y(cM), G.xm1 - 22, B.Y(cM), 'gd') + K.line(G.xs, B.Y(cS), G.xm1 - 22, B.Y(cS), 'gd') + B.gap(G.xm1 - 14, cS, cM, '', {}) +
+        K.text(G.xm1 - 14, B.Y(cS) - 9, 'eV_{ox}', { c: 'tpu', a: 'middle' }) +
+        K.line(G.xs, B.Y(es), G.xs + 150, B.Y(es), 'gd') + B.gap(G.xs + 140, es, G.ecB, 'eV_s', {}) +
+        B.gap(G.x1 - 30, 0, G.eiB, 'eφ_F', { side: 'l' }) +
+        K.line(G.x1 + 30, B.Y(G.ecB), xe + 4, B.Y(G.ecB), 'gd') + K.line(G.x1 + 30, B.Y(G.evB), xe + 4, B.Y(G.evB), 'gd') + B.gap(xe, G.ecB, G.evB, 'E_G', {}) +
+        K.text(G.x1, G.H - 8, 'eV_s = 2eφ_F: the surface is as n-type as the bulk is p-type', { a: 'end', c: 'nt' });
+    } });
+  };
 })();

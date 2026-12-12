@@ -100,7 +100,7 @@ $eV_{ox}$: the drop of the bands across the oxide.
 
 $eV_s$: how far the silicon bands bend, bulk to surface.
 
-$$V_{GS} = V_{ox} + V_s \quad(\text{plus the work function difference, if any})$$` },
+$$V_{GS} = V_{ox} + V_s \quad(\text{plus the work function difference, if any})$$`, fig: 'w32_inv' },
         { h: 'Compare $eV_s$ with $E_i - E_F$', b: R`At threshold the bands bend by **twice** the bulk gap between $E_i$ and $E_F$:
 
 $$eV_s = 2\,(E_i - E_F)_{bulk} = 2e\phi_F$$

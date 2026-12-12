@@ -276,7 +276,8 @@ A lower barrier lets more of them across.` },
               { h: 'Bulk first', b: R`n-channel means a **p-type** substrate. Far from the surface: $E_F$ near $E_V$, flat.` },
               { h: 'Shift the gate', b: R`$V_{GS} = V_{th}$ is positive. Draw the gate Fermi level **lower** than the substrate Fermi level by $eV_{GS} = eV_{th}$, and label it.` },
               { h: 'Bend the silicon bands down', b: R`Positive gate: the bands bend **down** towards the oxide.` },
-              { h: 'How far? The threshold condition', b: R`At the surface $E_F$ must be as far **above** $E_i$ as it is **below** $E_i$ in the bulk. The surface is then as n-type as the bulk is p-type.`, fig: 's3a_thr' }
+              { h: 'How far? The threshold condition', b: R`At the surface $E_F$ must be as far **above** $E_i$ as it is **below** $E_i$ in the bulk. The surface is then as n-type as the bulk is p-type.`, fig: 's3a_thr' },
+              { h: 'The finished sketch', b: R`Gate $E_F$ a step $eV_{GS} = eV_{th}$ below the silicon $E_F$. Silicon bands bent down until the gap from $E_C$ to $E_F$ at the surface equals the gap from $E_F$ to $E_V$ in the bulk.`, fig: 'w32_thr' }
             ],
             ans: R`p-substrate, bands bent down at the surface until the surface is inverted (the threshold condition), with the gate $E_F$ a distance $eV_{th}$ below the substrate $E_F$.`,
             trap: R`Marks: 2 for the correct distance from the band to $E_F$ at the interface, 2 for the correct bending, 2 for the correct $E_F$ shift.` },
@@ -290,7 +291,7 @@ Sketch the energy band diagram ($E_C$, $E_V$, $E_F$) from the gate, through the 
               { h: 'Which way does the work function difference bend the bands?', b: R`The gate has the larger work function. To line the Fermi levels up, electrons move from the silicon to the gate. The silicon surface is left **more p-type**: holes pile up there.
 
 That is **accumulation**: the bands bend **up** towards the oxide.` },
-              { h: 'Draw it', b: R`Bulk p-type on the right, flat. Near the oxide the bands curve up, so $E_V$ comes closer to $E_F$. The oxide bands are tilted. The oxide tilt plus the silicon bending add up to the 1 eV difference.` }
+              { h: 'Draw it', b: R`Bulk p-type on the right, flat. Near the oxide the bands curve up, so $E_V$ comes closer to $E_F$. The oxide bands are tilted. The oxide tilt plus the silicon bending add up to the 1 eV difference.`, fig: 'w32_wf' }
             ],
             ans: R`Flat $E_F$. Silicon bands bent **up** at the surface (accumulation of holes), because $\phi_G > \phi_p$.`,
             trap: R`"Different from the lectures due to the work function difference." Same marks as always: band-to-$E_F$ distance at the interface, the bending, the $E_F$ line.` },
@@ -306,7 +307,9 @@ Towards the surface the bands bend **up**, far enough that $E_V$ is close to $E_
 Bend them **further than threshold needs**: that is what makes it a true depletion mode device.` },
               { h: 'Assumptions, by method', b: R`**Implanted channel:** assume no work function difference between gate and silicon, so the oxide bands are flat; and a graded junction between the p implant and the n substrate.
 
-**Work function method:** no assumptions needed (the oxide bands are tilted).` }
+**Work function method:** no assumptions needed (the oxide bands are tilted).` },
+              { h: 'The finished sketch, implant method', b: R`Oxide flat, $E_F$ flat, n-type bulk. At the surface $E_V$ comes **closer** to $E_F$ than $E_C$ is in the bulk: past threshold, so holes are there.`, fig: 'w32_pdep_imp' },
+              { h: 'The finished sketch, work function method', b: R`Same silicon bending, but now the oxide bands tilt, because $\phi_{gate} > \phi_{Si}$ acts like a built-in negative gate voltage.`, fig: 'w32_pdep_wf' }
             ],
             ans: R`Flat $E_F$; n-type bulk; bands bent up at the surface beyond the threshold condition, so holes are present at zero bias. State the assumptions that go with your fabrication method.`,
             trap: R`The diagram has to be consistent with the method you chose in parts (a) and (b).` }
