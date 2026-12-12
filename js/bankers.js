@@ -293,7 +293,7 @@
     main.innerHTML = '';
     var doneN = Object.keys(S.firstTry).length;
     var top = h('div', 'bk-top');
-    top.appendChild(h('a', 'bk-x', '&larr; Decks')).href = '#';
+    top.appendChild(h('a', 'bk-x', '&larr; Back')).href = '#';
     top.appendChild(h('div', 'bk-prog', '<i style="width:' + (100 * doneN / Math.max(1, S.total)) + '%"></i>'));
     top.appendChild(h('span', 'bk-count', doneN + ' / ' + S.total + (S.wrong ? ' &nbsp;<b class="bad">' + S.wrong + ' missed</b>' : '')));
     main.appendChild(top);
@@ -377,7 +377,7 @@
       missed.forEach(function (m) { ul.appendChild(h('li', '', inl(m.q.split('\n\n')[0]) + ' <span class="ans">' + answerText(m) + '</span>')); });
       c.appendChild(ul);
     } else c.appendChild(h('p', '', 'Clean sheet. Cards you got right come back tomorrow, then after 2, 4 and 7 days.'));
-    var p = h('p'), again = h('button', 'b pri', missed.length ? 'Redo the missed ones now' : 'Back to the decks'), back = h('button', 'b', 'Decks');
+    var p = h('p'), again = h('button', 'b pri', missed.length ? 'Redo the missed ones now' : 'Back to the start'), back = h('button', 'b', 'Back');
     p.appendChild(again); if (missed.length) p.appendChild(back); c.appendChild(p); main.appendChild(c);
     var did = S.did;
     again.onclick = function () { if (missed.length) start(did, 'learn'); else home(); };
@@ -396,8 +396,8 @@
     main.innerHTML = '';
     var all = stats(BK.cards);
     var c = h('div', 'bk-card');
-    c.appendChild(h('div', 'bk-tag', '<span class="sc">Stage 3 &middot; the MOSFET</span>'));
-    c.appendChild(h('h1', '', 'MOSFET bankers'));
+    c.appendChild(h('div', 'bk-tag', '<span class="sc">Stage 3 &middot; one deck &middot; ' + all.n + ' cards</span>'));
+    c.appendChild(h('h1', '', 'Stage 3: the MOSFET'));
     c.appendChild(h('div', 'bk-lead', md('Click an answer, read one line, move on. Every card is something the **2014 to 2018 finals**, **Tutorial 3** or the **Chapter 3 slides** asked or stated.\n\nMiss a card and it comes back three cards later. Get it right and it comes back tomorrow, then after 2, 4 and 7 days.')));
     if (msg) c.appendChild(h('div', 'bk-msg', md(msg)));
     var row = h('p', 'bk-row');
@@ -409,16 +409,6 @@
     c.appendChild(h('div', 'bk-meter', '<i style="width:' + (100 * (all.n - all.fresh) / all.n) + '%"></i>'));
     c.appendChild(h('div', 'bk-small', (all.n - all.fresh) + ' of ' + all.n + ' cards seen &middot; ' + all.ok + ' holding &middot; ' + all.due + ' due now'));
 
-    var tb = h('div', 'bk-decks');
-    BK.decks.forEach(function (d, k) {
-      var s = stats(deckCards(d.id)), r = h('div', 'bk-deck');
-      r.appendChild(h('div', 'dn', '<b>' + (k + 1) + '. ' + esc(d.name) + '</b><span>' + inl(d.sub || '') + '</span>'));
-      r.appendChild(h('div', 'dm', '<div class="bk-meter"><i style="width:' + (100 * (s.n - s.fresh) / s.n) + '%"></i></div><span>' + s.n + ' cards' + (s.due ? ' &middot; <b>' + s.due + ' due</b>' : '') + (s.fresh ? ' &middot; ' + s.fresh + ' new' : '') + '</span>'));
-      var a = h('div', 'da'), b1 = h('button', 'b', s.due + s.fresh ? 'Learn' : 'Done'), b2 = h('button', 'b', 'Cram');
-      b1.onclick = function () { start(d.id, 'learn'); }; b2.onclick = function () { start(d.id, 'cram'); };
-      a.appendChild(b1); a.appendChild(b2); r.appendChild(a); tb.appendChild(r);
-    });
-    c.appendChild(tb);
     var lk = h('p', 'bk-small');
     var sh = h('a', '', 'All cards with answers on one page'); sh.href = '#sheet';
     var rs = h('a', '', 'Reset my progress'); rs.href = '#';
@@ -432,7 +422,7 @@
   function sheet() {
     S = null; main.innerHTML = '';
     var c = h('div', 'bk-card sheet');
-    var bk = h('a', 'bk-x', '&larr; Decks'); bk.href = '#'; c.appendChild(bk);
+    var bk = h('a', 'bk-x', '&larr; Back'); bk.href = '#'; c.appendChild(bk);
     c.appendChild(h('h1', '', 'Every card, with its answer'));
     BK.decks.forEach(function (d, k) {
       c.appendChild(h('h2', '', (k + 1) + '. ' + esc(d.name)));
