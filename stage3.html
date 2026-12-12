@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOSFET mastery path</title>
+<meta name="claude:search" content="A one-to-one mastery path for the MOSFET chapter of a solid state devices module. Each knowledge point is taught, then gated: two right answers in a row without a hint, plus a self-checked drawing or explanation where the exam asks for one, before the next point unlocks. Mastered points come back for spaced review. A cobalt and white engineering-datasheet layout with a knowledge-point map down the side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e9ecf5);--mute:light-dark(#5b6070,#9aa1b5);--c:light-dark(#1240e0,#7d9bff);--zone:light-dark(#eef2ff,#141a30);--hair:light-dark(#d9deea,#262d45);--ok:light-dark(#0f7a43,#4fd18b);--bad:light-dark(#b3261e,#ff8a80);--okz:light-dark(#e7f6ee,#0f2a1d);--badz:light-dark(#fdecea,#2e1414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:6px;border:1.5px solid var(--c);background:var(--bg);color:var(--c);padding:8px 16px;font-weight:600}
+button.p{background:var(--c);color:var(--bg)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:#1240e0;color:#fff;padding:18px clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.strip h1{font-size:clamp(26px,3.4vw,40px)}.strip small{display:block;opacity:.8;font-size:14px;margin-top:4px}
+.bar{flex:1 1 220px;max-width:420px}.bar .t{font-size:14px;opacity:.9}.bar .tr{height:10px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:6px}.bar .tr i{display:block;height:100%;background:#fff;width:0}
+.modes{display:flex;gap:8px;flex-wrap:wrap}.modes button{border-color:#fff;color:#fff;background:transparent}.modes button.on{background:#fff;color:#1240e0}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1240px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip">
+  <div><a href="index.html" style="color:#fff;font-size:14px;opacity:.85">&larr; SSD Lock-In</a><h1>MOSFET mastery path</h1><small>EEEN20070 Stage 3 · every point taught, then gated · built from the 2014–2018 finals</small></div>
+  <div class="bar"><div class="t" id="pt">0 of 17 mastered</div><div class="tr"><i id="pb"></i></div></div>
+  <div class="modes"><button id="m-study" class="on">Study</button><button id="m-review">Review <span id="dn"></span></button><button id="m-teach" title="Start each new point with a lesson, or with a quick check">Teach first</button></div>
+</header>
+<style>
+nav{border-right:1px solid var(--hair);padding:16px 12px 40px;background:var(--zone)}
+@media(max-width:860px){nav{border-right:0;border-bottom:1px solid var(--hair)}nav details:not([open]) summary::after{content:" (tap to open)";font-weight:400;color:var(--mute)}}
+nav summary{font-family:"Space Grotesk";font-weight:600;cursor:pointer;padding:6px 4px;list-style:none}nav summary::-webkit-details-marker{display:none}
+.mod{font-size:13px;color:var(--mute);margin:14px 4px 4px;font-weight:600}
+.kp{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:6px;background:none;color:var(--ink);font-weight:400;padding:6px 8px;min-height:40px}
+.kp:hover{background:var(--bg)}.kp.cur{background:var(--c);color:var(--bg)}.kp .s{width:1.2em;text-align:center;flex:none}
+.kp .ty{margin-left:auto;font-size:12px;color:var(--mute);flex:none}.kp.cur .ty{color:inherit;opacity:.85}
+.kp.lock{color:var(--mute)}.kp.m .s{color:var(--ok)}.kp.cur.m .s{color:inherit}
+.leg{font-size:13px;color:var(--mute);margin:18px 4px 0;line-height:1.7}
+</style>
+<div class="wrap">
+<nav><details id="mapd" open><summary>Knowledge-point map</summary><div id="map"></div>
+<div class="leg">✓ mastered · ● now · ○ locked · ⏸ skipped for now · ↻ due for review<br>Types: <b>Recall</b> facts · <b>Method</b> calculations · <b>Explain</b> in words · <b>Draw</b> a diagram</div></details></nav>
+<style>
+main{padding:22px clamp(16px,3vw,40px) 80px}
+.crumb{font-size:14px;color:var(--mute)}.crumb b{color:var(--c)}
+main h2{font-size:clamp(26px,3vw,36px);margin:6px 0 4px}
+.exam{font-size:14px;color:var(--mute);margin-bottom:14px}
+.gate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin:8px 0 18px}
+.gate i{font-style:normal;padding:3px 10px;border-radius:20px;border:1.5px solid var(--hair);color:var(--mute)}.gate i.y{border-color:var(--ok);color:var(--ok);font-weight:600}
+.card{border:1.5px solid var(--hair);border-radius:8px;padding:18px 20px;margin:16px 0;max-width:780px}
+.card.teach{border-color:var(--c)}.card h3{font-size:19px;margin-bottom:8px}
+.lab{font-size:13px;font-weight:600;color:var(--c);margin-bottom:6px}
+.card p{margin:0 0 12px}.card ul{margin:0 0 12px;padding-left:22px}
+.katex-display{margin:14px 0;font-size:1.15em;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+figure{margin:14px 0;background:var(--zone);border-radius:6px;padding:10px}figure svg{width:100%;height:auto;display:block;max-height:340px}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+table.ty{border-collapse:collapse;margin:8px 0 14px;font-size:15px}table.ty td,table.ty th{border:1px solid var(--hair);padding:6px 10px;text-align:left}table.ty th{background:var(--zone)}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opt{text-align:left;font-weight:400;color:var(--ink);border:1.5px solid var(--hair);background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--c)}.opt.r{border-color:var(--ok);background:var(--okz)}.opt.w{border-color:var(--bad);background:var(--badz)}
+.fb{border-left:4px solid var(--ok);background:var(--okz);padding:10px 14px;margin:12px 0;border-radius:0 6px 6px 0}.fb.w{border-color:var(--bad);background:var(--badz)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.num{font-size:16px;padding:10px 12px;border:1.5px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink);width:220px}
+.unit{color:var(--mute)}
+.hint{font-size:15px;color:var(--mute);border:1px dashed var(--hair);padding:8px 12px;border-radius:6px;margin-top:10px}
+.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ask button{font-weight:500;font-size:15px;border-color:var(--hair);color:var(--ink);text-align:left}
+.ans{border-left:4px solid var(--c);background:var(--zone);padding:10px 14px;margin-top:10px;border-radius:0 6px 6px 0}
+textarea{width:100%;min-height:110px;font:inherit;padding:10px;border:1.5px solid var(--hair);border-radius:6px;background:var(--bg);color:var(--ink)}
+.rub label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.rub input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.next{background:var(--zone);border-radius:8px;padding:14px 18px;margin:0 0 6px;max-width:780px;font-size:15px}
+.done{font-size:15px;color:var(--ok);font-weight:600}
+.small{font-size:14px;color:var(--mute)}
+</style>
+<main id="main"><p class="small">Loading…</p></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* ---------------- figures (drawn in code) ---------------- */
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" fill="currentColor" font-size="14" font-family="Inter" ${o}>${s}</text>`;
+const sub=(a,b)=>`${a}<tspan baseline-shift="sub" font-size="10">${b}</tspan>`;
+const C='#1240e0';
+function band(mode,x0,title){
+  // p-type MOS band diagram. gate x0..x0+40, oxide +40..+70, silicon +70..+200
+  const yc=50,yv=130,yf=118,b={acc:-10,dep:22,inv:44}[mode],gf=yf+{acc:-30,dep:24,inv:52}[mode];
+  const S=x0+70,E=x0+200,c=(y0)=>`M${S} ${y0+b} C${S+22} ${y0+b} ${S+40} ${y0} ${S+62} ${y0} L${E} ${y0}`;
+  return `<g>
+  <line x1="${x0}" y1="${gf}" x2="${x0+40}" y2="${gf}" stroke="${C}" stroke-width="2.5"/>
+  ${T(x0,gf-6,sub('E','Fm'),'font-size="12"')}
+  <rect x="${x0+40}" y="20" width="30" height="160" fill="none" stroke="currentColor" stroke-opacity=".5"/>
+  ${T(x0+43,195,'ox','font-size="12" opacity=".7"')}
+  <path d="${c(yc)}" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="${c(yv)}" fill="none" stroke="currentColor" stroke-width="2"/>
+  <line x1="${S}" y1="${yf}" x2="${E}" y2="${yf}" stroke="${C}" stroke-width="2" stroke-dasharray="5 4"/>
+  ${T(E+4,yc+4,sub('E','C'),'font-size="12"')}${T(E+4,yf+4,sub('E','F'),'font-size="12" fill="'+C+'"')}${T(E+4,yv+12,sub('E','V'),'font-size="12"')}
+  ${T(x0+30,222,title,'font-weight="600"')}</g>`;
+}
+const F={
+xsec:()=>`<svg viewBox="0 0 540 270" role="img" aria-label="Cross-section of an n-channel enhancement MOSFET">
+<rect x="20" y="100" width="500" height="130" fill="${C}" fill-opacity=".08" stroke="currentColor" stroke-opacity=".4"/>
+${T(200,205,'p-type substrate (body)')}
+<path d="M50 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="${C}" fill-opacity=".35"/>${T(88,130,'n⁺','font-weight="600"')}
+<path d="M370 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="${C}" fill-opacity=".35"/>${T(408,130,'n⁺','font-weight="600"')}
+<rect x="170" y="88" width="200" height="12" fill="currentColor" fill-opacity=".25"/>${T(380,94,'SiO₂','font-size="12"')}
+<rect x="170" y="62" width="200" height="26" fill="currentColor" fill-opacity=".6"/>${T(248,80,'Gate','fill="#fff" font-weight="600"')}
+<line x1="80" y1="100" x2="80" y2="40" stroke="currentColor"/>${T(52,34,'Source S')}
+<line x1="270" y1="62" x2="270" y2="40" stroke="currentColor"/>${T(250,34,'Gate G')}
+<line x1="470" y1="100" x2="470" y2="40" stroke="currentColor"/>${T(442,34,'Drain D')}
+<line x1="270" y1="230" x2="270" y2="252" stroke="currentColor"/>${T(282,258,'Body B (tied to S)')}
+<line x1="170" y1="168" x2="370" y2="168" stroke="${C}" marker-start="url(#a)" marker-end="url(#a)"/>${T(262,163,'L','fill="'+C+'" font-weight="600"')}
+<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${C}"/></marker></defs></svg>`,
+modes:()=>`<svg viewBox="0 0 720 235" role="img" aria-label="Band diagrams for accumulation, depletion and inversion on p-type silicon">${band('acc',8,'Accumulation, V<tspan baseline-shift="sub" font-size="10">G</tspan> &lt; 0')}${band('dep',248,'Depletion, 0 &lt; V<tspan baseline-shift="sub" font-size="10">G</tspan> &lt; V<tspan baseline-shift="sub" font-size="10">th</tspan>')}${band('inv',488,'Inversion, V<tspan baseline-shift="sub" font-size="10">G</tspan> &gt; V<tspan baseline-shift="sub" font-size="10">th</tspan>')}</svg>`,
+thr:()=>`<svg viewBox="0 0 440 260" role="img" aria-label="Threshold: bands bent by two phi F">
+<rect x="40" y="10" width="30" height="240" fill="none" stroke="currentColor" stroke-opacity=".5"/>${T(44,256,'ox','font-size="12"')}
+<line x1="0" y1="210" x2="40" y2="210" stroke="${C}" stroke-width="2.5"/>${T(0,203,sub('E','Fm'),'font-size="12"')}
+<path d="M70 100 C110 100 150 40 200 40 L380 40" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M70 160 C110 160 150 100 200 100 L380 100" fill="none" stroke="currentColor" stroke-dasharray="3 4"/>
+<path d="M70 220 C110 220 150 160 200 160 L380 160" fill="none" stroke="currentColor" stroke-width="2"/>
+<line x1="70" y1="130" x2="380" y2="130" stroke="${C}" stroke-width="2" stroke-dasharray="6 4"/>
+${T(386,44,sub('E','C'))}${T(386,104,sub('E','i'))}${T(386,134,sub('E','F'),'fill="'+C+'"')}${T(386,164,sub('E','V'))}
+<line x1="300" y1="102" x2="300" y2="128" stroke="#b3261e" stroke-width="2"/>${T(306,120,'eφ<tspan baseline-shift="sub" font-size="10">F</tspan>','fill="#b3261e"')}
+<line x1="85" y1="132" x2="85" y2="152" stroke="#b3261e" stroke-width="2"/>${T(91,148,'eφ<tspan baseline-shift="sub" font-size="10">F</tspan>','fill="#b3261e"')}
+${T(150,250,'surface: E<tspan baseline-shift="sub" font-size="10">F</tspan> above E<tspan baseline-shift="sub" font-size="10">i</tspan> by the same amount','font-size="12"')}</svg>`,
+cv:()=>`<svg viewBox="0 0 520 250" role="img" aria-label="High-frequency C-V curve of a MOS on p-type silicon">
+<line x1="50" y1="210" x2="500" y2="210" stroke="currentColor"/><line x1="50" y1="210" x2="50" y2="20" stroke="currentColor"/>
+${T(470,232,'V<tspan baseline-shift="sub" font-size="10">GS</tspan>')}${T(14,30,'C')}
+<line x1="210" y1="205" x2="210" y2="215" stroke="currentColor"/>${T(205,232,'0')}
+<path d="M60 50 L210 50 C260 50 280 160 330 160 L490 160" fill="none" stroke="${C}" stroke-width="3"/>
+<line x1="330" y1="160" x2="330" y2="210" stroke="currentColor" stroke-dasharray="4 4"/>${T(318,232,'V<tspan baseline-shift="sub" font-size="10">th</tspan>')}
+${T(70,42,'C<tspan baseline-shift="sub" font-size="10">max</tspan> = C<tspan baseline-shift="sub" font-size="10">ox</tspan> × area')}${T(350,152,'C<tspan baseline-shift="sub" font-size="10">min</tspan> (high frequency)')}
+${T(70,90,'accumulation','font-size="12" opacity=".75"')}${T(296,100,'depletion','font-size="12" opacity=".75"')}${T(390,185,'inversion','font-size="12" opacity=".75"')}</svg>`,
+sd:()=>`<svg viewBox="0 0 520 230" role="img" aria-label="Source to drain conduction band for low and high gate voltage">
+<path d="M20 150 L130 150 C170 150 170 60 210 60 L340 60 C380 60 380 150 420 150 L500 150" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".45"/>
+<path d="M20 150 L130 150 C170 150 170 110 210 110 L340 110 C380 110 380 150 420 150 L500 150" fill="none" stroke="${C}" stroke-width="3"/>
+<line x1="20" y1="160" x2="130" y2="160" stroke="${C}" stroke-dasharray="5 4"/>${T(24,178,sub('E','F')+' in n⁺ source','font-size="12"')}
+${[30,48,66,84,102,40,58,76,94,112].map((x,i)=>`<circle cx="${x}" cy="${i<5?142:132}" r="4" fill="${C}"/>`).join('')}
+<line x1="322" y1="62" x2="322" y2="148" stroke="currentColor" stroke-opacity=".45"/>${T(214,50,'eV<tspan baseline-shift="sub" font-size="10">0</tspan>, low V<tspan baseline-shift="sub" font-size="10">GS</tspan>','font-size="12" opacity=".75"')}
+<line x1="302" y1="112" x2="302" y2="148" stroke="${C}" stroke-width="2"/>${T(214,100,'high V<tspan baseline-shift="sub" font-size="10">GS</tspan>: lower','font-size="12" fill="'+C+'"')}
+${T(50,205,'Source')}${T(214,205,'Channel (under gate)')}${T(440,205,'Drain')}
+<path d="M120 130 q30 -30 70 -24" fill="none" stroke="${C}" stroke-width="1.5" marker-end="url(#b)"/>${T(118,98,'diffuse over','font-size="12" fill="'+C+'"')}
+<defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9z" fill="${C}"/></marker></defs></svg>`,
+out:()=>`<svg viewBox="0 0 520 250" role="img" aria-label="Output characteristic: triode then saturation">
+<line x1="50" y1="210" x2="500" y2="210" stroke="currentColor"/><line x1="50" y1="210" x2="50" y2="20" stroke="currentColor"/>
+${T(470,232,'V<tspan baseline-shift="sub" font-size="10">DS</tspan>')}${T(10,30,'I<tspan baseline-shift="sub" font-size="10">DS</tspan>')}
+<path d="M50 210 Q120 70 190 60 L490 56" fill="none" stroke="${C}" stroke-width="3"/>
+<path d="M50 210 Q90 150 120 130 L490 126" fill="none" stroke="${C}" stroke-width="2" stroke-opacity=".5"/>
+<path d="M50 210 Q120 120 200 40" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>
+<line x1="190" y1="60" x2="190" y2="210" stroke="currentColor" stroke-dasharray="2 4"/>${T(160,232,'V<tspan baseline-shift="sub" font-size="10">GS</tspan>−V<tspan baseline-shift="sub" font-size="10">th</tspan>')}
+${T(300,48,'saturation: I<tspan baseline-shift="sub" font-size="10">DS,sat</tspan>, flat')}${T(62,110,'triode','font-size="12"')}${T(300,118,'lower V<tspan baseline-shift="sub" font-size="10">GS</tspan>','font-size="12" opacity=".7"')}
+${T(205,30,'pinch-off line','font-size="12" opacity=".7"')}</svg>`,
+depl:()=>`<svg viewBox="0 0 540 250" role="img" aria-label="Depletion regions below threshold with positive drain voltage">
+<rect x="20" y="100" width="500" height="130" fill="${C}" fill-opacity=".06" stroke="currentColor" stroke-opacity=".4"/>${T(210,222,'p-type substrate')}
+<path d="M38 100 h144 v38 q0 32 -32 32 h-80 q-32 0 -32 -32z" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M170 100 h200 v22 h-200z" fill="#b3261e" fill-opacity=".12" stroke="#b3261e" stroke-dasharray="6 4"/>
+<path d="M340 100 h170 v56 q0 46 -46 46 h-78 q-46 0 -46 -46z" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M50 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="${C}" fill-opacity=".35"/>${T(90,130,'n⁺ S','font-weight="600"')}
+<path d="M370 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="${C}" fill-opacity=".35"/>${T(410,130,'n D','font-weight="600"')}
+<rect x="170" y="88" width="200" height="12" fill="currentColor" fill-opacity=".25"/><rect x="170" y="62" width="200" height="26" fill="currentColor" fill-opacity=".6"/>
+${T(196,80,'0 &lt; V<tspan baseline-shift="sub" font-size="10">GS</tspan> &lt; V<tspan baseline-shift="sub" font-size="10">th</tspan>','fill="#fff" font-size="13"')}
+${T(392,50,'V<tspan baseline-shift="sub" font-size="10">DS</tspan> &gt; 0: widest here')}<line x1="430" y1="56" x2="430" y2="100" stroke="currentColor"/>
+${T(180,140,'depleted, no channel','font-size="12" fill="#b3261e"')}</svg>`,
+pdep:()=>`<svg viewBox="0 0 540 240" role="img" aria-label="p-channel depletion MOSFET cross-section with implanted channel">
+<rect x="20" y="100" width="500" height="120" fill="#0f7a43" fill-opacity=".08" stroke="currentColor" stroke-opacity=".4"/>${T(200,200,'n-type substrate (bulk contact below)')}
+<path d="M50 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="#b3261e" fill-opacity=".3"/>${T(84,130,'p⁺ S','font-weight="600"')}
+<path d="M370 100 h120 v30 q0 22 -22 22 h-76 q-22 0 -22 -22z" fill="#b3261e" fill-opacity=".3"/>${T(404,130,'p⁺ D','font-weight="600"')}
+<rect x="170" y="100" width="200" height="12" fill="#b3261e" fill-opacity=".45"/>${T(180,160,'↑ thin p implant = built-in channel','font-size="12" fill="#b3261e"')}
+<rect x="170" y="88" width="200" height="12" fill="currentColor" fill-opacity=".25"/><rect x="170" y="62" width="200" height="26" fill="currentColor" fill-opacity=".6"/>${T(248,80,'Gate','fill="#fff" font-weight="600"')}</svg>`
+};
+
+/* ---------------- the outline: modules, knowledge points, questions ---------------- */
+const R=String.raw;
+const TY={memory:'Recall',procedure:'Method',concept:'Explain',draw:'Draw'};
+const K=[
+/* ===== Module 1 ===== */
+{id:'xsec',mod:'1 · What a MOSFET is',name:'The cross-section',type:'draw',exam:'Needed in 2014 Q3, 2015 Q1(g), 2017 Q3(b)',fig:'xsec',
+teach:R`A MOSFET is a **capacitor on top of silicon** with two extra contacts at its ends.
+
+- **Body (bulk):** p-type silicon, with a contact underneath.
+- **Source and drain:** two heavily doped **n⁺** islands in the top surface.
+- **Oxide:** a thin layer of SiO₂ over the p-region between them.
+- **Gate:** a conductor on top of the oxide.
+
+The distance from source to drain is the gate length $L$. The width $W$ goes into the page.
+
+Every voltage is measured **from the source**: $V_{GS}$, $V_{DS}$. The body is normally tied to the source.
+
+With no gate voltage, source to drain is **n⁺ p n⁺**: two pn diodes back to back. Whichever way you push, one of them is reverse biased, so **no current flows**. The gate's job is to fix that.`,
+asks:[['Why is the body tied to the source?','So the source-body diode is never forward biased, and so every voltage has one reference. Then $V_{GS}$ alone sets the band bending under the gate.'],['Does any current go through the oxide?','No. The oxide is an insulator. The gate only pushes and pulls charge through the field, like the plate of a capacitor.']],
+qs:[{t:'mc',q:'In an n-channel enhancement MOSFET, the substrate (body) is:',o:[['p-type','Right. The channel is made of electrons, so the body around it has to be the opposite type.'],['n-type','That is the source and drain. The body is the opposite type, so it can be inverted into an n channel.'],['intrinsic','The body is doped. Its doping sets the threshold voltage.'],['n⁺','n⁺ is the source and drain only.']],a:0,why:'n-channel = electrons in the channel = n⁺ source and drain in a **p-type** body.'},
+{t:'mc',q:'With $V_{GS} = 0$ and $V_{DS} > 0$, why does no current flow from source to drain in an nMOS?',o:[['n⁺ p n⁺ is two diodes back to back, and the drain one is reverse biased','Right. The p-region blocks the path until the gate turns its surface n-type.'],['The oxide blocks the current','The current path is through the silicon under the oxide, not through the oxide.'],['There are no carriers anywhere in the silicon','The n⁺ regions are full of electrons. They just cannot get across the p-region.'],['The gate is not connected','The gate is connected. It is at 0 V, which is the point.']],a:0,why:'Source to drain is **n⁺ p n⁺**. The drain junction is reverse biased, so almost nothing crosses.'},
+{t:'mc',q:'$V_{DS}$ and $V_{GS}$ are measured relative to:',o:[['The source','Right. Every MOSFET voltage is from the source.'],['The body, always','The body is usually tied to the source, but the reference in the names is the source.'],['The drain','The second letter is the reference: $V_{GS}$ is gate relative to source.'],['The gate','The gate is the first letter of $V_{GS}$, not the reference.']],a:0,why:'$V_{XS}$ = voltage of X relative to the **S**ource.'}],
+rub:['p-type substrate, labelled, with a body contact','n⁺ source and n⁺ drain in the top surface, labelled','Thin oxide over the p-region between them','Gate on top of the oxide','Contacts S, G, D and B labelled','Gate length L marked from source to drain']},
+
+{id:'types',mod:'1 · What a MOSFET is',name:'The four types and the sign of V<sub>th</sub>',type:'memory',exam:'2017 Q1(i), 2017 Q3(a), 2014 Q3(a)',
+teach:R`Two choices give four types.
+
+**Which carrier is in the channel?** n-channel: electrons, with n⁺ source and drain in a **p** body. p-channel: holes, with p⁺ source and drain in an **n** body.
+
+**Is it on at $V_{GS} = 0$?** **Enhancement**: off at zero, the gate has to make the channel. **Depletion**: already on at zero, the gate has to remove the channel to turn it off.
+
+<table class="ty"><tr><th></th><th>Enhancement (off at 0)</th><th>Depletion (on at 0)</th></tr><tr><th>n-channel</th><td>$V_{th} > 0$</td><td>$V_{th} < 0$</td></tr><tr><th>p-channel</th><td>$V_{th} < 0$</td><td>$V_{th} > 0$</td></tr></table>
+
+**Pattern:** start from n-enhancement, $V_{th} > 0$. Each flip (n → p, or enhancement → depletion) flips the sign.
+
+For a **p-channel** device everything is negative: $V_{GS}$, $V_{DS}$ and $I_{DS}$. The marker took marks off for forgetting this.`,
+asks:[['Why is V<sub>th</sub> positive for a p-channel depletion device?','It already has holes in the channel at 0 V. To switch it off you push the holes away, and holes are pushed by a positive gate. So it turns off at a positive voltage.'],['Which one is in a CMOS inverter?','One n-channel enhancement and one p-channel enhancement. Both are off at 0 V, so only one is on at a time.']],
+qs:[{t:'mc',q:'The threshold voltage of an **enhancement mode p-channel** MOSFET is:',o:[['$V_{th} < 0$','Right. Holes are attracted by a negative gate, so it turns on at a negative voltage.'],['$V_{th} > 0$','That is n-enhancement or p-depletion. A p-channel needs a negative gate to pull holes in.'],['$V_{th} = 0$','Enhancement means off at 0 V, so the threshold cannot be 0.']],a:0,why:'p-channel enhancement: a negative gate attracts holes, so $V_{th} < 0$. (2017 Q1(i))'},
+{t:'mc',q:'Which MOSFET conducts with $V_{GS} = 0$?',o:[['n-channel depletion mode','Right. Depletion mode = the channel is already there at zero gate voltage.'],['n-channel enhancement mode','Enhancement mode is off at zero: the gate has to create the channel.'],['p-channel enhancement mode','Enhancement mode is off at zero for either carrier.'],['None of them','Depletion mode devices are on at zero.']],a:0,why:'**Depletion** mode = on at $V_{GS} = 0$.'},
+{t:'mc',q:'A **p-channel depletion** MOSFET has:',o:[['p⁺ source and drain in n-Si, and $V_{th} > 0$','Right. Holes are there at zero; a positive gate pushes them out.'],['p⁺ source and drain in n-Si, and $V_{th} < 0$','That is the enhancement version. Depletion flips the sign.'],['n⁺ source and drain in p-Si, and $V_{th} > 0$','n⁺ in p-Si is an n-channel device.'],['p⁺ source and drain in p-Si','The body must be the opposite type to the source and drain.']],a:0,why:'p-channel: p⁺ S/D in n-Si. Depletion: on at 0, off with a positive gate, so $V_{th} > 0$. (2017 Q3(a))'},
+{t:'mc',q:'A pMOS is in saturation. The sign of $I_{DS}$ (taken as current into the drain) is:',o:[['Negative','Right. For a p-channel device $V_{GS}$, $V_{DS}$ and $I_{DS}$ are all negative.'],['Positive','The marker: "lack of realisation that voltages and currents in a p-channel MOSFET are negative".'],['Zero','In saturation it carries its full current.']],a:0,why:'Everything is negative for a pMOS. Mirror the nMOS graphs into the third quadrant.'},
+{t:'mc',q:'An **n-channel depletion** MOSFET has:',o:[['$V_{th} < 0$','Right. It is on at 0 V; a negative gate pushes the electrons out.'],['$V_{th} > 0$','That is n-enhancement. Depletion flips the sign.']],a:0,why:'Start at n-enhancement ($+$) and flip once for depletion: $V_{th} < 0$.'}]},
+
+{id:'depmode',mod:'1 · What a MOSFET is',name:'Making a depletion mode device',type:'draw',exam:'2017 Q3(a)(b)',fig:'pdep',
+teach:R`A depletion device must have a channel at $V_{GS} = 0$. There are two ways to get one, and the exam asks for **both**.
+
+**Method 1, implant:** implant a thin layer of the channel type into the surface under the gate. For a p-channel device in n-Si, implant **acceptors** so that $N_A > N_D$ in that layer. This compensation doping turns the thin layer p-type: a built-in channel joining source and drain.
+
+**Method 2, gate work function:** choose a gate material whose work function difference with the substrate inverts the surface on its own at zero bias. For a p-channel device in n-Si you need $\phi_{gate} > \phi_{Si}$, so electrons leave the silicon surface and holes gather there.
+
+The marker: "very often only **one** method was given", and the drawing in (b) did not match the method in (a). Do not describe the whole fabrication process.`,
+asks:[['Why does a larger gate work function make holes at an n-Si surface?','To line up the Fermi levels, electrons move from the side with the smaller work function (the silicon) to the gate. The silicon surface loses electrons and bends up, and if it bends far enough holes collect there.'],['Does the C-V curve depend on which method I pick?','No. The curve is the same for both methods: $V_{th} > 0$ for a p-channel depletion device.']],
+qs:[{t:'mc',q:'Which of these makes a depletion mode MOSFET?',o:[['Implant a thin layer of the opposite type under the gate','Right. That layer is a channel that exists at zero bias.'],['Make the oxide thicker','A thicker oxide only weakens the gate. It does not make a channel.'],['Dope the substrate more heavily','That pushes the threshold further from zero: the wrong way.'],['Make the gate shorter','Length changes the current, not whether a channel exists at 0 V.']],a:0,why:'Method 1: a thin implanted layer of the channel type, joining source and drain.'},
+{t:'mc',q:'p-channel depletion device by the work function method, in n-Si. The gate work function must be:',o:[['Larger than the silicon work function','Right. Electrons leave the silicon, its surface bends up and holes gather.'],['Smaller than the silicon work function','Then electrons flow into the silicon: the n-type surface just accumulates more electrons, no holes.'],['Equal to the silicon work function','Equal gives flat bands at 0 V: no channel.']],a:0,why:'$\\phi_{gate} > \\phi_{Si}$ pulls electrons out of the n-Si surface until it inverts to p.'},
+{t:'mc',q:'For the implant method in a **p-channel** device, you implant:',o:[['Acceptors, so $N_A > N_D$ in a thin surface layer','Right. Compensation doping turns that layer p-type.'],['Donors, so $N_D > N_A$ in a thin surface layer','Donors make it more n-type. A p-channel needs holes.'],['Oxygen, to grow more oxide','That is not a doping step.']],a:0,why:'The channel must be p-type, so implant acceptors until they outnumber the donors.'}],
+rub:['Method 1: implanted p layer under the gate, $N_A > N_D$ there (compensation doping)','Method 2: gate work function chosen so the surface is inverted at 0 V ($\\phi_{gate} > \\phi_{Si}$)','Cross-section: n-Si substrate with a bulk contact','p⁺ source and p⁺ drain with contacts','The thin p implant joining source and drain under the oxide (if method 1)','Oxide and gate on top, every region labelled']},
+
+/* ===== Module 2 ===== */
+{id:'modes',mod:'2 · Gate to substrate',name:'Accumulation, depletion, inversion',type:'concept',exam:'Behind 2016 Q1(d), 2016 Q3(b), 2017 Q3(c) and every C-V question',fig:'modes',
+teach:R`Gate, oxide and silicon form a capacitor. The gate voltage decides what sits on the silicon side, right under the oxide. Take a **p-type** body:
+
+**$V_G < 0$: accumulation.** A negative gate attracts holes. Extra holes pile up at the surface. The bands bend **up**, so $E_V$ comes closer to $E_F$.
+
+**$0 < V_G < V_{th}$: depletion.** A positive gate pushes the holes away. What is left are the fixed, negative acceptor ions. The bands bend **down**.
+
+**$V_G > V_{th}$: inversion.** The gate is positive enough to pull electrons to the surface. The surface is now n-type in a p body: that layer is the **channel**. The bands are bent down a long way.
+
+On an **n-type** body everything is mirrored: positive gate = accumulation, negative gate = depletion, then inversion with holes.`,
+asks:[['Why do the bands bend down for a positive gate?','A positive voltage lowers the energy of electrons. The surface feels the gate most, so its bands drop the most. Further in, the bands return to the bulk level.'],['Where does the inversion electron come from if the body is p-type?','The few minority electrons in the p body, plus electrons from the n⁺ source next door in a real MOSFET. The gate field pulls them to the surface.']],
+qs:[{t:'mc',q:'MOS on p-type Si, gate **negative**. What sits under the oxide?',o:[['Extra holes: accumulation','Right. A negative gate attracts the majority holes.'],['Negative acceptor ions: depletion','Depletion needs a positive gate on p-Si, to push holes away.'],['Electrons: inversion','Inversion on p-Si needs a large positive gate.']],a:0,why:'p-Si + negative gate = holes attracted = **accumulation**, bands bend up.'},
+{t:'mc',q:'MOS on p-type Si, $0 < V_G < V_{th}$. The charge under the oxide is mostly:',o:[['Fixed negative acceptor ions','Right. The holes have been pushed away and the ions stay behind.'],['Free electrons','Not yet: free electrons gather only past $V_{th}$.'],['Extra holes','A positive gate repels holes.']],a:0,why:'Below threshold the surface is **depleted**: only the ionised acceptors remain.'},
+{t:'mc',q:'MOS on **n-type** Si. Which gate voltage inverts the surface?',o:[['A large negative voltage','Right. It pulls holes to the surface of the n-type body.'],['A large positive voltage','On n-Si a positive gate attracts more electrons: that is accumulation.'],['Zero','Not without a work function difference.']],a:0,why:'Mirror the p-type case: n-Si inverts with a **negative** gate.'},
+{t:'mc',q:'p-type Si in strong inversion. At the surface the bands bend:',o:[['Down','Right. Far enough that $E_C$ is closer to $E_F$ than $E_V$ is: the surface is n-type.'],['Up','Up is accumulation on p-Si.'],['They stay flat','Flat is the flat-band condition only.']],a:0,why:'Positive gate → bands bend **down**; past threshold the surface turns n-type.'}],
+rub:['Accumulation: negative gate, holes pile up, bands bend up','Depletion: small positive gate, holes pushed away, negative acceptor ions left, bands bend down','Inversion: gate past $V_{th}$, electrons at the surface form the channel, bands bent down far','Said that n-type Si is the mirror image (signs flipped)']},
+
+{id:'banddraw',mod:'2 · Gate to substrate',name:'Draw the gate–oxide–substrate band diagram',type:'draw',exam:'2016 Q1(d)(i), 2016 Q3(b), 2017 Q3(c)',fig:'modes',
+teach:R`Every "sketch the band diagram from the gate, through the oxide, into the substrate" uses the same five steps.
+
+- **1. Bulk first.** Far from the oxide, draw the plain silicon: flat $E_C$, $E_V$, $E_F$. p-type: $E_F$ near $E_V$. n-type: $E_F$ near $E_C$.
+- **2. $E_F$ is one flat line in the silicon.** No current crosses the oxide.
+- **3. Shift the gate Fermi level by $eV_G$.** A **positive** gate voltage puts the gate's $E_F$ **lower**, because energy $= -eV$. Label the gap $eV_G$.
+- **4. Oxide:** a tall box. Its bands tilt when there is a voltage across it.
+- **5. Bend the silicon bands near the surface only,** in the direction the mode needs.
+
+The marks (6 per diagram): 2 for the distance from the band to $E_F$ at the interface, 2 for the correct bending, 2 for the correct $E_F$ shift.
+
+**At zero bias** the Fermi level is flat right across gate, oxide and silicon. Any bending then comes from a work function difference.`,
+asks:[['Why does positive voltage put the gate Fermi level lower?','Band diagrams plot electron energy, $E = -eV$. Raising the voltage of the gate makes electrons there lower in energy.'],['How far do I bend the bands at threshold?','Until $E_F$ at the surface is as far above $E_i$ as it is below $E_i$ in the bulk. That is the next point on the map.']],
+qs:[{t:'mc',q:'You apply $V_G > 0$ to a MOS. On the band diagram the gate Fermi level is drawn:',o:[['Lower than the silicon $E_F$, by $eV_G$','Right. A positive voltage lowers electron energy.'],['Higher than the silicon $E_F$, by $eV_G$','Energy is $-eV$: positive voltage means lower, not higher.'],['Level with the silicon $E_F$','Level only at zero bias.']],a:0,why:'Positive gate → gate $E_F$ **down** by $eV_G$. Label the gap.'},
+{t:'mc',q:'Inside the silicon of a biased MOS capacitor, $E_F$ is:',o:[['One flat line','Right. No current flows through the oxide, so the silicon stays in equilibrium.'],['Bent, following $E_C$','The bands bend, but $E_F$ does not: no current flows in the silicon.'],['Split into two quasi-Fermi levels','That needs current or light. A MOS capacitor has neither.']],a:0,why:'No current → equilibrium → flat $E_F$ in the silicon.'},
+{t:'mc',q:'All contacts at zero bias. Across gate, oxide and silicon, $E_F$ is:',o:[['Flat everywhere','Right. Zero bias means one Fermi level through the whole stack.'],['Stepped by the work function difference','A work function difference bends the bands, not $E_F$.'],['Higher in the gate','Only with a negative gate voltage.']],a:0,why:'Zero bias = equilibrium = $E_F$ flat right across. (2016 Q3(b), 2017 Q3(c))'},
+{t:'mc',q:'Which is worth 2 of the 6 marks on these diagrams?',o:[['The distance from the band edge to $E_F$ at the interface','Right. Along with the direction of bending and the $E_F$ shift.'],['Drawing the vacuum level','Not in the marking scheme for these.'],['Writing the doping number on the diagram','Not marked.']],a:0,why:'Marks: band-to-$E_F$ distance at the interface (2), bending (2), $E_F$ shift (2).'}],
+rub:['Bulk silicon far from the oxide drawn for the right doping type','$E_F$ one flat line through the silicon','Gate $E_F$ shifted by $eV_G$ in the right direction, and labelled','Oxide drawn as a tall barrier','Silicon bands bent near the surface only, in the right direction','Band-to-$E_F$ distance at the surface matches the mode (e.g. $E_V$ near $E_F$ in accumulation)']},
+
+{id:'vth',mod:'2 · Gate to substrate',name:'The threshold condition',type:'memory',exam:'2016 Q1(d)(i), definition asked in several papers',fig:'thr',
+teach:R`**Threshold** is the gate voltage where the surface becomes **as n-type as the bulk is p-type**.
+
+On the band diagram: in the bulk, $E_F$ sits a distance $e\phi_F$ **below** the intrinsic level $E_i$. At threshold, at the surface, $E_F$ sits the same distance **above** $E_i$.
+
+So the bands have bent down by a total of
+
+$$e\phi_s = 2e\phi_F$$
+
+where
+
+$$e\phi_F = kT\ln\frac{N_A}{n_i}$$
+
+- $N_A$: substrate doping (cm⁻³)
+- $n_i = 1.45\times10^{10}\ \text{cm}^{-3}$ for Si
+- $kT = 0.026$ eV at room temperature
+
+Use this when asked "how far do the bands bend at threshold" or to draw the threshold diagram.`,
+asks:[['Is 2φ<sub>F</sub> the threshold voltage?','No. It is the band bending in the silicon. The gate voltage also has to cover the drop across the oxide, and any work function difference, so $V_{th}$ is bigger.'],['What does "as n-type as the bulk is p-type" mean in numbers?','Electron density at the surface = hole density in the bulk, $n_s = N_A$.']],
+qs:[{t:'mc',q:'Which is the threshold condition for a p-type body?',o:[['At the surface, $E_F$ is as far above $E_i$ as it is below $E_i$ in the bulk','Right. The surface is then as n-type as the bulk is p-type.'],['At the surface, $E_F = E_i$','That is only the midway point: the surface is intrinsic, not yet inverted.'],['At the surface, $E_F = E_C$','Far too much bending: that is degenerate.'],['The bands are flat','That is the flat-band condition.']],a:0,why:'Threshold: surface band bending $= 2\\phi_F$.'},
+{t:'num',q:'p-Si with $N_A = 10^{16}\\ \\text{cm}^{-3}$, $n_i = 1.45\\times10^{10}\\ \\text{cm}^{-3}$, $kT = 0.026$ eV. How far do the bands bend at the surface at threshold?',ans:0.699,tol:.03,unit:'eV',hint:'$2\\phi_F = 2kT\\ln(N_A/n_i)$.',why:'$$2e\\phi_F = 2\\times0.026\\times\\ln\\frac{10^{16}}{1.45\\times10^{10}} = 2\\times0.026\\times13.44 = 0.70\\ \\text{eV}$$'},
+{t:'num',q:'Same, with $N_A = 5\\times10^{16}\\ \\text{cm}^{-3}$. Band bending at threshold?',ans:0.783,tol:.03,unit:'eV',hint:'Same formula, new $N_A$.',why:'$$2\\times0.026\\times\\ln\\frac{5\\times10^{16}}{1.45\\times10^{10}} = 2\\times0.026\\times15.05 = 0.78\\ \\text{eV}$$ More doping → more bending needed.'},
+{t:'mc',q:'At threshold, the electron density at the surface is about:',o:[['Equal to the hole density in the bulk, $N_A$','Right. As n-type as the bulk is p-type.'],['$n_i$','$n_i$ is where $E_F = E_i$: halfway there.'],['Zero','Then the surface would not be inverted at all.']],a:0,why:'Symmetric distance from $E_i$ → $n_{surface} = p_{bulk} = N_A$.'}]},
+
+{id:'wf',mod:'2 · Gate to substrate',name:'Work function difference and flat band',type:'procedure',exam:'2014 Q3(b)(ii), 2016 Q3(b)(c)',
+teach:R`If the gate and the silicon have **different work functions**, the bands bend even at $V_G = 0$.
+
+**Step 1.** Which has the larger work function? Electrons flow **from the smaller to the larger** until the Fermi levels line up.
+
+**Step 2.** p-Si with $\phi_G > \phi_{Si}$: electrons leave the silicon surface, so it becomes more p-type: **accumulation**, bands bend **up**. (2016 Q3(b).) With $\phi_G < \phi_{Si}$ the bands bend **down**.
+
+**Step 3.** The gate voltage that undoes this is the **flat band voltage**:
+
+$$V_{FB} = \phi_G - \phi_{Si}$$
+
+(work functions in volts). The C-V curve only starts to fall at $V_{FB}$, not at 0 V.
+
+**Step 4, "flat band at zero bias" questions.** Then $\phi_s = \phi_m$, so
+
+$$E_C - E_F = \phi_m - \chi$$
+
+and the doping is $N_D = N_C\,e^{-(E_C - E_F)/kT}$.`,
+asks:[['Why does the C-V curve stay at its maximum up to V<sub>FB</sub>?','Below $V_{FB}$ the surface is still in accumulation, so the capacitance is just the oxide. Depletion only starts once the bands are flat.'],['Which N<sub>C</sub> do I use?','$N_C = 3.2\\times10^{19}\\ \\text{cm}^{-3}$ is what the 2014 solution uses. Use what your paper gives.']],
+qs:[{t:'mc',q:'nMOS (p-Si body) with $\\phi_G - \\phi_p = 1$ V, all contacts at 0 V. At the silicon surface the bands:',o:[['Bend up: accumulation','Right. Electrons left the silicon for the gate, so the surface is more p-type.'],['Bend down: depletion','That is $\\phi_G < \\phi_p$.'],['Stay flat','Only if the work functions are equal.']],a:0,why:'$\\phi_G > \\phi_p$ → electrons leave the Si → holes accumulate → bands bend **up**. (2016 Q3(b))'},
+{t:'num',q:'Same device: $\\phi_G - \\phi_p = 1$ V. What gate voltage gives flat bands?',ans:1,tol:.02,unit:'V',hint:'$V_{FB} = \\phi_G - \\phi_{Si}$.',why:'$$V_{FB} = \\phi_G - \\phi_p = 1\\ \\text{V}$$ So from 0 to 1 V the C-V curve stays at its maximum.'},
+{t:'num',q:'Flat band at $V_{GS} = 0$. $\\phi_m = 4.259$ eV, $\\chi = 4.050$ eV, $N_C = 3.2\\times10^{19}\\ \\text{cm}^{-3}$, $kT = 0.026$ eV. Find the substrate doping in cm⁻³.',ans:1.03e16,tol:.06,unit:'cm⁻³',hint:'Flat band → $\\phi_s = \\phi_m$, so $E_C - E_F = \\phi_m - \\chi$.',why:'$$E_C - E_F = 4.259 - 4.050 = 0.209\\ \\text{eV}$$ $$N_D = 3.2\\times10^{19}\\,e^{-0.209/0.026} = 1.0\\times10^{16}\\ \\text{cm}^{-3}$$ $E_F$ near $E_C$, so it is n-type. (2014 Q3(b)(ii))'},
+{t:'mc',q:'p-Si with $\\phi_m < \\phi_{Si}$, at zero bias. The bands at the surface:',o:[['Bend down, towards depletion','Right. Electrons flow into the silicon from the metal.'],['Bend up, towards accumulation','That needs $\\phi_m > \\phi_{Si}$.'],['Stay flat','Only for equal work functions.']],a:0,why:'Smaller metal work function → electrons flow into the Si → bands bend **down**.'}]},
+
+/* ===== Module 3 ===== */
+{id:'cvshape',mod:'3 · The C-V curve',name:'The shape of the C-V curve',type:'draw',exam:'2016 Q3(c), 2017 Q3(e), 2014 Q3(a)',fig:'cv',
+teach:R`Measure the capacitance between gate and body while you sweep $V_{GS}$. On p-Si (high frequency):
+
+**Accumulation ($V_{GS}$ negative):** holes sit right under the oxide. The two "plates" are only the oxide apart:
+
+$$C_{max} = C_{ox} \times \text{area}$$
+
+**Depletion:** a depleted layer grows under the oxide. Now the oxide is **in series** with a depletion capacitor, so $C$ **falls**.
+
+**Past $V_{th}$:** the depletion width has reached its maximum. At high frequency the inversion electrons cannot follow the signal, so $C$ stays at a flat **$C_{min}$**.
+
+- n-type body: mirror image, maximum on the **positive** side.
+- Work function difference: the fall starts at $V_{FB}$, not at 0.
+- Higher doping → narrower maximum depletion → **higher** $C_{min}$.`,
+asks:[['Why don’t the inversion electrons raise C back up?','At high frequency they cannot be generated fast enough to follow the small signal. At low frequency they can, and C climbs back to $C_{max}$.'],['Where is V<sub>th</sub> on the curve?','At the knee where the falling part meets the flat $C_{min}$.']],
+qs:[{t:'mc',q:'Why does the MOS capacitance fall in depletion?',o:[['A depletion capacitor is added in series with the oxide','Right. Series capacitors give less than either one.'],['The oxide gets thinner','The oxide does not change.'],['Charge leaks through the oxide','No charge crosses the oxide.'],['The gate loses electrons','The gate charge changes, but that is not why C falls.']],a:0,why:'$\\dfrac{1}{C} = \\dfrac{1}{C_{ox}} + \\dfrac{1}{C_{depl}}$ and $C_{depl}$ shrinks as the layer grows.'},
+{t:'mc',q:'High-frequency C-V of a MOS on p-Si. The capacitance is at its maximum for:',o:[['Negative $V_{GS}$ (accumulation)','Right. Holes pile up right under the oxide.'],['Positive $V_{GS}$ beyond threshold','That is $C_{min}$ at high frequency.'],['$V_{GS} = V_{th}$ only','At $V_{th}$ it has just reached the minimum.']],a:0,why:'p-Si: accumulation, and so $C_{max}$, is on the **negative** side.'},
+{t:'mc',q:'Why does $C$ stop falling beyond $V_{th}$ (high frequency)?',o:[['The depletion width has reached its maximum','Right. The inversion layer screens any more field, so the depletion layer stops growing.'],['The oxide breaks down','No: that would destroy the device.'],['The body runs out of acceptors','Acceptors are fixed; there are plenty.']],a:0,why:'Past threshold the inversion charge takes up any extra gate charge, so $W_{depl}$ stays at $W_{depl}^{max}$.'},
+{t:'mc',q:'Two MOS capacitors, same oxide, one with 10× more substrate doping. Its $C_{min}$ is:',o:[['Higher','Right. More doping → narrower maximum depletion → larger $C_{depl}$ → higher $C_{min}$.'],['Lower','More doping makes the depletion layer **thinner**, not thicker.'],['The same','$C_{max}$ is the same; $C_{min}$ is not.']],a:0,why:'$W_{depl}^{max}$ falls with doping, so $C_{depl}$ and $C_{min}$ rise.'}],
+rub:['Axes: C against $V_{GS}$','Flat $C_{max} = C_{ox}\\times$ area on the accumulation side (negative for p-Si, positive for n-Si)','Falls through depletion','Flat $C_{min}$ beyond threshold (high frequency)','$V_{th}$ marked at the knee (and $V_{FB}$ if there is a work function difference)']},
+
+{id:'cvread',mod:'3 · The C-V curve',name:'Read a C-V curve backwards',type:'procedure',exam:'2014 Q3(a)(i)(ii), 2014 Q3(c)(i)',
+teach:R`The exam gives you a C-V curve and asks what the device is.
+
+**Step 1. Which side is $C_{max}$ on?** That is accumulation, so it names the **body** type.
+- $C_{max}$ at **positive** $V$: a positive gate attracts electrons, so the body is **n-type**.
+- $C_{max}$ at **negative** $V$: the body is **p-type**.
+
+**Step 2. The channel is the opposite type to the body.** n-type body → **p-channel**, with p⁺ source and drain.
+
+**Step 3. $V_{th}$** is where the curve stops falling and reaches $C_{min}$.
+
+**Step 4. Enhancement or depletion?** Compare the sign of $V_{th}$ with the table in the "four types" point.`,
+asks:[['What if the curve falls on the positive side?','Then $C_{max}$ is on the negative side, so the body is p-type and the device is n-channel.'],['Do I need numbers for this?','No. Only the side of $C_{max}$ and where it bottoms out.']],
+qs:[{t:'mc',q:'$C = 0.885$ pF for $V_{gate} > 0$, falls as $V_{gate}$ goes negative, flat at $0.14$ pF below $-0.7$ V. The device is:',o:[['p-channel, n-type body, $V_{th} = -0.7$ V','Right. $C_{max}$ on the positive side → n body → p channel.'],['n-channel, p-type body, $V_{th} = -0.7$ V','$C_{max}$ at positive $V$ means electrons accumulate: the body is n-type.'],['p-channel, n-type body, $V_{th} = +0.7$ V','The curve bottoms out at **−0.7** V.']],a:0,why:'$C_{max}$ at positive $V$ → n-type body → **pMOS**. It reaches $C_{min}$ at $V_{th} = -0.7$ V. (2014 Q3(a))'},
+{t:'mc',q:'$C$ is maximum for negative $V_{GS}$, falls, and is flat from $+1.2$ V upwards. The device is:',o:[['n-channel enhancement, $V_{th} = 1.2$ V','Right. p body, electrons invert it at a positive threshold.'],['p-channel enhancement, $V_{th} = 1.2$ V','$C_{max}$ on the negative side means a p-type body, so the channel is n.'],['n-channel depletion, $V_{th} = 1.2$ V','A positive $V_{th}$ on an n-channel device is enhancement.']],a:0,why:'p body → n-channel. $V_{th} > 0$ → enhancement.'},
+{t:'mc',q:'High-frequency C-V of a **p-channel depletion** MOSFET. The $C_{min}$ plateau starts at:',o:[['A positive $V_{GS}$, and continues through $V_{GS} = 0$','Right. $V_{th} > 0$, and it stays at $C_{min}$ for all $V_{GS}$ below that.'],['A negative $V_{GS}$','That is a p-channel **enhancement** device.'],['Exactly 0 V','Only if $V_{th} = 0$.']],a:0,why:'n body → $C_{max}$ at large positive $V$. Depletion pMOS → $V_{th} > 0$. (2017 Q3(e))'},
+{t:'mc',q:'The source and drain of the device in the first question (C<sub>max</sub> for positive V) are:',o:[['Heavily doped p-type','Right. p-channel device: p⁺ source and drain in n-Si.'],['Heavily doped n-type','That would be an n-channel device in p-Si.'],['The same type as the body','Source and drain are always the opposite type to the body.']],a:0,why:'n body → p-channel → **p⁺** source and drain. (2014 Q3(a)(ii))'}]},
+
+{id:'cvcalc',mod:'3 · The C-V curve',name:'C-V numbers: C<sub>ox</sub>, t<sub>ox</sub>, C<sub>min</sub>',type:'procedure',exam:'2014 Q3(b), 2016 Q3(d), 2017 Q3(e)',
+teach:R`These papers use $\varepsilon_{ox} = 4$, $\varepsilon_{Si} = 11$, $\varepsilon_0 = 8.85\times10^{-14}$ F/cm. Use what your paper prints.
+
+**Oxide capacitance, per unit area:**
+
+$$C_{ox} = \frac{\varepsilon_0\varepsilon_{ox}}{t_{ox}}$$
+
+**Maximum, in farads:** multiply by the gate area $W \times L$ (in cm²).
+
+$$C_{max} = C_{ox}\,WL$$
+
+If they ask for $C_{GS}$ in the triode region, it is **half** of that.
+
+**Widest depletion layer** (on the formula sheet):
+
+$$W_{depl}^{max} = 2\left[\frac{\varepsilon_0\varepsilon_{Si}\,kT\ln(N/n_i)}{e^2 N}\right]^{1/2}$$
+
+with $kT/e = 0.026$ V. Then
+
+$$C_{depl} = \frac{\varepsilon_0\varepsilon_{Si}\,WL}{W_{depl}^{max}} \qquad \frac{1}{C_{min}} = \frac{1}{C_{max}} + \frac{1}{C_{depl}}$$
+
+**The most common lost mark:** forgetting that $C_{ox}$ is **per area**, and leaving out units.`,
+asks:[['How do I convert µm² to cm²?','1 µm = $10^{-4}$ cm. So 100 µm × 5 µm = $10^{-2} \\times 5\\times10^{-4} = 5\\times10^{-6}$ cm².'],['How do I get W<sub>depl</sub> from C<sub>min</sub> and C<sub>max</sub>?','$C_{depl} = C_{max}C_{min}/(C_{max} - C_{min})$, then $W_{depl}^{max} = \\varepsilon_0\\varepsilon_{Si}WL/C_{depl}$.']],
+qs:[{t:'num',q:'$t_{ox} = 10$ nm, $\\varepsilon_{ox} = 4$. Find $C_{ox}$ in F/cm².',ans:3.54e-7,tol:.03,unit:'F/cm²',hint:'10 nm = $10^{-6}$ cm.',why:'$$C_{ox} = \\frac{8.85\\times10^{-14}\\times4}{10^{-6}} = 3.54\\times10^{-7}\\ \\text{F/cm}^2$$'},
+{t:'num',q:'$W = 100$ µm, $L = 5$ µm, $C_{max} = 0.885$ pF, $\\varepsilon_{ox} = 4$. Find the oxide thickness in nm.',ans:20,tol:.03,unit:'nm',hint:'$t_{ox} = \\varepsilon_0\\varepsilon_{ox}A/C_{max}$, with $A$ in cm².',why:'$A = 5\\times10^{-6}$ cm². $$t_{ox} = \\frac{8.85\\times10^{-14}\\times4\\times5\\times10^{-6}}{0.885\\times10^{-12}} = 2\\times10^{-6}\\ \\text{cm} = 20\\ \\text{nm}$$ (2014 Q3(b)(i))'},
+{t:'num',q:'$C_{max} = 0.885$ pF and $C_{min} = 0.14$ pF. Find $C_{depl}^{max}$ in pF.',ans:0.1663,tol:.03,unit:'pF',hint:'$C_{depl} = C_{max}C_{min}/(C_{max} - C_{min})$.',why:'$$C_{depl} = \\frac{0.885\\times0.14}{0.885 - 0.14} = 0.166\\ \\text{pF}$$'},
+{t:'num',q:'$t_{ox} = 10$ nm, gate 100 µm × 1 µm, $\\varepsilon_{ox} = 4$. Full gate capacitance $C_{max}$ in fF?',ans:354,tol:.03,unit:'fF',hint:'$C_{ox}\\times WL$; area $= 10^{-6}$ cm².',why:'$$C_{max} = 3.54\\times10^{-7}\\times10^{-6} = 3.54\\times10^{-13}\\ \\text{F} = 354\\ \\text{fF}$$'},
+{t:'num',q:'$N_A = 5\\times10^{16}\\ \\text{cm}^{-3}$, $\\varepsilon_{Si} = 11$, $n_i = 1.45\\times10^{10}$, $kT/e = 0.026$ V. Find $W_{depl}^{max}$ in µm.',ans:0.138,tol:.04,unit:'µm',hint:'Use the sheet formula with $e = 1.6\\times10^{-19}$ C; the answer comes out in cm.',why:'$$W = 2\\left[\\frac{11\\times8.85\\times10^{-14}\\times0.026\\times\\ln(3.45\\times10^6)}{1.6\\times10^{-19}\\times5\\times10^{16}}\\right]^{1/2} = 1.38\\times10^{-5}\\ \\text{cm} = 0.138\\ \\mu\\text{m}$$ (2016 Q3(d))'},
+{t:'num',q:'Gate $C_{max} = 17.7$ fF (triode $C_{GS}$), $C_{depl} = 7.05$ fF. Find $C_{min}$ in fF.',ans:5.04,tol:.04,unit:'fF',hint:'Series: product over sum.',why:'$$C_{min} = \\frac{17.7\\times7.05}{17.7 + 7.05} = 5.0\\ \\text{fF}$$ (2016 Q3(d))'}]},
+
+/* ===== Module 4 ===== */
+{id:'sdband',mod:'4 · Source to drain: the current',name:'Source–channel–drain: the gate lowers a barrier',type:'concept',exam:'2015 Q2(b) (10 marks)',fig:'sd',
+teach:R`Now cut the other way: **from source, through the channel, to drain**. For an nMOS that is **n⁺ p n⁺**.
+
+There is a **barrier** $eV_0$ between the source and the channel, like in a pn junction.
+
+**Raise $V_{GS}$:** the gate pulls the channel bands **down**, so the barrier gets **lower**.
+
+**Why that sets the current:** the electrons in the source are spread out in energy. Only those with energy above the barrier can **diffuse** over it into the channel. A lower barrier lets more of them over.
+
+Once in the channel, the electrons **drift** to the drain, pushed by the field from $V_{DS}$.
+
+So: **diffusion** over the source barrier sets **how much** current flows. **Drift** carries it along the channel.
+
+Marks (2015 Q2(b), 10): 2 for "diffusion across the source–channel junction controls it", 4 for the diagrams with the barrier falling as $V_{GS}$ rises, 4 for the energy-distribution explanation.`,
+asks:[['Why does V<sub>DS</sub> alone not give a current?','With $V_{GS} = 0$ the source barrier is still high. $V_{DS}$ only lowers the drain side further, which is a reverse-biased junction. Electrons still cannot get over the source barrier.'],['Is this the same picture as a forward-biased diode?','Yes. The gate plays the part of the forward bias: it lowers the barrier, and the current grows as more carriers get over it.']],
+qs:[{t:'mc',q:'Raising $V_{GS}$ on an nMOS does what to the source–channel barrier?',o:[['Lowers it','Right. The gate pulls the channel bands down.'],['Raises it','A positive gate lowers electron energy in the channel, so the barrier drops.'],['Nothing: only $V_{DS}$ changes it','$V_{DS}$ acts on the drain end. The gate controls the source barrier.']],a:0,why:'Positive gate → channel bands down → barrier $eV_0$ **lower**.'},
+{t:'mc',q:'What sets **how many** electrons enter the channel from the source?',o:[['Diffusion over the source–channel barrier','Right. Only electrons above the barrier get over.'],['Drift along the channel','Drift carries them once they are in, but does not decide how many get in.'],['Tunnelling through the oxide','No current crosses the oxide.']],a:0,why:'Diffusion over the barrier controls the size of $I_{DS}$; drift carries it. (2015 Q2(b))'},
+{t:'mc',q:'$V_{GS} = 0$, $V_{DS} = 2$ V on an enhancement nMOS. The current is about zero because:',o:[['The source–channel barrier is still high, and the drain junction is reverse biased','Right. Two back-to-back junctions with no gate help.'],['$V_{DS}$ is too small','Any $V_{DS}$ just reverse-biases the drain junction more.'],['The oxide blocks it','The path is through the silicon, not the oxide.']],a:0,why:'No gate voltage → barrier stays high → no channel.'}],
+rub:['Drawn from source, through the channel, to drain (not gate to substrate)','Barrier between source and channel, labelled $eV_0$','Several diagrams (or curves) showing the barrier falling as $V_{GS}$ rises','Said that electrons in the source are spread in energy, and only those above the barrier diffuse over','Said diffusion sets the size of $I_{DS}$, drift carries it to the drain']},
+
+{id:'charge',mod:'4 · Source to drain: the current',name:'Channel charge Q(x)',type:'procedure',exam:'2015 Q2(c) (10 marks)',
+teach:R`Gate, oxide and channel form a capacitor, so $Q = CV$ per unit area.
+
+**Step 1. Voltage across the oxide** at a point $x$ along the channel: gate potential minus channel potential, $V_{GS} - V(x)$.
+
+**Step 2. Only the part past threshold makes channel charge:** $V_{GS} - V_{th} - V(x)$.
+
+**Step 3. Multiply by $C_{ox}$:**
+
+$$Q(x) = -C_{ox}\big(V_{GS} - V_{th} - V(x)\big)$$
+
+- Negative because the charge is electrons.
+- $V(x)$ rises from 0 at the source to $V_{DS}$ at the drain, so there is **less charge towards the drain**.
+- $C_{ox}$ is **per area**, so $W$ and $L$ are not needed for the charge density.
+
+Halfway along (small $V_{DS}$): $V = V_{DS}/2$.`,
+asks:[['Why less charge at the drain end?','At the drain the channel sits at $V_{DS}$, so the voltage across the oxide is only $V_{GS} - V_{DS}$. A smaller voltage across the capacitor holds less charge.'],['Is this the derivation the marker called bookwork?','Yes. "This is actually bookwork: it is the derivation of the drift current." Give one line of reason per step.']],
+qs:[{t:'num',q:'$t_{ox} = 10$ nm ($C_{ox} = 3.54\\times10^{-7}$ F/cm²), $V_{th} = 1$ V, $V_{GS} = 1.5$ V, $V_{DS} = 0.1$ V. Magnitude of the inversion charge density **halfway** along, in C/cm²?',ans:1.593e-7,tol:.03,unit:'C/cm²',hint:'Halfway: $V(x) = V_{DS}/2 = 0.05$ V.',why:'$$|Q| = 3.54\\times10^{-7}\\times(1.5 - 1 - 0.05) = 1.6\\times10^{-7}\\ \\text{C/cm}^2$$ (2015 Q2(c)(ii))'},
+{t:'num',q:'Same device. Magnitude of the charge density **at the drain end**, in C/cm²?',ans:1.416e-7,tol:.03,unit:'C/cm²',hint:'At the drain, $V(x) = V_{DS}$.',why:'$$|Q| = 3.54\\times10^{-7}\\times(1.5 - 1 - 0.1) = 1.42\\times10^{-7}\\ \\text{C/cm}^2$$'},
+{t:'mc',q:'Why is there a $-V(x)$ in $Q(x) = -C_{ox}(V_{GS} - V_{th} - V(x))$?',o:[['The channel potential rises towards the drain, so less voltage is across the oxide there','Right. Less voltage across the capacitor, less charge.'],['The oxide gets thicker towards the drain','The oxide is uniform.'],['Electrons are lost to the substrate','The body current is negligible.']],a:0,why:'Voltage across the oxide at $x$ is $V_{GS} - V(x)$.'},
+{t:'mc',q:'2015 Q2(c)(ii) gives $W = 5$ µm and $L = 1$ µm. For the charge **density** you need:',o:[['Neither: $C_{ox}$ is already per area','Right. The marker gave the marks for $C_{ox}$ per gate area.'],['Both, to get the area','That gives a charge in coulombs, not a density.'],['Only $L$, for $V(x)$','Halfway is just $V_{DS}/2$; $L$ cancels.']],a:0,why:'Charge **density** = $C_{ox}$ (per area) × voltage.'}]},
+
+{id:'region',mod:'4 · Source to drain: the current',name:'Off, triode or saturation?',type:'procedure',exam:'Step 1 of every current question',
+teach:R`Before any current formula, decide the region. For an **nMOS**:
+
+- **Off:** $V_{GS} < V_{th}$.
+- **Triode (linear):** $V_{GS} > V_{th}$ and $V_{DS} < V_{GS} - V_{th}$.
+- **Saturation:** $V_{GS} > V_{th}$ and $V_{DS} \ge V_{GS} - V_{th}$.
+
+The boundary is **pinch-off**:
+
+$$V_{DS,sat} = V_{GS} - V_{th}$$
+
+At that drain voltage the channel charge at the drain end, $V_{GS} - V_{th} - V_{DS}$, reaches zero. Beyond it, the extra $V_{DS}$ drops across the short pinched-off region, so the current stays flat.
+
+**pMOS:** the same, with every voltage negative. Compare magnitudes, or keep the signs and use $V_{DS,sat} = V_{GS} - V_{th}$ (it comes out negative).`,
+asks:[['If the pinched-off region has no electrons, how does current cross it?','Electrons arriving at the pinch-off point are swept across by the strong field there, like carriers crossing a reverse-biased depletion region.'],['Does the current really stay flat?','Ideally yes. Real devices tilt up slightly (channel length modulation).']],
+qs:[{t:'mc',q:'nMOS: $V_{GS} = 2.5$ V, $V_{th} = 1$ V, $V_{DS} = 4$ V. Region?',o:[['Saturation','Right. $V_{DS} = 4 > V_{GS} - V_{th} = 1.5$.'],['Triode','Triode needs $V_{DS} < 1.5$ V.'],['Off','$V_{GS} > V_{th}$, so it is on.']],a:0,why:'$V_{GS} - V_{th} = 1.5$ V and $V_{DS} = 4$ V > 1.5 V → **saturation**.'},
+{t:'mc',q:'nMOS: $V_{GS} = 3$ V, $V_{th} = 1$ V, $V_{DS} = 0.5$ V. Region?',o:[['Triode','Right. $0.5 < 3 - 1 = 2$.'],['Saturation','Saturation needs $V_{DS} \\ge 2$ V.'],['Off','It is well above threshold.']],a:0,why:'$V_{DS} = 0.5 < V_{GS} - V_{th} = 2$ → **triode**.'},
+{t:'mc',q:'nMOS: $V_{GS} = 0.8$ V, $V_{th} = 1$ V, $V_{DS} = 3$ V. Region?',o:[['Off','Right. Below threshold there is no channel.'],['Saturation','Saturation needs a channel first: $V_{GS} > V_{th}$.'],['Triode','Needs $V_{GS} > V_{th}$.']],a:0,why:'$V_{GS} < V_{th}$ → **off**, whatever $V_{DS}$ is.'},
+{t:'num',q:'pMOS: $V_{GS} = -1$ V, $V_{th} = -0.7$ V. At what $V_{DS}$ does it saturate?',ans:-0.3,tol:.03,unit:'V',hint:'$V_{DS,sat} = V_{GS} - V_{th}$. Keep the signs.',why:'$$V_{DS,sat} = -1 - (-0.7) = -0.3\\ \\text{V}$$ (2014 Q3(c)(iii))'},
+{t:'mc',q:'Beyond pinch-off you raise $V_{DS}$ by 1 V. Most of that extra voltage drops:',o:[['Across the short pinched-off region near the drain','Right. The channel itself still sees about $V_{GS} - V_{th}$.'],['Evenly along the whole channel','Then the current would keep rising.'],['Across the oxide','The oxide is between gate and channel, not along the current path.']],a:0,why:'Pinched-off region takes the extra voltage → $I_{DS}$ stays flat.'}]},
+
+{id:'ids',mod:'4 · Source to drain: the current',name:'Drain current numbers',type:'procedure',exam:'2014 Q3(c)(ii)(iii), Q9-style calculations',fig:'out',
+teach:R`From the formula sheet, **triode**:
+
+$$I_{DS} = \frac{\mu C_{ox}W}{L}\left[(V_{GS} - V_{th})V_{DS} - \frac{V_{DS}^2}{2}\right]$$
+
+Put $V_{DS} = V_{GS} - V_{th}$ to get **saturation**:
+
+$$I_{DS,sat} = \frac{\mu C_{ox}W}{2L}\,(V_{GS} - V_{th})^2$$
+
+- $\mu$: mobility of the **channel** carrier. pMOS → **hole** mobility. Give one value only.
+- $C_{ox}$: per area, F/cm². $\mu$ in cm²/Vs. Then $I$ comes out in A.
+- $W/L$: only the ratio matters.
+- pMOS: the current is **negative**.
+
+**Sketching the output curve:** rises (triode) up to $V_{DS,sat}$, flat after. Mark $V_{DS,sat}$ and $I_{DS,sat}$ on the axes. For a pMOS, draw it in the negative quadrant.`,
+asks:[['Two saturation currents at two V<sub>GS</sub>: how do I find V<sub>th</sub>?','Divide them. $I_1/I_2 = (V_{GS1} - V_{th})^2/(V_{GS2} - V_{th})^2$. Take the square root and solve for $V_{th}$.'],['Why was a mark lost for giving two mobilities?','"It can’t be both in the channel." A pMOS channel holds holes only, so read the hole curve.']],
+qs:[{t:'num',q:'nMOS in saturation. $\\mu = 500$ cm²/Vs, $C_{ox} = 3.54\\times10^{-7}$ F/cm², $W/L = 10$, $V_{GS} = 2$ V, $V_{th} = 1$ V. $I_{DS}$ in mA?',ans:0.885,tol:.03,unit:'mA',hint:'$\\frac{\\mu C_{ox}W}{2L}(V_{GS} - V_{th})^2$.',why:'$$I = \\tfrac12\\times500\\times3.54\\times10^{-7}\\times10\\times1^2 = 8.85\\times10^{-4}\\ \\text{A} = 0.885\\ \\text{mA}$$'},
+{t:'num',q:'Same nMOS in **triode** with $V_{DS} = 0.2$ V. $I_{DS}$ in mA?',ans:0.3186,tol:.03,unit:'mA',hint:'$(V_{GS} - V_{th})V_{DS} - V_{DS}^2/2 = 0.2 - 0.02$.',why:'$$I = 500\\times3.54\\times10^{-7}\\times10\\times(1\\times0.2 - 0.02) = 3.19\\times10^{-4}\\ \\text{A} = 0.319\\ \\text{mA}$$'},
+{t:'num',q:'pMOS: $\\mu_p = 400$ cm²/Vs, $t_{ox} = 20$ nm ($C_{ox} = 1.77\\times10^{-7}$ F/cm²), $W/L = 20$, $V_{GS} = -1$ V, $V_{th} = -0.7$ V. $I_{DS,sat}$ in µA (with its sign)?',ans:-63.7,tol:.03,unit:'µA',hint:'$|V_{GS} - V_{th}| = 0.3$ V. Then make it negative.',why:'$$I = -\\tfrac12\\times400\\times1.77\\times10^{-7}\\times20\\times0.3^2 = -6.4\\times10^{-5}\\ \\text{A} = -64\\ \\mu\\text{A}$$ (2014 Q3(c)(iii))'},
+{t:'num',q:'An nMOS in saturation carries 2 mA at $V_{GS} = 2$ V and 8 mA at $V_{GS} = 3$ V. Find $V_{th}$ in V.',ans:1,tol:.03,unit:'V',hint:'$\\sqrt{8/2} = 2 = (3 - V_{th})/(2 - V_{th})$.',why:'$$\\frac{3 - V_{th}}{2 - V_{th}} = 2 \\;\\Rightarrow\\; V_{th} = 1\\ \\text{V}$$'},
+{t:'mc',q:'p-channel MOSFET, substrate $10^{16}$ cm⁻³, you are given a mobility-vs-doping graph. Which mobility do you use?',o:[['The hole mobility at $10^{16}$ cm⁻³','Right. The channel carriers of a pMOS are holes.'],['The electron mobility at $10^{16}$ cm⁻³','The body is n-type, but the channel carriers are holes.'],['Both, and average them','"It can’t be both in the channel." Give one value.']],a:0,why:'pMOS → holes → read the **hole** curve (about 400 cm²/Vs). (2014 Q3(c)(ii))'}],
+rub:['Axes $I_{DS}$ against $V_{DS}$ (negative quadrant for a pMOS)','Rising triode part from the origin','Flat saturation part','$V_{DS,sat} = V_{GS} - V_{th}$ marked with its value','$I_{DS,sat}$ marked with its value and sign']},
+
+{id:'gm',mod:'4 · Source to drain: the current',name:'Transconductance g<sub>m</sub>',type:'procedure',exam:'2016 Q1(d)(ii)',
+teach:R`$g_m$ is **how strongly the gate controls the current**: the slope of the transfer curve ($I_{DS}$ against $V_{GS}$) at the bias point.
+
+$$g_m = \frac{\partial I_{DS}}{\partial V_{GS}}$$
+
+**Step 1.** Find the region.
+**Step 2.** Take that region's current formula.
+**Step 3.** Differentiate with respect to $V_{GS}$.
+
+Saturation:
+
+$$g_m = \frac{\mu C_{ox}W}{L}\,(V_{GS} - V_{th})$$
+
+Triode:
+
+$$g_m = \frac{\mu C_{ox}W}{L}\,V_{DS}$$
+
+Units: A/V = siemens.`,
+asks:[['Why is g<sub>m</sub> linear in V<sub>GS</sub> in saturation?','The current is a square in $(V_{GS} - V_{th})$. The derivative of a square is linear.'],['Which curve is g<sub>m</sub> the slope of?','The transfer curve, $I_{DS}$ against $V_{GS}$. Not the output curve.']],
+qs:[{t:'mc',q:'$g_m$ of an nMOS for $V_{GS} > V_{th}$ and $V_{DS} > V_{GS} - V_{th}$:',o:[['$\\dfrac{\\mu C_{ox}W}{L}(V_{GS} - V_{th})$','Right. Saturation current, differentiated.'],['$\\dfrac{\\mu C_{ox}W}{2L}(V_{GS} - V_{th})^2$','That is the current itself, not its slope.'],['$\\dfrac{\\mu C_{ox}W}{L}V_{DS}$','That is the triode $g_m$. This bias is saturation.']],a:0,why:'$V_{DS} > V_{GS} - V_{th}$ = saturation. Differentiate $\\frac{\\mu C_{ox}W}{2L}(V_{GS} - V_{th})^2$. (2016 Q1(d)(ii))'},
+{t:'num',q:'$\\mu = 500$ cm²/Vs, $C_{ox} = 3.54\\times10^{-7}$ F/cm², $W/L = 10$, $V_{GS} - V_{th} = 1$ V, saturation. $g_m$ in mS?',ans:1.77,tol:.03,unit:'mS',hint:'$\\mu C_{ox}(W/L)(V_{GS} - V_{th})$.',why:'$$g_m = 500\\times3.54\\times10^{-7}\\times10\\times1 = 1.77\\times10^{-3}\\ \\text{S} = 1.77\\ \\text{mS}$$'},
+{t:'mc',q:'$g_m$ in the **triode** region is:',o:[['$\\dfrac{\\mu C_{ox}W}{L}V_{DS}$','Right. The $V_{DS}^2$ term has no $V_{GS}$ in it.'],['$\\dfrac{\\mu C_{ox}W}{L}(V_{GS} - V_{th})$','That is saturation.'],['Zero','The gate still controls the current in triode.']],a:0,why:'$\\partial/\\partial V_{GS}$ of $[(V_{GS} - V_{th})V_{DS} - V_{DS}^2/2]$ is $V_{DS}$.'},
+{t:'mc',q:'$g_m$ is the slope of:',o:[['The transfer curve, $I_{DS}$ against $V_{GS}$','Right.'],['The output curve, $I_{DS}$ against $V_{DS}$','That slope is the output conductance, $1/r_{ds}$.'],['The C-V curve','Unrelated.']],a:0,why:'Trans-conductance: output current per **input (gate)** voltage.'}]},
+
+{id:'diffneg',mod:'4 · Source to drain: the current',name:'Why diffusion is negligible in the channel',type:'concept',exam:'2015 Q2(a) (10 marks, "intended as a difficult question")',
+teach:R`The question: for $V_{DS} \ll V_{GS} - V_{th}$ and $V_{GS} \gg V_{th}$, why is the **diffusion** part of the channel current negligible?
+
+**Step 1. Write both terms.**
+
+$$J_n(x) = e\mu_n\,n(x)\,\mathcal{E}(x) + eD_n\frac{dn}{dx}$$
+
+**Step 2. Drift is large:** strong inversion makes $n(x)$ large, and $V_{DS}$ gives a field.
+
+**Step 3. Diffusion needs a gradient.** $n$ is set by the voltage across the oxide: $V_{GS}$ at the source end, $V_{GD} = V_{GS} - V_{DS}$ at the drain end.
+
+**Step 4.** $V_{DS}$ is small, so $V_{GD} \approx V_{GS}$. The band bending at the surface is almost the same at both ends, so $E_C - E_F$ is almost the same, so $n$ is almost the same.
+
+$$\frac{dn}{dx} \approx 0$$
+
+**Step 5.** Show it: gate–oxide–substrate band diagrams at the source end and at the drain end, looking the same.
+
+A bare "diffusion is neglected" got **no marks**.`,
+asks:[['But the previous point said diffusion controls the current?','Different place. Diffusion over the **source barrier** decides how many electrons get in. Inside the channel itself, the electron density is nearly uniform, so diffusion **along** the channel is tiny.'],['What changes at large V<sub>DS</sub>?','$V_{GD}$ drops well below $V_{GS}$, $n$ falls towards the drain, and near pinch-off diffusion matters again.']],
+qs:[{t:'mc',q:'The diffusion current density needs:',o:[['A gradient in carrier density, $dn/dx$','Right. No gradient, no diffusion.'],['A large carrier density','That makes **drift** large.'],['An electric field','That drives drift, not diffusion.']],a:0,why:'Diffusion term: $eD_n\\,dn/dx$.'},
+{t:'mc',q:'Why is $n$ nearly the same at the source and drain ends when $V_{DS}$ is small?',o:[['The oxide sees $V_{GS}$ at the source and $V_{GD} \\approx V_{GS}$ at the drain','Right. Same voltage across the oxide → same band bending → same $n$.'],['The doping is the same at both ends','Doping is the same, but $n$ in the channel is set by the gate voltage.'],['Electrons cannot move along the channel','They drift along it: that is the current.']],a:0,why:'$n$ depends on the voltage across the oxide: $V_{GS}$ vs $V_{GD} = V_{GS} - V_{DS} \\approx V_{GS}$.'},
+{t:'mc',q:'In strong inversion the **drift** term is large because:',o:[['$n(x)$ is large and $V_{DS}$ gives a field','Right. Drift ∝ $n\\mathcal{E}$.'],['$dn/dx$ is large','That would make diffusion large, and it is nearly zero here.'],['The mobility is very high','Mobility is the same either way.']],a:0,why:'Drift $= e\\mu_n n \\mathcal{E}$: large $n$ from strong inversion.'}],
+rub:['Wrote $J = e\\mu_n n\\mathcal{E} + eD_n\\,dn/dx$ and named the two terms','Drift large: $n$ large in strong inversion','$n$ set by the voltage across the oxide: $V_{GS}$ at the source end, $V_{GD}$ at the drain end','$V_{DS}$ small → $V_{GD} \\approx V_{GS}$ → $dn/dx \\approx 0$','Band diagrams (gate to substrate) at both ends, looking the same']},
+
+{id:'deplreg',mod:'4 · Source to drain: the current',name:'Depletion regions below threshold',type:'draw',exam:'2015 Q1(g)',fig:'depl',
+teach:R`Question: nMOS, $0 < V_{GS} < V_{th}$, $V_{DS} > 0$. Sketch the **depletion regions**.
+
+**Step 1. No channel.** Below threshold there is **no inversion layer**. Do not draw one: that was the most common mistake.
+
+**Step 2. Under the gate.** $V_{GS} > 0$ already pushes holes away from the surface, so there is a depletion layer under the gate.
+
+**Step 3. Source and drain junctions.** Each n-region makes a pn junction with the p body, so each has its own depletion region. The source one is at zero bias: thin.
+
+**Step 4. The drain is at $V_{DS} > 0$:** its junction is reverse biased, so its depletion region is the **widest**.
+
+**Step 5.** Join them: one continuous depleted zone, thin at the source, along the gate, thickest around the drain.
+
+Draw depletion regions, not band diagrams: some people lost marks drawing the wrong thing.`,
+asks:[['Why is the drain depletion wider?','The drain is at a positive voltage relative to the p body: a reverse-biased junction. More reverse bias → wider depletion.'],['What changes once V<sub>GS</sub> passes V<sub>th</sub>?','An n inversion layer forms under the gate and joins source to drain: the channel.']],
+qs:[{t:'mc',q:'nMOS with $0 < V_{GS} < V_{th}$. Do you draw an inversion layer?',o:[['No','Right. "Most common mistake is drawing an inversion layer."'],['Yes, a thin one','Below threshold there is none.'],['Only at the drain end','No inversion anywhere below threshold.']],a:0,why:'Below $V_{th}$: depletion under the gate, no channel. (2015 Q1(g))'},
+{t:'mc',q:'With $V_{DS} > 0$, which depletion region is widest?',o:[['Around the drain','Right. Its junction is reverse biased.'],['Around the source','The source junction is at zero bias.'],['Under the gate','It is there, but the reverse-biased drain junction is wider.']],a:0,why:'Drain junction reverse biased by $V_{DS}$ → widest depletion.'},
+{t:'mc',q:'Is there a depletion layer under the gate when $0 < V_{GS} < V_{th}$?',o:[['Yes: the positive gate pushes holes away','Right.'],['No: nothing happens until threshold','Depletion starts as soon as the gate goes positive (past flat band).'],['Only if $V_{DS} > 0$','The gate alone does it.']],a:0,why:'Positive gate on p-Si → **depletion** under the gate.'}],
+rub:['No inversion layer drawn','Depletion region under the gate','Depletion region around the source (thin)','Depletion region around the drain, widest of all','Regions joined into one depleted zone, and labelled']}
+];
+
+/* ---------------- state ---------------- */
+const KEY='mosfet-mastery-v1';
+let S={kp:{},teachFirst:true,view:'study',open:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S.kp[id]||(S.kp[id]={s:'new',streak:0,rub:false,taught:false,seen:[],lvl:0,due:0,tries:0,right:0});
+const now=()=>Date.now();
+const IV=[20*60e3,24*3600e3,48*3600e3,96*3600e3];
+const cursor=()=>{const f=K.find(k=>!['mastered','deferred'].includes(st(k.id).s));return f||K.find(k=>st(k.id).s==='deferred')||null};
+const due=()=>K.filter(k=>st(k.id).s==='mastered'&&st(k.id).due<=now());
+let ses={};   // per-screen, not saved: phase, question, answered
+
+/* ---------------- tiny markdown + maths ---------------- */
+const md=s=>s.split(/\n\n+/).map(b=>{b=b.trim();if(/^<table/.test(b))return b;if(/^- /m.test(b)&&b.split('\n').every(l=>/^- /.test(l)))return'<ul>'+b.split('\n').map(l=>'<li>'+il(l.slice(2))+'</li>').join('')+'</ul>';if(/^\$\$/.test(b))return b;return'<p>'+il(b).replace(/\n/g,'<br>')+'</p>'}).join('');
+const il=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const math=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})};
+const $=id=>document.getElementById(id);
+
+/* ---------------- map + header ---------------- */
+function paintMap(){
+  const cur=cursor(),dueIds=due().map(k=>k.id);let h='',m='';
+  K.forEach(k=>{const s=st(k.id),open=S.open===k.id||(S.open==null&&cur&&cur.id===k.id);
+    if(k.mod!==m){m=k.mod;h+=`<div class="mod">${m}</div>`}
+    const ic=dueIds.includes(k.id)?'↻':s.s==='mastered'?'✓':s.s==='deferred'?'⏸':cur&&cur.id===k.id?'●':'○';
+    const cls=(open&&S.view==='study'?' cur':'')+(s.s==='mastered'?' m':'')+(ic==='○'?' lock':'');
+    h+=`<button class="kp${cls}" data-k="${k.id}"><span class="s">${ic}</span><span>${k.name}</span><span class="ty">${TY[k.type]}</span></button>`});
+  $('map').innerHTML=h;
+  const n=K.filter(k=>st(k.id).s==='mastered').length;$('pt').textContent=`${n} of ${K.length} mastered`;$('pb').style.width=(100*n/K.length)+'%';
+  const d=dueIds.length;$('dn').textContent=d?`(${d})`:'';
+  $('m-study').classList.toggle('on',S.view==='study');$('m-review').classList.toggle('on',S.view==='review');
+  $('m-teach').textContent=S.teachFirst?'Teach first':'Check first';
+}
+
+/* ---------------- study screen ---------------- */
+function pickQ(k){const s=st(k.id),pool=k.qs.map((_,i)=>i).filter(i=>i!==s.last);const fresh=pool.filter(i=>!s.seen.includes(i));const p=fresh.length?fresh:pool.length?pool:[0];return p[Math.floor(Math.random()*p.length)]}
+function gatePills(k){const s=st(k.id);let h=`<div class="gate"><span>Gate:</span><i class="${s.streak>=1?'y':''}">1st right</i><i class="${s.streak>=2||s.s==='mastered'?'y':''}">2nd right in a row</i>`;if(k.rub)h+=`<i class="${s.rub?'y':''}">${k.type==='draw'?'drawing':'explanation'} checked</i>`;return h+`<span class="small">no hint used</span></div>`}
+function teachCard(k){const f=k.fig?`<figure>${F[k.fig]()}</figure>`:'';
+  return `<div class="card teach"><div class="lab">Lesson</div>${md(k.teach)}${f}
+  <div class="lab" style="margin-top:14px">Not sure what to ask? Tap one</div><div class="ask">${k.asks.map((a,i)=>`<button data-ask="${i}">${a[0]}</button>`).join('')}</div><div id="askans"></div></div>`}
+function qCard(k,qi,label){const q=k.qs[qi];ses.q=qi;ses.ans=false;ses.hint=false;
+  let h=`<div class="card" id="qc"><div class="lab">${label}</div><p>${il(q.q)}</p>`;
+  if(q.t==='mc'){const ord=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);ses.ord=ord;h+=`<div class="opts">${ord.map(i=>`<button class="opt" data-o="${i}">${q.o[i][0]}</button>`).join('')}</div>`}
+  else h+=`<div class="row"><input class="num" id="na" inputmode="decimal" placeholder="e.g. 3.5e-7" aria-label="Your answer"> <span class="unit">${q.unit}</span><button class="p" id="nb">Check</button></div><div class="small" style="margin-top:6px">Within ${Math.round(q.tol*100)}%. Write powers of ten as e, e.g. 1.6e-7.</div>`;
+  h+=`<div class="row"><button id="hb">Hint</button></div><div id="hint"></div><div id="fb"></div></div>`;return h}
+function rubCard(k){return `<div class="card" id="rc"><div class="lab">${k.type==='draw'?'Draw it':'Explain it'}: the exam version</div>
+  <p>${k.type==='draw'?'Draw it on paper from memory, with labels, the way you would in the exam.':'Explain it in your own words, out loud or typed below, as if for the marker.'} Then check yourself against the marking points.</p>
+  ${k.type==='draw'?'':'<textarea id="ta" placeholder="Your explanation"></textarea>'}
+  <div class="row"><button class="p" id="rb">I’ve done it: show the marking points</button></div><div id="rl"></div></div>`}
+
+function study(){
+  const cur=cursor();const id=S.open||(cur&&cur.id);const main=$('main');
+  if(!id){main.innerHTML=`<h2>Path complete</h2><p>Every knowledge point is mastered. Use <b>Review</b> to keep them fresh until the exam.</p>`;return}
+  const k=K.find(x=>x.id===id),s=st(id),locked=cur&&K.indexOf(k)>K.indexOf(cur)&&s.s==='new';
+  if(ses.k!==id){ses={k:id,phase:s.s==='mastered'?'done':s.taught||!S.teachFirst?(s.taught?'gate':'probe'):'teach'}}
+  let h='';
+  if(locked)h+=`<div class="next">The gate says <b>${cur.name.replace(/<[^>]+>/g,'')}</b> comes first. You can look at this one, but it will not unlock the path.</div>`;
+  else if(due().length&&S.view==='study')h+=`<div class="next">${due().length} mastered point${due().length>1?'s are':' is'} due for review. Reviews first keeps them from fading: <button id="gorev">Review now</button></div>`;
+  h+=`<div class="crumb">Module ${k.mod} · <b>${TY[k.type]}</b></div><h2>${k.name}</h2><div class="exam">Exam: ${k.exam}</div>${gatePills(k)}`;
+  const p=ses.phase;
+  if(p==='probe'){h+=`<div class="card"><div class="lab">Quick check first</div><p>Maybe you know this already. Get two right in a row and you test out of it.</p><div class="row"><button class="p" id="pr">Try a question</button><button id="tf">Teach me first</button></div></div>`}
+  if(p==='teach'||p==='gate'||p==='rub'){h+=ses.fbTop||'';h+=teachCard(k)}
+  if(p==='teach')h+=`<div class="row" style="max-width:780px"><button class="p" id="rd">I’m ready: check me</button><button id="df">Skip for now</button></div>`;
+  if(p==='gate'||p==='probeq')h+=qCard(k,ses.qi!=null?ses.qi:(ses.qi=pickQ(k)),p==='probeq'?'Quick check':'Check '+(s.streak+1)+' of 2');
+  if(p==='rub')h+=rubCard(k);
+  if(p==='done'){h+=`<div class="card"><div class="done">✓ Mastered. It comes back for review ${whenTxt(s.due)}.</div><div class="row"><button class="p" id="nx">Next point</button><button id="rt">Read the lesson again</button></div></div>`;if(ses.reread)h+=teachCard(k)}
+  main.innerHTML=h;math(main);bindStudy(k);
+}
+function whenTxt(t){const d=t-now();if(d<=0)return'now';if(d<3600e3)return'in '+Math.round(d/60e3)+' minutes';if(d<36*3600e3)return'tomorrow';return'in '+Math.round(d/86400e3)+' days'}
+function master(k){const s=st(k.id);s.s='mastered';s.lvl=0;s.due=now()+IV[0];save();ses.phase='done';paintMap();study()}
+
+function grade(k,ok,chosenFb){
+  const s=st(k.id),q=k.qs[ses.q];ses.ans=true;s.tries++;s.last=ses.q;if(!s.seen.includes(ses.q))s.seen.push(ses.q);if(s.s==='new'||s.s==='deferred')s.s='learning';
+  const fb=$('fb');let msg='';
+  if(ok){s.right++;if(!ses.hint)s.streak++;msg=`<div class="fb"><b>${chosenFb||'Right.'}</b>${ses.hint?' <span class="small">(hint used, so this one is practice and does not count towards the gate)</span>':''}<div style="margin-top:6px">${q.why}</div></div>`}
+  else{s.streak=0;msg=`<div class="fb w"><b>${chosenFb||'Not quite.'}</b><div style="margin-top:6px">${q.why}</div></div>`}
+  save();paintMap();
+  const wasProbe=ses.phase==='probeq';
+  let btn='';
+  if(ok&&!ses.hint&&s.streak>=2&&(!k.rub||s.rub)){msg+=`<div class="row"><button class="p" id="go">Gate cleared: mark mastered</button></div>`}
+  else if(ok&&!ses.hint&&s.streak>=2&&k.rub){msg+=`<div class="row"><button class="p" id="go">Last step: the ${k.type==='draw'?'drawing':'explanation'}</button></div>`}
+  else if(!ok&&wasProbe){msg+=`<div class="row"><button class="p" id="go">Teach me this one</button></div>`}
+  else msg+=`<div class="row"><button class="p" id="go">${ok?'Next question':'Try a different question'}</button>${ok?'':'<button id="rl2">Re-read the lesson</button>'}</div>`;
+  fb.innerHTML=msg;math(fb);
+  $('go').onclick=()=>{
+    if(!ok&&wasProbe){s.taught=true;ses.phase='teach';ses.qi=null;save();study();window.scrollTo(0,0);return}
+    if(ok&&wasProbe&&s.streak<2){ses.phase='probeq';ses.qi=pickQ(k);study();return}
+    s.taught=true;save();
+    if(ok&&!ses.hint&&s.streak>=2){if(k.rub&&!s.rub){ses.phase='rub';ses.qi=null;study();return}master(k);return}
+    ses.phase='gate';ses.qi=pickQ(k);study();const qc=$('qc');qc&&qc.scrollIntoView({block:'start'})};
+  const r2=$('rl2');if(r2)r2.onclick=()=>{ses.phase='teach';ses.qi=null;study();window.scrollTo(0,0)};
+}
+function parseNum(v){v=String(v).trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/[×x*]10\^?/i,'e').replace(/,/g,'');const n=Number(v);return isFinite(n)?n:NaN}
+function bindStudy(k){
+  const s=st(k.id),q=ses.q!=null?k.qs[ses.q]:null;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('gorev',()=>{S.view='review';save();render()});
+  on('pr',()=>{ses.phase='probeq';ses.qi=pickQ(k);study()});
+  on('tf',()=>{ses.phase='teach';s.taught=true;save();study()});
+  on('rd',()=>{ses.phase='gate';ses.qi=pickQ(k);study();$('qc').scrollIntoView({block:'start'})});
+  on('df',()=>{s.s='deferred';s.streak=0;S.open=null;ses={};save();paintMap();study();window.scrollTo(0,0)});
+  on('nx',()=>{S.open=null;ses={};save();paintMap();study();window.scrollTo(0,0)});
+  on('rt',()=>{ses.reread=!ses.reread;study()});
+  document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{const a=k.asks[+b.dataset.ask];const el=$('askans');el.innerHTML=`<div class="ans"><b>${a[0]}</b><br>${a[1]}</div>`;math(el)});
+  on('hb',()=>{if(ses.ans)return;ses.hint=true;const el=$('hint');el.innerHTML=`<div class="hint">${q.hint||(q.t==='mc'?'Rule out the options that mix up the sign or the region first.':'')}</div>`;math(el)});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ses.ans)return;const i=+b.dataset.o,ok=i===q.a;
+    document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add('r')});if(!ok)b.classList.add('w');grade(k,ok,q.o[i][1])});
+  on('nb',()=>{if(ses.ans)return;const v=parseNum($('na').value);if(isNaN(v)){$('fb').innerHTML='<div class="fb w">Type a number first, e.g. 0.885 or 1.6e-7.</div>';return}
+    const ok=Math.sign(v)===Math.sign(q.ans)&&Math.abs(v-q.ans)<=Math.abs(q.ans)*q.tol;$('na').disabled=true;$('nb').disabled=true;
+    grade(k,ok,ok?'Right.':`Not quite. The answer is ${fmt(q.ans)} ${q.unit}.`)});
+  const na=$('na');if(na)na.onkeydown=e=>{if(e.key==='Enter')$('nb').click()};
+  on('rb',()=>{const el=$('rl');el.innerHTML=`<div class="rub">${k.rub.map((r,i)=>`<label><input type="checkbox" data-r="${i}"> <span>${r}</span></label>`).join('')}</div>${k.fig?`<figure>${F[k.fig]()}<figcaption>Model to check against.</figcaption></figure>`:''}
+    <div class="row"><button class="p" id="rp" disabled>I got every point</button><button id="rf">I missed some</button></div><div id="rmsg"></div>`;math(el);
+    const boxes=[...el.querySelectorAll('input')];boxes.forEach(b=>b.onchange=()=>{$('rp').disabled=!boxes.every(x=>x.checked)});
+    $('rp').onclick=()=>{s.rub=true;save();if(s.streak>=2)master(k);else{ses.phase='gate';ses.qi=pickQ(k);study()}};
+    $('rf').onclick=()=>{s.rub=false;save();$('rmsg').innerHTML='<div class="fb w"><b>Good: that is what the check is for.</b> Look at the points you missed, cover them, and do it again from a blank page. Then press the button above again.</div>'};});
+}
+function fmt(x){const a=Math.abs(x);return a!==0&&(a<1e-3||a>=1e4)?x.toExponential(2).replace('e','×10^'):String(+x.toPrecision(3))}
+
+/* ---------------- review screen ---------------- */
+function review(){
+  const main=$('main'),d=due();
+  if(!d.length){const nx=K.filter(k=>st(k.id).s==='mastered').sort((a,b)=>st(a.id).due-st(b.id).due)[0];
+    main.innerHTML=`<h2>Nothing due</h2><p>Review only re-tests points you have already mastered.${nx?` The next one is due ${whenTxt(st(nx.id).due)}.`:' Master a point in Study first.'}</p><div class="row"><button class="p" id="bk">Back to study</button></div>`;$('bk').onclick=()=>{S.view='study';save();render()};return}
+  const k=d[0],s=st(k.id);if(ses.rk!==k.id||ses.q==null){ses={rk:k.id};ses.qi=pickQ(k)}
+  main.innerHTML=`<div class="crumb">Review · ${d.length} due</div><h2>${k.name}</h2><div class="exam">Mastered. Answer from memory: no lesson on screen.</div>${qCard(k,ses.qi,'Review question')}`;math(main);
+  const q=k.qs[ses.q];
+  const fin=(ok,fbt)=>{ses.ans=true;s.last=ses.q;
+    if(ok&&!ses.hint){s.lvl=Math.min(s.lvl+1,IV.length-1);s.due=now()+IV[s.lvl]}else{s.lvl=0;s.due=now()+10*60e3}
+    save();paintMap();const fb=$('fb');fb.innerHTML=`<div class="fb${ok?'':' w'}"><b>${fbt}</b><div style="margin-top:6px">${q.why}</div><div class="small" style="margin-top:6px">${ok&&!ses.hint?'Next review '+whenTxt(s.due)+'.':'It comes back in 10 minutes. It stays mastered.'}</div></div><div class="row"><button class="p" id="rn">Next</button>${ok?'':'<button id="rl3">Open its lesson</button>'}</div>`;math(fb);
+    $('rn').onclick=()=>{ses={};review()};const r3=$('rl3');if(r3)r3.onclick=()=>{S.view='study';S.open=k.id;ses={k:k.id,phase:'teach'};save();render()}};
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('hb',()=>{if(ses.ans)return;ses.hint=true;$('hint').innerHTML=`<div class="hint">${q.hint||'Rule out the options that mix up the sign or the region first.'}</div>`;math($('hint'))});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ses.ans)return;const i=+b.dataset.o,ok=i===q.a;document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add('r')});if(!ok)b.classList.add('w');fin(ok,q.o[i][1])});
+  on('nb',()=>{if(ses.ans)return;const v=parseNum($('na').value);if(isNaN(v))return;const ok=Math.sign(v)===Math.sign(q.ans)&&Math.abs(v-q.ans)<=Math.abs(q.ans)*q.tol;fin(ok,ok?'Right.':`Not quite. The answer is ${fmt(q.ans)} ${q.unit}.`)});
+  const na=$('na');if(na)na.onkeydown=e=>{if(e.key==='Enter')$('nb').click()};
+}
+
+/* ---------------- wiring ---------------- */
+function render(){paintMap();S.view==='review'?review():study()}
+$('map').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.view='study';const id=b.dataset.k,cur=cursor();S.open=cur&&cur.id===id?null:id;ses={};save();render();if(innerWidth<860)$('mapd').open=false;window.scrollTo(0,0)};
+$('m-study').onclick=()=>{S.view='study';ses={};save();render()};
+$('m-review').onclick=()=>{S.view='review';ses={};save();render()};
+$('m-teach').onclick=()=>{S.teachFirst=!S.teachFirst;ses={};save();render()};
+if(innerWidth<860)$('mapd').open=false;
+setInterval(()=>paintMap(),60000);
+const go=()=>render();
+if(window.renderMathInElement)go();else window.addEventListener('load',go);
+}
+</script>
+</body>
+</html>

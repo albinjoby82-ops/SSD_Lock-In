@@ -1037,6 +1037,7 @@
       html += '</details>';
     }
     stageIds().forEach(function (s) {
+      if (String(s) === '3') { html += '<a class="nl c3 mpath" href="stage3.html"><span>Stage 3</span> The MOSFET: mastery path &rarr;</a>'; return; }
       var S = SSD.stages[s], ls = lessonsOf(s), open = hash.indexOf('#/l/' + s + '.') === 0 || hash === '#/s/' + s || hash === '#/qf/' + s;
       var dn = ls.filter(function (L) { return mem.done[L.id]; }).length;
       html += '<details class="c' + s + '"' + (open ? ' open' : '') + '><summary><span>Stage ' + s + '</span> ' + esc(S.title) + '<em>' + dn + '/' + ls.length + '</em></summary><a class="ql ovw' + (hash === '#/s/' + s ? ' on' : '') + '" href="#/s/' + s + '">Overview</a>';
@@ -1054,6 +1055,7 @@
   }
   function route() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
+    if ((p[0] === 'l' && /^3\./.test(p[1] || '')) || (p[0] === 's' && p[1] === '3')) { location.href = 'stage3.html'; return; }   // Stage 3 lives in the mastery path
     document.querySelector('.app').classList.remove('navopen');
     if (p[0] === 'l') viewLesson(p[1], p[2] != null ? +p[2] : null);
     else if (p[0] === 's') viewStage(p[1]);

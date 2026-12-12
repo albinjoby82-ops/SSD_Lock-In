@@ -364,3 +364,5 @@ nav .pnav .pqq.mno .nm{text-decoration:line-through;text-decoration-color:rgba(1
 nav .pnav .pqq.on.mok .num,nav .pnav .pqq.on.mno .num{color:#fff}
 @media (hover:none){nav .pnav .pqq .qm b{opacity:.5;padding:2px 8px}}
 .pcard.isno{border-left:4px solid var(--bad)}
+
+nav .nl.mpath{margin-top:10px;font-weight:600;border-top:1px solid var(--hair);padding-top:10px}nav .nl.mpath span{color:var(--mute);font-weight:400;margin-right:6px}
