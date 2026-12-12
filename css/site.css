@@ -234,6 +234,9 @@ table.fs td:last-child{color:var(--mute);font-size:17px}
 .pcard .kick.ref{font-variant:normal;letter-spacing:0;font-size:15px;white-space:pre-wrap}
 .prole{font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--c);color:var(--c);padding:1px 8px;font-weight:700}
 .prole.w{background:var(--c);color:#fff}
+.prole.x{border-style:dashed}
+.pcard:has(.final.hid) .ptrap.x{display:none}
+.pxh{margin-top:52px;border-top:2px solid var(--ink);padding-top:4px}.pxh h2{margin:10px 0 4px}.pxh p{color:var(--mute);margin:2px 0}
 .plesson{margin-left:auto;font-size:15px;color:var(--c)}
 .ptrap{border-left:4px solid #b45309;background:#fff7ed;padding:6px 16px;margin-top:14px;font-size:.95em}
 .ptrap>b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b45309}

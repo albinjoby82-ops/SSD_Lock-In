@@ -476,3 +476,46 @@ Pattern: bias moves the n side up/down by eV. Split = eV. Barrier = e(V₀ ∓ V
 To draw (p on left, forward): E<sub>Fp</sub> flat on p side, E<sub>Fn</sub> flat on n side and **higher** by eV, barrier arrow from p-side E<sub>C</sub> level down to n-side E<sub>C</sub> labelled e(V₀ − V).
 
 ---
+
+## Stage 2 — Minority carriers and the diode current (Dec 2026)
+
+**Q: Tutorial 2 Q12, Steps 1 and 2: are these on the formula sheet?**
+
+Step 1, n<sub>p0</sub> = nᵢ² / N<sub>A</sub>: **no**. It is mass action (np = nᵢ²) rearranged. Learn it. The sheet does give nᵢ.
+
+Step 2, the multiplier e<sup>V/0.026</sup>: **yes**. It is c = c₀ e<sup>eV/kT</sup>.
+
+J<sub>n</sub> and J<sub>p</sub> are on the sheet too.
+
+📍 Site: Lesson 2.5 and 2.6
+
+<br>
+
+**Q: A figure shows minority carriers against x. How do I know if it is forward or reverse bias?**
+
+Look at the line **at the edge of the depletion region**.
+
+- Same as everywhere else (flat): no bias.
+- High at the edge, falling towards the contact: **forward**.
+- Zero at the edge, rising towards the contact: **reverse**.
+
+At the contact the line is always back at the normal (bulk) level.
+
+📍 Site: Exam problems 2.1 (2018 Q2(d), and Extra · Read a figure)
+
+<br>
+
+**Q: Is a carrier plot the only way the exam shows the bias?**
+
+No. Other clues:
+
+- Battery: + on the p-side is forward. + on the n-side is reverse.
+- Band diagram: barrier smaller, e(V₀ − V), is forward. Bigger, e(V₀ + V), is reverse.
+- Depletion region: thinner is forward. Wider is reverse.
+- Current: large and growing fast is forward. Tiny and constant is reverse.
+
+In a BJT, use the edge test on one junction at a time.
+
+📍 Site: Lesson 2.4
+
+---

@@ -3,6 +3,11 @@
   'use strict';
   var SSD = window.SSD = { stages: {}, lessons: {}, figs: {}, widgets: {}, rules: [], formula: null, home: null, psets: {} };
   SSD.pset = function (o) { SSD.psets[o.id] = o; };   // exam problems for one stage (content/p1.js to p4.js)
+  SSD.pextra = function (stage, type, items) {        // new exam-style questions for one question type (content/x2.js): shown after its past-paper questions
+    var P = SSD.psets[stage], t = null; if (P) P.types.forEach(function (x) { if (x.id === type) t = x; });
+    if (!t) { console.warn('pextra: no question type ' + stage + '/' + type); return; }
+    items.forEach(function (it) { it.x = true; t.items.push(it); });
+  };
   SSD.stage = function (o) { SSD.stages[o.id] = o; };
   SSD.lesson = function (o) { SSD.lessons[o.id] = o; };
   /* extra questions (content/e1.js ...): quick-fire items, Imperial items, and where they go in each lesson */
@@ -917,15 +922,15 @@
   function pItems(S) { var a = []; S.types.forEach(function (t) { t.items.forEach(function (it) { a.push(it); }); }); return a; }
   function allItems() { var a = []; psetIds().forEach(function (k) { pItems(SSD.psets[k]).forEach(function (it) { a.push({ it: it, S: SSD.psets[k] }); }); }); return a; }
   function pDone(items) { return items.filter(function (it) { return mem.marks['p:' + it.id] === 'ok'; }).length; }
-  function yearsOf(t) { var y = {}; t.items.forEach(function (it) { it.refs.forEach(function (r) { y[r.slice(0, 4)] = 1; }); }); return Object.keys(y).sort().reverse(); }
+  function yearsOf(t) { var y = {}; t.items.forEach(function (it) { it.refs.forEach(function (r) { if (/^\d{4}/.test(r)) y[r.slice(0, 4)] = 1; }); }); return Object.keys(y).sort().reverse(); }
   function pCard(it, role, onRate) {
     var r = renderCard({ t: 'tut', ref: it.refs.join('  ·  ') + (it.marks ? '  ·  ' + it.marks + ' marks' : ''), q: it.q, fig: it.fig, steps: it.steps, ans: it.ans }, null, 'p:' + it.id), w = r.wrap;
     w.classList.add('pcard'); w.id = 'q-' + it.id;
     var head = w.querySelector('.chead');
-    if (role) head.insertBefore(h('span', 'prole' + (role === 'Worked' ? ' w' : ''), role), head.firstChild);
+    if (role) head.insertBefore(h('span', 'prole' + (role === 'Worked' ? ' w' : role === 'Extra' ? ' x' : ''), role), head.firstChild);
     if (it.lesson) { var a = h('a', 'plesson', 'Stuck? Lesson ' + esc(it.lesson)); a.href = '#/l/' + it.lesson; head.appendChild(a); }
-    head.appendChild(qBm('p:' + it.id, 'Past paper · ' + it.refs.join(' · '), it.q, it.lesson));
-    if (it.trap) w.appendChild(h('div', 'ptrap', '<b>The marker said</b>' + md(it.trap)));
+    head.appendChild(qBm('p:' + it.id, (it.x ? 'Extra practice · ' : 'Past paper · ') + it.refs.join(' · '), it.q, it.lesson));
+    if (it.trap) w.appendChild(h('div', 'ptrap' + (it.x ? ' x' : ''), '<b>' + (it.x ? 'Watch out' : 'The marker said') + '</b>' + md(it.trap)));   // an extra's tip stays hidden until its answer is open (css)
     var dk = deckFor(it);
     if (dk.length) w.appendChild(h('p', 'pdeck', '<b>In your Review deck:</b> ' + dk.map(function (x) { return '<a href="#/review/card/' + x.sid + '">' + inl(x.c.core.name) + '</a>'; }).join(' · ')));
     var rr = rateRow('p:' + it.id); Array.prototype.forEach.call(rr.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); if (onRate) onRate(); }); });
@@ -954,7 +959,10 @@
       page.appendChild(h('p', 'pfreq', '<b>' + stars(ys.length) + '</b> In ' + ys.length + ' of 5 past papers (' + ys.join(', ') + ')'));
       page.appendChild(h('div', 'key', '<b>Spot it.</b> ' + inl(t.spot)));
       var d = h('details', 'ppat', '<summary>The pattern: the steps that never change</summary>'); d.open = true; d.appendChild(h('ol', '', t.steps.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join(''))); page.appendChild(d);
-      t.items.forEach(function (it, i) { page.appendChild(pCard(it, t.items.length > 1 && i === 0 ? 'Worked' : 'Your turn', upd)); });
+      t.items.forEach(function (it, i) {
+        if (it.x && !(i && t.items[i - 1].x)) page.appendChild(h('div', 'pxh', '<h2>Extra practice</h2>' + md('New questions in the style of the exam. They are **not** from a past paper.\n\nSame pattern, asked a different way. Do them on paper, alone.')));
+        page.appendChild(pCard(it, it.x ? 'Extra' : t.items.length > 1 && i === 0 ? 'Worked' : 'Your turn', upd));
+      });
       var all = typeList(), at = -1; all.forEach(function (x, i) { if (x.k === id && x.t.id === sub) at = i; });
       var pv = all[at - 1], nx = all[at + 1], foot = h('p', 'pfoot');
       if (pv) { var a1 = h('a', 'b', '&larr; ' + pv.n + ' ' + inl(shortName(pv.t))); a1.href = '#/p/' + pv.k + '/' + pv.t.id; foot.appendChild(a1); }
@@ -969,7 +977,7 @@
       page.appendChild(h('div', 'intro', md(S.intro)));
       page.appendChild(h('h3', '', S.types.length + ' question types. Pick one.'));
       var toc = h('div', 'llist');
-      S.types.forEach(function (t, k) { var ys = yearsOf(t), n = t.items.length, dn = pDone(t.items); var a = h('a', 'lrow', '<span class="num">' + id + '.' + (k + 1) + '</span><span class="lt">' + inl(t.name) + '<small>' + (n > 1 ? '1 worked + ' + (n - 1) + ' your turn' : '1 question') + ' · ' + dn + ' of ' + n + ' done</small></span><span class="tm"><b class="pst3">' + stars(ys.length) + '</b> ' + ys.length + ' of 5 papers</span><span class="tick">' + (dn === n ? '&#10003;' : '') + '</span>'); a.href = '#/p/' + id + '/' + t.id; toc.appendChild(a); });
+      S.types.forEach(function (t, k) { var ys = yearsOf(t), n = t.items.length, dn = pDone(t.items), nx = t.items.filter(function (it) { return it.x; }).length, np = n - nx; var a = h('a', 'lrow', '<span class="num">' + id + '.' + (k + 1) + '</span><span class="lt">' + inl(t.name) + '<small>' + (np > 1 ? '1 worked + ' + (np - 1) + ' your turn' : '1 question') + (nx ? ' + ' + nx + ' extra' : '') + ' · ' + dn + ' of ' + n + ' done</small></span><span class="tm"><b class="pst3">' + stars(ys.length) + '</b> ' + ys.length + ' of 5 papers</span><span class="tick">' + (dn === n ? '&#10003;' : '') + '</span>'); a.href = '#/p/' + id + '/' + t.id; toc.appendChild(a); });
       page.appendChild(toc);
       var f = h('p', 'pfoot'), a0 = h('a', 'b pri', 'Start with ' + id + '.1 &rarr;'); a0.href = '#/p/' + id + '/' + S.types[0].id; f.appendChild(a0); page.appendChild(f);
       return;
@@ -990,7 +998,7 @@
     setTitle('Exam problems'); main.className = 'c1';   // index
     page.appendChild(h('div', 'head', '<span class="sc">Exam problems</span><span>5 past papers, sorted by what they ask</span>'));
     page.appendChild(h('h1', '', 'Exam problems'));
-    page.appendChild(h('div', 'intro', md('This is where you **apply** each stage. Every question is a real final-exam question (2014 to 2018), sorted into question types.\n\nFor each type: follow the **worked** one, then do the **your turn** ones on paper before you open a step.')));
+    page.appendChild(h('div', 'intro', md('This is where you **apply** each stage. Every question is a real final-exam question (2014 to 2018), sorted into question types. Cards marked **Extra** are new questions in the same style, for more practice.\n\nFor each type: follow the **worked** one, then do the **your turn** ones on paper before you open a step.')));
     page.appendChild(h('div', 'key', md('**What the five papers tell you.**\n\n- Three questions. You answer all three. A formula sheet and a constants page are printed on the paper.\n- **Q1 is 40%**: about ten short parts, taken from all four stages.\n- **Q2 and Q3 are 30% each**: long questions. The BJT was a long question in 4 of 5 papers. So was the MOSFET. The diode or basic semiconductors: 2 of 5.\n- Most marks are for **drawing** (band diagrams, carrier profiles, C-V and I-V curves) and for **short derivations**. The sums are short.')));
     page.appendChild(h('div', 'intro', md('**The course has changed since these papers.** Every question here maps to a lesson in this year\'s course, and each card links to it. If your lecturer said a topic was dropped, skip that card. Use the constants printed on **your** paper: these papers use $\\varepsilon_{Si} = 11$ and $\\varepsilon_{ox} = 4$.')));
     page.appendChild(h('h3', '', 'By stage'));
@@ -1016,7 +1024,7 @@
         P.types.forEach(function (t, j) {
           var act = here && hp[2] === t.id, n = t.items.length;
           html += '<a class="ql pty' + (act && !hp[3] ? ' on' : act ? ' cur' : '') + '" href="#/p/' + k + '/' + t.id + '"><span class="num">' + k + '.' + (j + 1) + '</span><span class="nm">' + inl(shortName(t)) + ' <b class="st">' + stars(yearsOf(t).length) + '</b></span><i>' + pDone(t.items) + '/' + n + '</i></a>';
-          if (act) t.items.forEach(function (it, i) { var m = mem.marks['p:' + it.id]; html += '<a class="ql pqq' + (hp[3] === it.id ? ' on' : '') + '" href="#/p/' + k + '/' + t.id + '/' + it.id + '"><span class="num">' + (m === 'ok' ? '&#10003;' : m === 'redo' ? '&#8635;' : '&#9675;') + '</span><span class="nm">' + (n > 1 && i === 0 ? 'Worked' : 'Your turn') + ' · ' + esc(it.refs[0]) + '</span></a>'; });
+          if (act) t.items.forEach(function (it, i) { var m = mem.marks['p:' + it.id]; html += '<a class="ql pqq' + (hp[3] === it.id ? ' on' : '') + '" href="#/p/' + k + '/' + t.id + '/' + it.id + '"><span class="num">' + (m === 'ok' ? '&#10003;' : m === 'redo' ? '&#8635;' : '&#9675;') + '</span><span class="nm">' + (it.x ? 'Extra' : n > 1 && i === 0 ? 'Worked' : 'Your turn') + ' · ' + esc(it.refs[0]) + '</span></a>'; });
         });
         html += '</div>';
       });
