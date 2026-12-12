@@ -4,7 +4,7 @@ global.katex = require('../vendor/katex/katex.min.js');
 global.localStorage = { getItem: function () { return null; }, setItem: function () {} };
 global.document = {};
 require('../js/bankers.js');
-require('../content/bankers3.js');
+require('../content/' + (process.argv[2] || 'bankers3') + '.js');
 var BK = global.BK, bad = 0, per = {};
 function fail(id, msg) { console.log('FAIL', id, msg); bad++; }
 function maths(id, s) {
@@ -19,6 +19,7 @@ BK.cards.forEach(function (c) {
   if (!BK.decks.some(function (d) { return d.id === c.d; })) fail(c.id, 'unknown deck');
   maths(c.id, c.q); if (c.fig) fig(c.id, c.fig);
   if (c.t === 'info') return;
+  if (c.t === 'pick') fail(c.id, 'tick-several cards are not used');
   per[c.d] = (per[c.d] || 0) + 1;
   var ans = c.t === 'pick' ? c.a : [c.a];
   if (Array.isArray(c.a) !== (c.t === 'pick')) fail(c.id, 'answer shape');

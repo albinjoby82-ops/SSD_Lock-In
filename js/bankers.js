@@ -1,6 +1,7 @@
 /* MOSFET Bankers: click-through spaced repetition for Stage 3.
    Engine + figure kit. Cards live in content/bankers3.js (BK.deck / BK.card). */
 (function () {
+  var CONF = window.BKCONF || {};
   var BK = window.BK = { decks: [], cards: [], byId: {} };
   BK.deck = function (d) { BK.decks.push(d); };
   BK.card = function (c) {
@@ -8,6 +9,11 @@
     BK.byId[c.id] = c; BK.cards.push(c);
   };
 
+  BK.only = function (ids) {
+    var keep = {}; ids.split(/\s+/).forEach(function (i) { if (!BK.byId[i]) throw new Error('unknown card ' + i); keep[i] = 1; });
+    BK.cards = BK.cards.filter(function (c) { return keep[c.id]; });
+    BK.decks = BK.decks.filter(function (d) { return BK.cards.some(function (c) { return c.d === d.id; }); });
+  };
   /* ------------------------------------------------------------ text */
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function tex(s, disp) {
@@ -220,8 +226,96 @@
     return svg(350, 205, b);
   };
 
+  /* ---------------- BJT figures ---------------- */
+  /* Bar cross section E | B | C. o.pnp, o.cur (principal currents, npn forward active), o.bias: [EB, BC] as 'F'/'R' */
+  F.bjtx = function (o) {
+    o = o || {};
+    var t = o.pnp ? ['p^{+}', 'n', 'p'] : ['n^{+}', 'p', 'n'], b = '';
+    b += '<rect x="60" y="70" width="110" height="60" fill="#f1f1f1" stroke="' + INK + '" stroke-width="1.6"/>';
+    b += '<rect x="170" y="70" width="50" height="60" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>';
+    b += '<rect x="220" y="70" width="110" height="60" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>';
+    b += lab(115, 62, 'E', { b: 1 }) + lab(195, 62, 'B', { b: 1 }) + lab(275, 62, 'C', { b: 1 });
+    b += lab(115, 105, t[0]) + lab(195, 105, t[1]) + lab(275, 105, t[2]);
+    b += line(30, 100, 60, 100) + line(330, 100, 360, 100) + line(195, 130, 195, 165);
+    if (o.cur) {
+      b += line(58, 88, 32, 88, { arrow: 1, c: EL }) + lab(44, 80, 'I_{E}', { c: EL, s: 13 });
+      b += line(358, 88, 332, 88, { arrow: 1, c: EL }) + lab(346, 80, 'I_{C}', { c: EL, s: 13 });
+      b += line(203, 163, 203, 134, { arrow: 1, c: HO }) + lab(212, 156, 'I_{B}', { c: HO, s: 13, a: 'start' });
+      b += line(125, 118, 262, 118, { arrow: 1, c: EL, d: '5 3', w: 1.3 }) + lab(262, 146, 'electrons', { c: EL, s: 12 });
+      b += line(186, 82, 150, 82, { arrow: 1, c: HO, d: '5 3', w: 1.3 }) + lab(120, 146, 'holes', { c: HO, s: 12 });
+    }
+    if (o.bias) { b += lab(170, 48, o.bias[0], { s: 12.5, c: MUTE }) + lab(220, 48, o.bias[1], { s: 12.5, c: MUTE }); }
+    return svg(390, 172, b);
+  };
+  /* npn band diagram. o.e, o.c = Fermi level shift of emitter / collector in px (+ = down = reverse bias for an n region). o.lab */
+  F.bjtb = function (o) {
+    o = o || {};
+    var e = o.e || 0, c = o.c || 0, EFb = 118, b = '';
+    function band(off) {
+      var yE = 113 + e + off, yB = 70 + off, yC = 106 + c + off;
+      return 'M30,' + yE + ' L112,' + yE + ' C128,' + yE + ' 124,' + yB + ' 140,' + yB + ' L222,' + yB + ' C240,' + yB + ' 234,' + yC + ' 252,' + yC + ' L335,' + yC;
+    }
+    b += path(band(0)) + path(band(60));
+    b += line(30, EFb + e, 118, EFb + e, { d: '6 4', w: 1.3 }) + line(134, EFb, 228, EFb, { d: '6 4', w: 1.3 }) + line(246, EFb + c, 335, EFb + c, { d: '6 4', w: 1.3 });
+    b += lab(72, 22, 'emitter n^{+}', { s: 12.5, c: MUTE }) + lab(181, 22, 'base p', { s: 12.5, c: MUTE }) + lab(292, 22, 'collector n', { s: 12.5, c: MUTE });
+    b += lab(341, 106 + c + 4, 'E_{C}', { a: 'start' }) + lab(341, EFb + c + 8, 'E_{F}', { a: 'start', s: 12.5 }) + lab(341, 166 + c + 6, 'E_{V}', { a: 'start' });
+    if (o.lab) {
+      if (e) { b += line(126, EFb, 126, EFb + e, { arrow: 1, w: 1.1, c: EL }) + lab(118, EFb + 18, 'e|V_{BE}|', { a: 'end', s: 12, c: EL }); }
+      if (c) { b += line(238, EFb, 238, EFb + c, { arrow: 1, w: 1.1, c: EL }) + lab(258, EFb + c + 24, 'e|V_{CB}|', { a: 'start', s: 12, c: EL }); }
+    }
+    return svg(385, 215 + Math.max(0, c), b);
+  };
+  /* Minority carrier concentration through a short npn. o.m: 'fa' | 'cut' | 'sat' | 'eq'. Dotted = equilibrium level. */
+  F.bjtm = function (o) {
+    o = o || {};
+    var m = o.m || 'fa', base = 185, b = '', pe = 172, nb = 150, pc = 150;   /* equilibrium levels (y): emitter lowest */
+    var hi = 55, lo = base - 2, mid = 125;
+    var eJ = { fa: 150, sat: 150, cut: lo, eq: pe }[m], bE = { fa: hi, sat: hi, cut: lo, eq: nb }[m], bC = { fa: lo, sat: mid, cut: lo, eq: nb }[m], cJ = { fa: lo, sat: 118, cut: lo, eq: pc }[m];
+    b += line(40, base, 345, base, { arrow: 1, w: 1.3 }) + line(40, base, 40, 28, { arrow: 1, w: 1.3 });
+    b += lab(346, base + 16, 'x', { i: 1, a: 'end' });
+    [135, 150, 225, 245].forEach(function (x) { b += line(x, 34, x, base, { d: '3 4', w: 1, c: '#aaa' }); });
+    b += lab(88, 28, 'emitter n^{+}', { s: 12.5, c: MUTE }) + lab(188, 28, 'base p', { s: 12.5, c: MUTE }) + lab(295, 28, 'collector n', { s: 12.5, c: MUTE });
+    b += line(40, pe, 135, pe, { d: '2 3', w: 1, c: MUTE }) + line(150, nb, 225, nb, { d: '2 3', w: 1, c: MUTE }) + line(245, pc, 340, pc, { d: '2 3', w: 1, c: MUTE });
+    b += path('M40,' + pe + ' L135,' + eJ, { c: HO, w: 2 }) + path('M150,' + bE + ' L225,' + bC, { c: EL, w: 2 }) + path('M245,' + cJ + ' L340,' + pc, { c: HO, w: 2 });
+    if (!o.nolab) { b += lab(88, base + 16, 'holes', { s: 12, c: HO }) + lab(188, base + 16, 'electrons', { s: 12, c: EL }) + lab(295, base + 16, 'holes', { s: 12, c: HO }); }
+    return svg(380, 208, b);
+  };
+  /* Common-emitter output characteristics. o.early (slope), o.pts (mark points 1 and 2), o.reg (label regions I, II), o.va (extrapolate to -V_A) */
+  F.bjto = function (o) {
+    o = o || {};
+    var ox = o.va ? 170 : 50, oy = 180, b = '', xe = o.va ? 300 : 320, K = o.va ? ox + 22 - 30 : 900;
+    b += line(o.va ? 20 : ox - 10, oy, 345, oy, { arrow: 1, w: 1.3 }) + line(ox, oy + 10, ox, 24, { arrow: 1, w: 1.3 });
+    b += lab(347, oy + 18, 'V_{CE}', { a: 'end' }) + lab(ox - 8, 30, 'I_{C}', { a: 'end' });
+    (o.va ? [[150, 'I_{B1}'], [125, 'I_{B2}']] : [[130, 'I_{B1}'], [95, 'I_{B2}'], [60, 'I_{B3}']]).forEach(function (c) {
+      var y = c[0], ye = y - (o.early ? (xe - ox - 22) * (oy - y) / K : 0);
+      b += path('M' + ox + ',' + oy + ' C' + (ox + 8) + ',' + (y + 10) + ' ' + (ox + 12) + ',' + y + ' ' + (ox + 22) + ',' + y + ' L' + xe + ',' + ye.toFixed(1), { w: 2 });
+      b += lab(xe + 4, ye + 4, c[1], { a: 'start', s: 12 });
+      if (o.va) b += line(ox + 22, y, 30, oy, { d: '4 4', w: 1, c: MUTE });
+    });
+    if (o.va) b += lab(30, oy + 18, '−V_{A}', { s: 13 });
+    if (o.reg) { b += lab(ox + 10, 50, 'I', { b: 1, s: 16, c: EL }) + lab(ox + 150, 50, 'II', { b: 1, s: 16, c: EL }) + line(ox + 24, 40, ox + 24, oy, { d: '3 4', w: 1, c: MUTE }); }
+    if (o.pts) {
+      b += '<circle cx="' + (ox + 150) + '" cy="95" r="4" fill="' + EL + '"/>' + lab(ox + 150, 86, '(1)', { c: EL, s: 13 });
+      b += '<circle cx="' + (ox + 7) + '" cy="128" r="4" fill="' + EL + '"/>' + lab(ox + 26, 150, '(2)', { c: EL, s: 13, a: 'start' });
+    }
+    return svg(370, 208, b);
+  };
+  /* Low-frequency small-signal model: R_pi from B to E, source g_m v_be and R_o from C to E */
+  F.bjts = function () {
+    var b = '';
+    function res(x, name) { return line(x, 50, x, 75) + '<rect x="' + (x - 9) + '" y="75" width="18" height="46" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>' + line(x, 121, x, 150) + lab(x + 15, 102, name, { a: 'start', s: 13 }); }
+    b += line(40, 50, 110, 50) + line(190, 50, 340, 50) + line(40, 150, 340, 150);
+    b += res(110, 'R_{π}') + res(290, 'R_{o}');
+    b += line(210, 50, 210, 78) + '<circle cx="210" cy="100" r="22" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>' + line(210, 88, 210, 111, { arrow: 1 }) + line(210, 122, 210, 150);
+    b += lab(180, 104, 'g_{m}v_{be}', { a: 'end', s: 13 });
+    ['40,50,B', '340,50,C', '190,150,E'].forEach(function (s) { var p = s.split(','); b += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.2" fill="' + INK + '"/>'; });
+    b += lab(34, 44, 'B', { b: 1, a: 'end' }) + lab(346, 44, 'C', { b: 1, a: 'start' }) + lab(190, 170, 'E', { b: 1 });
+    b += lab(62, 104, 'v_{be}', { s: 13 });
+    return svg(380, 178, b);
+  };
+
   /* ------------------------------------------------------------ memory (spaced repetition) */
-  var KEY = 'ssd-bankers-v1', DAY = 864e5, GAP = [0, 1, 2, 4, 7];
+  var KEY = CONF.key || 'ssd-bankers-v1', DAY = 864e5, GAP = [0, 1, 2, 4, 7];
   var mem = {};
   try { mem = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { mem = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* private mode: keep in memory */ } }
@@ -396,9 +490,9 @@
     main.innerHTML = '';
     var all = stats(BK.cards);
     var c = h('div', 'bk-card');
-    c.appendChild(h('div', 'bk-tag', '<span class="sc">Stage 3 &middot; one deck &middot; ' + all.n + ' cards</span>'));
-    c.appendChild(h('h1', '', 'Stage 3: the MOSFET'));
-    c.appendChild(h('div', 'bk-lead', md('Click an answer, read one line, move on. Every card is something the **2014 to 2018 finals**, **Tutorial 3** or the **Chapter 3 slides** asked or stated.\n\nMiss a card and it comes back three cards later. Get it right and it comes back tomorrow, then after 2, 4 and 7 days.')));
+    c.appendChild(h('div', 'bk-tag', '<span class="sc">' + (CONF.tag || 'Stage 3') + ' &middot; one deck &middot; ' + all.n + ' cards</span>'));
+    c.appendChild(h('h1', '', CONF.title || 'Stage 3: the MOSFET'));
+    c.appendChild(h('div', 'bk-lead', md('Click an answer, read one line, move on. Every card is something the **2014 to 2018 finals**, **' + (CONF.tut || 'Tutorial 3') + '** or the **' + (CONF.slides || 'Chapter 3 slides') + '** asked or stated.\n\nMiss a card and it comes back three cards later. Get it right and it comes back tomorrow, then after 2, 4 and 7 days.')));
     if (msg) c.appendChild(h('div', 'bk-msg', md(msg)));
     var row = h('p', 'bk-row');
     var go = h('button', 'b pri', all.due + all.fresh ? 'Start: ' + (all.due ? all.due + ' due' : '') + (all.due && all.fresh ? ' + ' : '') + (all.fresh ? all.fresh + ' new' : '') : 'All caught up');

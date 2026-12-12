@@ -32,9 +32,9 @@
     page.appendChild(h('div', 'intro', api.md('Every **diagram** and **written answer** the 2014 to 2018 papers asked for is in the **Review** deck, marked *Exam deck* in the lessons.\n\nRate each one: **Missed it** brings it back in 10 minutes, **Nearly** tomorrow, **Got it** after 1, then 2, then 4 days.\n\nStuck on a diagram? Use **Hint: the draw order** or **Study it first**, then hide it and draw it again.')));
     var rv = h('p'), ra = h('a', 'b', 'Open Review'); ra.href = '#/review'; rv.appendChild(ra); page.appendChild(rv);
 
-    page.appendChild(h('h3', '', 'MOSFET bankers: click and move on'));
-    page.appendChild(h('div', 'intro', api.md('Stage 3 as **138 quick cards**: multiple choice, yes or no, pick the diagram, and "which formulas do I write down?" for the calculation questions.\n\nMiss one and it comes straight back. Get it right and it returns tomorrow.')));
-    var bkp = h('p'), bka = h('a', 'b', 'Open MOSFET bankers'); bka.href = 'bankers.html'; bkp.appendChild(bka); page.appendChild(bkp);
+    page.appendChild(h('h3', '', 'Bankers: click and move on'));
+    page.appendChild(h('div', 'intro', api.md('The questions the papers keep asking, as **about 40 quick cards per stage**: one answer each, multiple choice, yes or no, or pick the diagram.\n\nMiss one and it comes straight back. Get it right and it returns tomorrow.')));
+    var bkp = h('p'), bka = h('a', 'b', 'MOSFET bankers'), bkb = h('a', 'b', 'BJT bankers'); bka.href = 'bankers.html'; bkb.href = 'bankers4.html'; bkp.appendChild(bka); bkp.appendChild(document.createTextNode(' ')); bkp.appendChild(bkb); page.appendChild(bkp);
 
     page.appendChild(h('h3', '', 'The 4 stages'));
     var grid = h('div', 'stagegrid');

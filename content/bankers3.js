@@ -654,4 +654,8 @@ Work in **cm**: $\varepsilon_0=8.85\times10^{-14}$ F/cm, and 1 nm $=10^{-7}$ cm.
     o: [R`They are not needed: $Q$ is a charge per unit area`, R`Multiply $Q$ by $W\times L$`, R`Divide $Q$ by $W/L$`], a: 0,
     q: R`2015 gave the gate width and length in the question about the inversion **surface charge density**. What do you do with $W$ and $L$?`,
     why: R`"Density" means per area. $Q(x)=-C_{ox}(\ldots)$ is already in C/m$^2$. Extra data in a question is not always for using.` });
+
+  /* The deck shown on the site: the core cards only (about 40), single answer, past-paper questions first.
+     The rest stay in this file as a bank; add an id here to bring a card back. */
+  BK.only('ty0 ty1 ty2 ty3 ty6 ty8 ty9 ty16 mo0 mo1 mo2 mo3 mo7 mo9 mo5 mo13 cv0 cv1 cv2 cv3 cv4 cv6 cv7 cv8 cv11 ch0 ch3 ch5 ch6 ch11 ch15 ch19 iv0 iv1 iv7 iv8 iv10 gm0 gm3 gm4 gm5 gm6 gm9 rd1 rd9 ca6 ca12');
 })();
