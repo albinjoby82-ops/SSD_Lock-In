@@ -1,7 +1,7 @@
 /* Exam focus: cards hidden while "Exam focus" is on (the default).
    Each entry is the card type, a bar, then the first 40 characters of its title or question.
    Kept: every past-paper and tutorial question, every Exam deck card, and the ideas those need.
-   Stages 3 and 4: kept only what the 2014 to 2018 papers and Tutorials 3 and 4 ask (CMOS, fabrication, gate capacitances, MOSFET small-signal circuit and most of 4.2 are cut).
+   Stages 2, 3 and 4: kept only what the 2014 to 2018 papers and Tutorials 2, 3 and 4 ask (2.8 small-signal and LED/solar cell, CMOS, fabrication, gate capacitances, MOSFET small-signal circuit and most of 4.2 are cut).
    Cut: extras that never come up in the 2014 to 2018 papers (play demos, side checks, Imperial practice, background physics).
    Nothing is deleted: turn Exam focus off at the bottom of a lesson to see everything. */
 SSD.cut = {
@@ -236,5 +236,76 @@ SSD.cut = {
     "check|An npn is in forward active mode with $V",
     "say|Compare how the current is carried throu",
     "check|Which device is controlled by a voltage "
+  ],
+  "2.1": [
+    "play|Touch them: who gives electrons to whom?",
+    "draw|Two separate materials have filled and e",
+    "check|n-Si with $\\phi_n = 4.17$ eV touches p-S",
+    "play|Change the doping, then touch",
+    "say|Explain why the Fermi level is constant ",
+    "say|Explain why the energy bands bend when n"
+  ],
+  "2.2": [
+    "check|A metal with $\\phi_m < \\phi_s$ touches *",
+    "play|Build a contact",
+    "check|What type of contact does this metal on ",
+    "say|What would happen to the current-voltage"
+  ],
+  "2.3": [
+    "check|In the depletion region, what is the fix",
+    "play|Dope it and watch the barrier",
+    "draw|Draw the pn junction at zero bias as two",
+    "say|Explain how the depletion region and the",
+    "say|What does the built-in voltage $V_0$ mea"
+  ],
+  "2.4": [
+    "check|A pn diode is **reverse** biased. Where ",
+    "play|Turn the voltage",
+    "say|Why is the current in a reverse biased p",
+    "say|Explain why a large current flows when a"
+  ],
+  "2.5": [
+    "check|A diode has $N_A = 10^{15}\\ \\text{cm}^{-",
+    "play|Slide the bias",
+    "say|Explain what happens to the minority car",
+    "say|Why is the minority carrier profile a st"
+  ],
+  "2.6": [
+    "check|In the p region, minority electrons diff",
+    "play|Move along the curve",
+    "say|Why is the electron current larger than ",
+    "draw|Draw the minority carrier lines of a sho",
+    "say|Explain why the diode current grows expo"
+  ],
+  "2.7": [
+    "check|On the n side of the depletion region $\\",
+    "play|Change the doping and the bias",
+    "draw|Draw a pn bar at zero, forward and rever",
+    "say|Explain how the depletion region forms, "
+  ],
+  "2.8": [
+    "play|Slide the bias point",
+    "check|Which capacitance matters most in **reve",
+    "see|The small-signal equivalent circuit",
+    "draw|Draw the small-signal equivalent circuit",
+    "say|Explain where the two capacitances of a ",
+    "see|LED: forward bias, recombination makes l",
+    "see|Solar cell: light makes pairs, the field",
+    "see|Rectification",
+    "draw|Draw the band diagram of an LED in forwa",
+    "say|Compare how an LED and a solar cell work"
+  ],
+  "2.9": [
+    "check|You must draw the band diagram of an n-p",
+    "check|A pn junction has $N_A = N_D = 10^{17}\\ ",
+    "check|A metal with $\\phi_m > \\phi_{Si}$ is put",
+    "check|You apply a forward bias $V$. Which side",
+    "check|The forward bias goes up by 0.12 V. By h",
+    "check|In a short forward-biased diode, what is",
+    "say|Explain why the current of a pn diode is",
+    "check|A diode has $N_A = 10^{18}$ and $N_D = 1",
+    "check|In the depletion region, where is the el",
+    "check|A diode is forward biased at $I_D = 2.6\\",
+    "check|You make the reverse bias bigger. What h"
   ]
 };
