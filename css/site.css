@@ -348,3 +348,19 @@ a.b{text-decoration:none;color:var(--ink)}a.b.pri{color:#fff}
 .tk:hover{color:var(--bad)!important;background:#fff}.tk.off:hover{color:var(--ok)!important}
 .ql.on .tk.off{color:rgba(255,255,255,.6)!important}
 @media (hover:none){.tk.off{opacity:.35}}
+
+/* sidebar tick / cross on past-paper questions */
+nav .pnav .pqq .nm{flex:1}
+nav .pnav .pqq .qm{margin-left:auto;display:flex;gap:2px;flex:none}
+nav .pnav .pqq .qm b{font-weight:400;cursor:pointer;padding:0 5px;border-radius:3px;opacity:.28}
+nav .pnav .pqq:hover .qm b{opacity:.75}
+nav .pnav .pqq .qm b:hover{background:#fff;opacity:1}
+nav .pnav .pqq .qtk.on{opacity:1;color:var(--ok)}
+nav .pnav .pqq .qxk.on{opacity:1;color:var(--bad)}
+nav .pnav .pqq.on .qm b.on{color:#fff}
+nav .pnav .pqq.mok .num{color:var(--ok)}
+nav .pnav .pqq.mno .num{color:var(--bad)}
+nav .pnav .pqq.mno .nm{text-decoration:line-through;text-decoration-color:rgba(179,38,30,.45)}
+nav .pnav .pqq.on.mok .num,nav .pnav .pqq.on.mno .num{color:#fff}
+@media (hover:none){nav .pnav .pqq .qm b{opacity:.5;padding:2px 8px}}
+.pcard.isno{border-left:4px solid var(--bad)}

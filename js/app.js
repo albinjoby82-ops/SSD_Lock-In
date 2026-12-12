@@ -933,8 +933,8 @@
     if (it.trap) w.appendChild(h('div', 'ptrap' + (it.x ? ' x' : ''), '<b>' + (it.x ? 'Watch out' : 'The marker said') + '</b>' + md(it.trap)));   // an extra's tip stays hidden until its answer is open (css)
     var dk = deckFor(it);
     if (dk.length) w.appendChild(h('p', 'pdeck', '<b>In your Review deck:</b> ' + dk.map(function (x) { return '<a href="#/review/card/' + x.sid + '">' + inl(x.c.core.name) + '</a>'; }).join(' · ')));
-    var rr = rateRow('p:' + it.id); Array.prototype.forEach.call(rr.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); if (onRate) onRate(); }); });
-    w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.appendChild(rr);
+    var rr = rateRow('p:' + it.id); Array.prototype.forEach.call(rr.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.classList.remove('isno'); paintNav(); if (onRate) onRate(); }); });
+    w.classList.toggle('isok', mem.marks['p:' + it.id] === 'ok'); w.classList.toggle('isno', mem.marks['p:' + it.id] === 'no'); w.appendChild(rr);
     return w;
   }
   function stars(n) { return n >= 4 ? '&#9733;&#9733;&#9733;' : n === 3 ? '&#9733;&#9733;' : n === 2 ? '&#9733;' : 'rare'; }
@@ -1024,7 +1024,7 @@
         P.types.forEach(function (t, j) {
           var act = here && hp[2] === t.id, n = t.items.length;
           html += '<a class="ql pty' + (act && !hp[3] ? ' on' : act ? ' cur' : '') + '" href="#/p/' + k + '/' + t.id + '"><span class="num">' + k + '.' + (j + 1) + '</span><span class="nm">' + inl(shortName(t)) + ' <b class="st">' + stars(yearsOf(t).length) + '</b></span><i>' + pDone(t.items) + '/' + n + '</i></a>';
-          if (act) t.items.forEach(function (it, i) { var m = mem.marks['p:' + it.id]; html += '<a class="ql pqq' + (hp[3] === it.id ? ' on' : '') + '" href="#/p/' + k + '/' + t.id + '/' + it.id + '"><span class="num">' + (m === 'ok' ? '&#10003;' : m === 'redo' ? '&#8635;' : '&#9675;') + '</span><span class="nm">' + (it.x ? 'Extra' : n > 1 && i === 0 ? 'Worked' : 'Your turn') + ' · ' + esc(it.refs[0]) + '</span></a>'; });
+          if (act) t.items.forEach(function (it, i) { var m = mem.marks['p:' + it.id]; html += '<a class="ql pqq' + (hp[3] === it.id ? ' on' : '') + (m === 'ok' ? ' mok' : m === 'no' ? ' mno' : '') + '" href="#/p/' + k + '/' + t.id + '/' + it.id + '"><span class="num">' + (m === 'ok' ? '&#10003;' : m === 'no' ? '&#10007;' : m === 'redo' ? '&#8635;' : '&#9675;') + '</span><span class="nm">' + (it.x ? 'Extra' : n > 1 && i === 0 ? 'Worked' : 'Your turn') + ' · ' + esc(it.refs[0]) + '</span><span class="qm"><b class="qtk' + (m === 'ok' ? ' on' : '') + '" data-qm="' + esc(it.id) + '" data-v="ok" title="Got it (click again to clear)">&#10003;</b><b class="qxk' + (m === 'no' ? ' on' : '') + '" data-qm="' + esc(it.id) + '" data-v="no" title="Not studied (click again to clear)">&#10007;</b></span></a>'; });
         });
         html += '</div>';
       });
@@ -1100,6 +1100,18 @@
     try { resolveDeck(); } catch (err) { console.error('deck', err); }
     setInterval(paintDue, 60000);
     main = document.querySelector('main'); navEl = document.querySelector('nav');
+    document.addEventListener('click', function (e) {          // sidebar tick / cross on a past-paper question
+      var q = e.target.closest && e.target.closest('[data-qm]'); if (!q) return;
+      e.preventDefault(); e.stopPropagation();
+      var id = q.getAttribute('data-qm'), key = 'p:' + id, v = q.getAttribute('data-v');
+      if (mem.marks[key] === v) delete mem.marks[key]; else mem.marks[key] = v;
+      save(); paintNav();
+      var w = document.getElementById('q-' + id);
+      if (w) {
+        w.classList.toggle('isok', mem.marks[key] === 'ok'); w.classList.toggle('isno', mem.marks[key] === 'no');
+        var bs = w.querySelectorAll('.rate button'); if (bs.length === 2) { bs[0].classList.toggle('on', mem.marks[key] === 'ok'); bs[1].classList.toggle('on', mem.marks[key] === 'redo'); }
+      }
+    }, true);
     document.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('[data-tk]'); if (!t) return;
       e.preventDefault(); e.stopPropagation();
