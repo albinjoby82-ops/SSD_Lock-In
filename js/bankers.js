@@ -314,6 +314,66 @@
     return svg(380, 178, b);
   };
 
+  /* ---------------- Stage 1 and 2 figures ---------------- */
+  /* One piece of silicon. o.t: 'n' | 'p' | 'i' (where E_F sits), o.tilt: px the bands fall from left to right, o.ei, o.ends, o.noef */
+  F.sb = function (o) {
+    o = o || {};
+    var d = o.tilt || 0, x0 = 70, x1 = 300, Ec = 55, Ev = 145, Ei = 100, EF = { n: 68, p: 132, i: 100 }[o.t || 'n'], b = '';
+    b += line(x0, Ec, x1, Ec + d, { w: 2 }) + line(x0, Ev, x1, Ev + d, { w: 2 });
+    if (o.ei || o.t === 'i') b += line(x0, Ei, x1, Ei + d, { d: '2 4', w: 1.2, c: MUTE }) + lab(x1 + 8, Ei + d + 4, 'E_{i}', { a: 'start', c: MUTE });
+    if (!o.noef && o.t !== 'i') b += line(x0, EF, x1, EF + d, { d: '7 4', w: 1.4 }) + lab(x1 + 8, EF + d + 4, 'E_{F}', { a: 'start' });
+    if (!o.noef && o.t === 'i') b += lab(x1 + 30, Ei + d + 4, '= E_{F}', { a: 'start' });
+    b += lab(x1 + 8, Ec + d + 4, 'E_{C}', { a: 'start' }) + lab(x1 + 8, Ev + d + 4, 'E_{V}', { a: 'start' });
+    if (o.ends) b += lab(x0, Ev + Math.max(d, 0) + 30, o.ends[0], { s: 13, b: 1 }) + lab(x1, Ev + Math.max(d, 0) + 30, o.ends[1], { s: 13, b: 1 });
+    if (o.dots) { b += '<circle cx="150" cy="' + (Ev + 12) + '" r="4.5" fill="' + INK + '"/>' + lab(162, Ev + 16, 'A', { a: 'start', b: 1 }) + '<circle cx="220" cy="' + (Ev + 34) + '" r="4.5" fill="' + INK + '"/>' + lab(232, Ev + 38, 'B', { a: 'start', b: 1 }); }
+    return svg(370, 160 + Math.max(d, 0) + (o.ends ? 26 : 0) + (o.dots ? 34 : 0), b);
+  };
+  /* pn junction band diagram, p on the left. o.s: shift of the n side in px (+ = up = forward bias, - = down = reverse) */
+  F.pn = function (o) {
+    o = o || {};
+    var sh = o.s || 0, b = '', yp = 55, yn = 99 - sh, EFp = 107, EFn = 107 - sh;
+    function band(off) { return 'M30,' + (yp + off) + ' L140,' + (yp + off) + ' C170,' + (yp + off) + ' 165,' + (yn + off) + ' 195,' + (yn + off) + ' L320,' + (yn + off); }
+    b += path(band(0)) + path(band(60));
+    b += line(30, EFp, 150, EFp, { d: '7 4', w: 1.4 }) + line(185, EFn, 320, EFn, { d: '7 4', w: 1.4 });
+    b += lab(85, 24, 'p', { c: MUTE, s: 13 }) + lab(255, 24, 'n', { c: MUTE, s: 13 });
+    b += lab(326, yn + 4, 'E_{C}', { a: 'start' }) + lab(326, EFn + 10, 'E_{F}', { a: 'start', s: 12.5 }) + lab(326, yn + 66, 'E_{V}', { a: 'start' });
+    return svg(370, 215 + Math.max(0, -sh), b);
+  };
+  /* metal on p-type silicon. o.b: bend at the contact in px (- = bands bend up, + = bend down) */
+  F.ms = function (o) {
+    o = o || {};
+    var bnd = o.b || 0, x0 = 120, w = 75, Ec = 60, Ev = 130, EF = 116, b = '';
+    function curve(y0) { var p = 'M' + x0 + ',' + (y0 + bnd); for (var i = 1; i <= 14; i++) { var t = i / 14; p += ' L' + (x0 + w * t).toFixed(1) + ',' + (y0 + bnd * (1 - t) * (1 - t)).toFixed(1); } return p + ' L320,' + y0; }
+    b += '<rect x="40" y="' + EF + '" width="80" height="70" fill="#e4e4e4"/>' + line(40, EF, 120, EF, { w: 2 }) + line(120, 30, 120, 190, { w: 1.4 });
+    b += lab(80, 24, 'metal', { c: MUTE, s: 13 }) + lab(225, 24, (o.n ? 'n' : 'p') + '-Si', { c: MUTE, s: 13 });
+    b += path(curve(Ec)) + path(curve(Ev)) + line(x0, EF, 320, EF, { d: '7 4', w: 1.4 });
+    b += lab(326, Ec + 4, 'E_{C}', { a: 'start' }) + lab(326, EF + 2, 'E_{F}', { a: 'start', s: 12.5 }) + lab(326, Ev + 12, 'E_{V}', { a: 'start' });
+    return svg(370, 196, b);
+  };
+  /* minority carriers in a short pn diode: n side on the left (holes), p side on the right (electrons). o.m: 'f' | 'r' | 'e' */
+  F.dio = function (o) {
+    o = o || {};
+    var m = o.m || 'f', base = 175, b = '', pn = 160, np = 135, lo = base - 2;
+    var l = { f: 105, r: lo, e: pn }[m], r = { f: 50, r: lo, e: np }[m];
+    b += line(40, base, 345, base, { arrow: 1, w: 1.3 }) + line(40, base, 40, 26, { arrow: 1, w: 1.3 }) + lab(346, base + 16, 'x', { i: 1, a: 'end' });
+    b += line(170, 34, 170, base, { d: '3 4', w: 1, c: '#aaa' }) + line(205, 34, 205, base, { d: '3 4', w: 1, c: '#aaa' });
+    b += lab(105, 28, o.l || 'n side', { s: 12.5, c: MUTE }) + lab(272, 28, o.r || 'p side', { s: 12.5, c: MUTE });
+    b += line(40, pn, 170, pn, { d: '2 3', w: 1, c: MUTE }) + line(205, np, 340, np, { d: '2 3', w: 1, c: MUTE });
+    b += path('M40,' + pn + ' L170,' + l, { c: HO, w: 2 }) + path('M205,' + r + ' L340,' + np, { c: EL, w: 2 });
+    b += lab(105, base + 16, 'holes', { s: 12, c: HO }) + lab(272, base + 16, 'electrons', { s: 12, c: EL });
+    return svg(380, 198, b);
+  };
+  /* diode I-V. o.flip: forward conduction drawn for negative V */
+  F.div = function (o) {
+    o = o || {};
+    var ox = 175, oy = 120, k = o.flip ? -1 : 1, b = '';
+    b += line(30, oy, 335, oy, { arrow: 1, w: 1.3 }) + line(ox, 200, ox, 22, { arrow: 1, w: 1.3 }) + lab(337, oy + 18, 'V', { a: 'end', i: 1 }) + lab(ox + 8, 28, 'I', { a: 'start', i: 1 });
+    var p = 'M' + (ox - k * 130) + ',' + (oy + 6);
+    for (var i = -10; i <= 20; i++) { var u = i / 20, x = ox + k * u * 110, y = oy + 6 - 6 * Math.exp(u * 3.1); if (y < 26) break; p += ' L' + x.toFixed(1) + ',' + y.toFixed(1); }
+    b += path(p, { w: 2 });
+    return svg(360, 208, b);
+  };
+
   /* ------------------------------------------------------------ memory (spaced repetition) */
   var KEY = CONF.key || 'ssd-bankers-v1', DAY = 864e5, GAP = [0, 1, 2, 4, 7];
   var mem = {};

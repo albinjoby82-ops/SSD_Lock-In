@@ -34,7 +34,7 @@
 
     page.appendChild(h('h3', '', 'Bankers: click and move on'));
     page.appendChild(h('div', 'intro', api.md('The questions the papers keep asking, as **about 40 quick cards per stage**: one answer each, multiple choice, yes or no, or pick the diagram.\n\nMiss one and it comes straight back. Get it right and it returns tomorrow.')));
-    var bkp = h('p'), bka = h('a', 'b', 'MOSFET bankers'), bkb = h('a', 'b', 'BJT bankers'); bka.href = 'bankers.html'; bkb.href = 'bankers4.html'; bkp.appendChild(bka); bkp.appendChild(document.createTextNode(' ')); bkp.appendChild(bkb); page.appendChild(bkp);
+    var bkp = h('p'); [['1 Semiconductors', 'bankers1.html'], ['2 Junctions', 'bankers2.html'], ['3 MOSFET', 'bankers.html'], ['4 BJT', 'bankers4.html']].forEach(function (x) { var a = h('a', 'b', x[0]); a.href = x[1]; bkp.appendChild(a); bkp.appendChild(document.createTextNode(' ')); }); page.appendChild(bkp);
 
     page.appendChild(h('h3', '', 'The 4 stages'));
     var grid = h('div', 'stagegrid');
